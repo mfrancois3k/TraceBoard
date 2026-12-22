@@ -1,9 +1,16 @@
 # Traceboard
 
-An interactive lab for gain CV: matrices, simulations and charts you can change live.
+A workbench for planning studies, checking data and running simulations. Everything on a chart can be touched and changed, and the answer follows live. Data stays on the device.
+
+- **Library**: 34 live simulations in 8 subjects, plus 20 gain CV charts.
+- **Plan**: how many areas a study needs, for a treatment effect or for finding dependence. Exact power, checked live against simulated studies.
+- **Your data**: paste a table to test whether records in the same area move together (ICC with interval, design effect).
+- **Sensitivity**, **Runs** and **Export** (picture, methods text, Python, R, LaTeX, CSV).
+
+## Files
 
 - `next/` is the finished site. Serve the folder and open it, for example `python3 -m http.server 8792 -d next`.
 - `src/` holds the source: the untouched original page and the parts that improve it.
 - `build.py` builds the site: `python3 build.py next/index.html`. When charts or tiles change, copy `src/tiles/` into `next/assets/`.
-- `qa/` holds the browser tests (Playwright): `node qa/proof.cjs 0`.
+- `qa/` holds the browser tests (Playwright): `bash qa/all.sh results` runs every group. `qa/truth.py` works out the reference answers with SciPy.
 - `audit/` is the design audit, with before and after pictures.

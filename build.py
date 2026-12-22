@@ -197,6 +197,8 @@ sub("b.append(node('span','typeIcon',icons[f.type]),","{const im=new Image(),pic
 sub("p.axes(-.2, wide - .2, -.058, wide * (p.h - 26) / p.w - .058, [6, 0, 20, 0]);","const under = Math.max(.058, 36 * wide / p.w); p.axes(-.2, wide - .2, -under, wide * (p.h - 26) / p.w - under, [6, 0, 20, 0]);")
 sub("const f=figs.find(g=>g.key===galPick);panel","const f=figs.find(g=>g.key===galPick)||(innerWidth>900?figs[0]:undefined);panel")
 sub('<button id="tb-save">Save run</button><button id="tb-export">Export</button><button id="tb-batch-open">Batch explorer</button>',''.join('<button id="%s" class="tc-icon" aria-label="%s" title="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg><span>%s</span></button>'%(i,t,t,d,t) for i,t,d in[('tb-save','Save run','M6 4h12v16l-6-4-6 4z'),('tb-export','Export','M12 15V4m-4 4 4-4 4 4M5 13v7h14v-7'),('tb-batch-open','Batch explorer','m12 3 9 5-9 5-9-5zM3 13l9 5 9-5')]))
+# --- while the page is still loading, charts take a provisional size; the observer gives them the real one before the first paint
+sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
 sub("window.TraceLab = Object.freeze(","window.TraceLab = Object.freeze(")
 i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>"+s[j:]
