@@ -1,0 +1,693 @@
+/* Every simulation as a short Python script: same settings, same headline number, worked out again from scratch.
+   TraceCode.python(sim) returns the script. The first line it prints starts with the number on the screen. */
+(() => {
+'use strict';
+const list = a => '[' + a.map(x => String(+x)).join(', ') + ']', wrap = (a, per, pad = '    ') => { const o = []; for (let i = 0; i < a.length; i += per) o.push(pad + a.slice(i, i + per).join(', ') + ','); return o.join('\n'); };
+// A number the page writes with d meaningful digits, as a Python expression that prints it the same way.
+const digits = (x, value, d) => { const a = Math.abs(value); return !Number.isFinite(value) || (a && (a < 1e-3 || a >= 1e6)) ? `f"{${x}:.2e}"` : a >= 1000 ? `f"{${x}:,.0f}"` : `show(${x}, ${a ? Math.max(0, d - 1 - Math.floor(Math.log10(a))) : 0})`; };
+// A share in percent, with the decimals now on the page, or more of them where the page only says "<0.1%".
+const places = seen => (seen.match(/\.(\d+)/) || ['', ''])[1].length, percent = (x, seen) => /^[<>]/.test(seen) ? `f"{100 * ${x}:.6f}"` : `show(100 * ${x}, ${places(seen)})`;
+
+/* ---------- typed equations ---------- */
+/* The text is read into a tree of known operations and only the tree is written out, so nothing typed reaches the script.
+   READ holds the ways to take a function without brackets: sin 2x as sin(2x), or as sin(2) x. The one that agrees with the page's own reading is used. */
+const FN = { sin: 'np.sin', cos: 'np.cos', tan: 'np.tan', asin: 'np.arcsin', acos: 'np.arccos', atan: 'np.arctan', sinh: 'np.sinh', cosh: 'np.cosh', tanh: 'np.tanh', exp: 'np.exp', ln: 'np.log', log: 'np.log', log10: 'np.log10', sqrt: 'np.sqrt', abs: 'np.abs', floor: 'np.floor', sign: 'np.sign' };
+const READ = ['numbers and letters', 'everything after it', 'one factor'];
+function tree(text, names, how) {
+  const src = text.toLowerCase().replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').trim(), tok = [], re = /\s*(?:(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+)|([a-z][a-z0-9]*)|(\*\*|[-+*/^()]))/gy; let at = 0, i = 0;
+  const no = () => { throw new Error('This equation cannot be read'); };
+  while (at < src.length) { re.lastIndex = at; const m = re.exec(src); if (!m) no(); at = re.lastIndex; const w = m[2]; if (m[1]) tok.push(['n', +m[1]]); else if (m[3]) tok.push([m[3] === '**' ? '^' : m[3]]); else if (Object.hasOwn(FN, w)) tok.push(['f', w]); else for (const v of names.includes(w) || w === 'pi' ? [w] : w) { if (!names.includes(v) && v !== 'e' && v !== 'pi') no(); tok.push(['v', v]); } }
+  const is = o => tok[i]?.[0] === o, starts = () => is('n') || is('v') || is('f') || is('(');
+  const sum = () => { let a = prod(); while (is('+') || is('-')) a = [tok[i++][0], a, prod()]; return a; };
+  const prod = () => { let a = sign(); for (;;) { if (is('*') || is('/')) a = [tok[i++][0], a, sign()]; else if (starts()) a = ['*', a, power()]; else return a; } };
+  const sign = () => is('-') ? (i++, ['neg', sign()]) : is('+') ? (i++, sign()) : power();
+  const power = () => { const a = atom(); return is('^') ? (i++, ['^', a, sign()]) : a; };
+  const bare = () => { let a = how === READ[0] ? sign() : power(); while (how === READ[1] ? starts() : how === READ[0] && (is('n') || is('v'))) a = ['*', a, power()]; return a; };
+  const atom = () => { const t = tok[i++]; if (!t) no(); if (t[0] === 'n' || t[0] === 'v') return t; if (t[0] === 'f') return ['f', t[1], is('(') ? atom() : bare()]; if (t[0] !== '(') no(); const a = sum(); if (!is(')')) no(); i++; return a; };
+  const a = sum(); if (i < tok.length) no(); return a;
+}
+const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '^': (a, b) => a ** b }, LEVEL = { '+': 1, '-': 1, '*': 2, '/': 2, neg: 3, '^': 4 };
+const JS = { ln: Math.log }, value = (t, s) => t[0] === 'n' ? t[1] : t[0] === 'v' ? s[t[1]] ?? (t[1] === 'pi' ? Math.PI : Math.E) : t[0] === 'neg' ? -value(t[1], s) : t[0] === 'f' ? (JS[t[1]] || Math[t[1]])(value(t[2], s)) : OPS[t[0]](value(t[1], s), value(t[2], s));
+const fixed = (t, names) => t[0] === 'n' || (t[0] === 'v' ? !names.includes(t[1]) : t[0] !== 'f' ? t.slice(1).every(q => fixed(q, names)) : fixed(t[2], names));
+function write(t, names) { // Python text for a tree, with only the brackets it needs
+  if (fixed(t, names)) { const v = value(t, {}); if (!Number.isFinite(v) || Math.abs(v) > 1e15) return Number.isNaN(v) ? 'np.nan' : v === Infinity ? 'np.inf' : v === -Infinity ? '(-np.inf)' : v < 0 ? `(${v.toExponential()})` : v.toExponential(); }
+  if (t[0] === 'n') return String(t[1]); if (t[0] === 'v') return names.includes(t[1]) ? t[1] : 'np.' + t[1]; if (t[0] === 'f') return `${FN[t[1]]}(${write(t[2], names)})`;
+  const k = LEVEL[t[0]], put = (q, least) => (LEVEL[q[0]] || 9) < least ? `(${write(q, names)})` : write(q, names);
+  return t[0] === 'neg' ? '-' + put(t[1], 3) : t[0] === '^' ? `${put(t[1], 5)} ** ${put(t[2], 3)}` : `${put(t[1], k)} ${t[0]} ${put(t[2], k + 1)}`;
+}
+function typed(text, names, page) {
+  const rng = E.makeRng(11), tests = Array.from({ length: 60 }, (_, k) => Object.fromEntries(names.map(n => [n, (k < 30 ? 2 : 8) * (rng.uniform() - (k % 2 ? 0 : .5))])));
+  const same = (a, b) => Object.is(a, b) || a === b || (Number.isNaN(a) && Number.isNaN(b)) || Math.abs(a - b) <= 1e-9 * (Math.abs(a) + Math.abs(b));
+  for (const how of READ) { const t = tree(text, names, how); if (tests.every(s => same(value(t, s), page(s)))) return write(t, names); }
+  throw new Error('This equation cannot be written in Python yet');
+}
+
+/* ---------- pieces shared by several scripts ---------- */
+const SHOW = `def show(x, places):
+    """Fixed decimals with halves rounded up, as on the page (Python rounds halves to even)."""
+    return str(Decimal(float(x)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP) + 0)
+`;
+const UNIFORMS = `def uniforms(seed):
+    """The random numbers Traceboard uses (the sfc32 generator), so this repeats the run on the page."""
+    a, b, c, d, mask = seed, 0x9E3779B9, 0x243F6A88, 1, 0xFFFFFFFF
+    for i in itertools.count():
+        t = (a + b + d) & mask
+        a, b, c, d = b ^ (b >> 9), (c + (c << 3)) & mask, (((c << 21) | (c >> 11)) + t) & mask, (d + 1) & mask
+        if i >= 16:
+            yield (t + 0.5) / 2**32
+`, NORMALS = `
+
+def normals(u):
+    """Standard normal numbers, two from each pair of uniform ones (Box-Muller)."""
+    for p, q in zip(u, u):
+        r = math.sqrt(-2 * math.log(p))
+        yield r * math.cos(2 * math.pi * q)
+        yield r * math.sin(2 * math.pi * q)
+`;
+
+/* ---------- one entry for each simulation: s is the running simulation, p its settings ---------- */
+const PY = {
+  averages: (s, p) => `import itertools
+import math
+import statistics
+
+people, studies, seed = ${p.n}, ${Math.max(2, s.c)}, ${s.seed}
+
+${UNIFORMS}${p.src === 'two' ? NORMALS : ''}
+u = uniforms(seed)
+${p.src === 'two' ? 'z = normals(u)\n' : ''}
+def person():
+    return ${{ flat: 'next(u)', skew: '-math.log(next(u))', two: '(0 if next(u) < 0.5 else 1) + 0.1 * next(z)' }[p.src]}
+
+averages = [sum(person() for _ in range(people)) / people for _ in range(studies)]
+theory = ${{ flat: 'math.sqrt(1 / 12)', skew: '1', two: 'math.sqrt(0.26)' }[p.src]} / math.sqrt(people)
+print(f"{statistics.stdev(averages):.3f} spread of the averages")
+print(f"{theory:.3f} in theory")
+`,
+  intervals: (s, p) => `import itertools
+import math
+
+import numpy as np
+from scipy import stats
+
+people, confidence, studies, seed = ${p.n}, ${p.lev}, ${Math.max(1, s.c)}, ${s.seed}
+
+${UNIFORMS}${NORMALS}
+x = np.fromiter(normals(uniforms(seed)), float, studies * people).reshape(studies, people)  # one study a row, the truth is 0
+half = stats.t.ppf(0.5 + confidence / 2, people - 1) * x.std(axis=1, ddof=1) / math.sqrt(people)
+share = np.mean(abs(x.mean(axis=1)) <= half)
+print(${percent('share', s.answer()[0])} + f"% of {studies:,} intervals caught the truth")
+print(f"{100 * confidence:.0f}% promised, give or take {196 * math.sqrt(confidence * (1 - confidence) / studies):.1f} points in a run this long")
+`,
+  bestline: s => `import numpy as np
+from scipy import stats
+
+# The points on the chart, moved ones included
+x, y = np.array([
+${wrap(s.pts.map(q => list(q)), 2)}
+]).T
+
+if np.ptp(x) < 1e-9:
+    print("No slope: every point has the same x")
+    raise SystemExit
+fit = stats.linregress(x, y)
+half = stats.t.ppf(0.975, len(x) - 2) * fit.stderr
+print(show(fit.slope, 2), "slope")
+print(f"95% interval {fit.slope - half:.2f} to {fit.slope + half:.2f}, R squared {fit.rvalue**2:.2f}, p {fit.pvalue:.2g}")
+`,
+  pvalue: (s, p) => `from scipy import stats
+
+t, df = ${p.t}, ${p.v}
+p = ${{ both: '2 * stats.t.sf(abs(t), df)  # both sides', up: 'stats.t.sf(t, df)  # above t', down: 'stats.t.cdf(t, df)  # below t' }[p.side]}
+print(${s.d.value(s) < 1e-4 ? 'f"{p:.2e}"' : 'show(p, 4)'}, "p value")
+`,
+  belief: (s, p) => `from scipy import stats
+
+successes, failures = ${p.k}, ${p.m}
+prior_successes, prior_failures = ${p.a}, ${p.b}
+
+after = stats.beta(prior_successes + successes, prior_failures + failures)
+low, high = after.ppf([0.025, 0.975])
+print(show(100 * after.mean(), 1) + "% success rate")
+print(f"95% likely between {100 * low:.0f}% and {100 * high:.0f}%")
+`,
+  bootstrap(s, p) {
+    const r = Array.from(s.res || []).sort((a, b) => a - b), at = u => num(r[Math.min(r.length - 1, Math.floor(u * r.length))], 2), plain = r.length > 0 && s.answer()[0] === `${at(.025)} to ${at(.975)}`;
+    return `import numpy as np
+from scipy import stats
+
+sample = np.array([
+${wrap(s.x.map(String), 4)}
+])
+measure = np.${p.stat}
+resamples = ${Math.max(1000, r.length || 8000)}
+
+def interval(method, seed):
+    result = stats.bootstrap((sample,), measure, n_resamples=resamples, confidence_level=0.95,
+                             method=method, random_state=np.random.default_rng(seed))
+    return result.confidence_interval
+
+# Resampling is random, so a second run moves the ends a little: 20 seeds show how much.
+for method in ${plain ? '"percentile", "BCa"' : '"BCa", "percentile"'}:  # the page uses the first
+    ends = np.array([interval(method, ${s.seed} + k) for k in range(20)])
+    low, high = ends.mean(axis=0)
+    error = ends.std(axis=0, ddof=1)
+    print(f"{low:.2f} to {high:.2f}, 95% for the ${p.stat} ({method}), one run varies by {error[0]:.3f} and {error[1]:.3f}")
+print("${s.answer()[0]} on the page, from one run")
+print(f"{measure(sample):.2f} is the sample's own ${p.stat}")
+`; },
+  groups: (s, p) => `import math
+from bisect import bisect_left
+from scipy import stats
+
+difference, goal, alpha = ${p.d}, ${p.g}, ${p.alpha}
+
+def power(n):
+    """Chance that a two-sided t test with n people in each group finds the difference."""
+    df, shift = 2 * n - 2, difference * math.sqrt(n / 2)
+    cut = stats.t.ppf(1 - alpha / 2, df)
+    return stats.nct.sf(cut, df, shift) + stats.nct.cdf(-cut, df, shift)
+
+n = 2 + bisect_left(range(2, 200_000), goal, key=power)
+print(f"{n:,} in each group")
+print(f"finds it {100 * power(n):.1f}% of the time")
+`,
+  manytests: (s, p) => `tests, cutoff = ${p.m}, ${p.a}
+each = ${p.fix === 'bon' ? 'cutoff / tests  # Bonferroni' : 'cutoff  # no correction'}
+
+none = 1.0
+for _ in range(tests):  # every test has to stay quiet
+    none *= 1 - each
+print(${percent('(1 - none)', s.answer()[0])} + "% chance of a false alarm")
+print(f"expect {tests * each:.2g} false when nothing is real")
+`,
+  distributions(s, p) { const [a, b] = s.d.ends(s), F = { normal: `norm(${p.mu}, ${p.sd})`, t: `t(${p.df})`, chi2: `chi2(${p.df})`, binom: `binom(${p.n}, ${p.pr})`, pois: `poisson(${p.mu2})` }[p.fam], n = p.fam === 'binom' || p.fam === 'pois';
+    return `from scipy import stats
+
+dist = stats.${F}
+low, high = ${[a, b].map(v => Number.isFinite(v) ? v : `float("${v < 0 ? '-' : ''}inf")`).join(', ')}${n ? '  # both included' : ''}
+inside = dist.cdf(high) - dist.cdf(low${n ? ' - 1' : ''})
+print(${percent('inside', s.answer()[0])} + "% inside")
+`; },
+  walk: (s, p) => `import itertools
+import math
+import statistics
+
+step, drift, steps, seed = ${p.step}, ${p.mu}, ${Math.floor(s.n)}, ${s.seed}
+
+${UNIFORMS}${NORMALS}
+z = normals(uniforms(seed))
+ends = []
+for _ in range(1000):
+    path = [next(z) for _ in range(200)]  # each walker's 200 steps are drawn at the start
+    ends.append(drift * steps + step * sum(path[:steps]))
+print(f"{statistics.stdev(ends):.1f} spread after {steps} steps")
+print(f"{step * math.sqrt(steps):.1f} in theory")
+`,
+  montecarlo: s => `import itertools
+import math
+
+darts, seed = ${Math.max(1, s.c)}, ${s.seed}
+
+${UNIFORMS}
+u = uniforms(seed)
+inside = sum(x * x + y * y <= 1 for x, y in itertools.islice(zip(u, u), darts))
+share = inside / darts
+print(show(4 * share, 4), "is this estimate of pi")
+print(f"give or take {1.96 * 4 * math.sqrt(share * (1 - share) / darts):.2g}, from {darts:,} darts")
+`,
+  birthday: (s, p) => `def match(people, days):
+    """Chance that at least two people share a birthday."""
+    different = 1.0
+    for taken in range(people):
+        different *= max(0, days - taken) / days
+    return 1 - different
+
+people, days = ${p.n}, ${p.d}
+print(${percent('match(people, days)', s.answer()[0])} + "% chance two share one")
+print(next(n for n in range(2, days + 2) if match(n, days) >= 0.5), "people pass one half")
+`,
+  epidemic: (s, p) => `import numpy as np
+from scipy.integrate import solve_ivp
+
+caught, days_infectious, immune = ${p.r}, ${p.d}, ${p.v}
+start = 0.001  # share infected on day 0
+
+def rates(t, y):
+    can_catch, infected = y
+    new = caught / days_infectious * can_catch * infected
+    return [-new, new - infected / days_infectious]
+
+run = solve_ivp(rates, (0, 200), [1 - immune - start, start], rtol=1e-10, atol=1e-12, dense_output=True)
+day = np.linspace(0, 200, 8001)
+can_catch, infected = run.sol(day)
+peak = infected.argmax()
+print(f"{100 * infected[peak]:.1f}% infected at the most, on day {day[peak]:.0f}")
+print(f"{100 * (1 - immune - can_catch[-1]):.0f}% infected by day 200")
+print(f"{100 * run.sol(${+(+s.at).toFixed(3)})[1]:.1f}% infected on day ${Math.round(s.at)}, the day marked on the chart")
+`,
+  predators: (s, p) => `import numpy as np
+from scipy.integrate import solve_ivp
+
+growth, hunting, deaths = ${p.a}, ${p.b}, ${p.c}
+start = ${list(s.o)}  # prey, predators
+
+def rates(t, logs):
+    """d prey/dt = growth prey - hunting prey predators, d predators/dt = hunting/2 prey predators - deaths predators.
+    Solved in logarithms, so that a population close to zero cannot turn negative."""
+    prey, predators = np.exp(logs)
+    return [growth - hunting * predators, 0.5 * hunting * prey - deaths]
+
+def crossing(t, logs):  # predators rising through their balance point
+    return logs[1] - np.log(growth / hunting)
+crossing.direction = 1
+
+span = ${/none/.test(s.answer()[0]) ? 90 : 500}
+balance = [2 * deaths / hunting, growth / hunting]
+run = solve_ivp(rates, (0, span), np.log(start), method="DOP853", events=crossing, rtol=1e-10, atol=1e-12)
+times = run.t_events[0]
+if np.allclose(start, balance, rtol=1e-3):
+    print("Steady: it starts at the balance point")
+elif len(times) > 1:
+    print(f"{times[1] - times[0]:.1f} time for one cycle")
+else:
+    print(f"none: no full cycle in {span} units of time")
+print(f"balance point: {balance[0]:.1f} prey, {balance[1]:.1f} predators")
+`,
+  dose: (s, p) => `import math
+import numpy as np
+
+dose, every, half_life = ${p.D}, ${p.e}, ${p.h}  # mg, hours, hours
+volume, absorb = 40, 1.1  # litres, share absorbed per hour
+missed = ${p.skip ? '{4}  # the fifth dose is skipped' : 'set()  # number a dose here to skip it, counting from 0'}
+clear = math.log(2) / half_life
+
+def one_dose(t):
+    """mg/L, t hours after a single dose."""
+    return np.where(t < 0, 0, dose * absorb / (volume * (absorb - clear)) * (np.exp(-clear * t) - np.exp(-absorb * t)))
+
+def level(t, doses, missed=()):
+    return sum(one_dose(t - k * every) for k in range(doses) if k not in missed)
+
+doses = math.ceil(60 * half_life / every) + 1  # enough for a steady state
+between = level((doses - 1) * every + np.linspace(0, every, 241), doses)
+first_days = level(np.linspace(0, 120, 481), 120 // every + 1, missed)  # the curve on the chart
+${/missed/.test(s.answer()[1]) ? 'gap = level(np.linspace(5 * every, 6 * every, 241), 6, missed)\nprint(f"{gap.min():.1f} mg/L at the lowest after the missed dose")\n' : ''}print(f"{between.max():.1f} mg/L at the peak, once steady")
+print(f"{between.min():.1f} mg/L at the lowest, once steady")
+print(f"{first_days.max():.1f} mg/L is the most in the first 120 hours")
+`,
+  enzyme: (s, p) => `substrate, top_speed, km, inhibitor = ${p.S}, ${p.V}, ${p.K}, ${p.I}  # inhibitor in multiples of Ki
+
+def speed(substrate, inhibitor=0):
+    """Michaelis-Menten with a competitive inhibitor."""
+    return top_speed * substrate / (km * (1 + inhibitor) + substrate)
+
+print(show(speed(substrate, inhibitor), 1), "speed")
+print(show(speed(substrate), 1), "without the inhibitor")
+print(show(km * (1 + inhibitor), 1), "substrate for half the top speed")
+`,
+  drift: (s, p) => `import itertools
+import math
+
+people, start, advantage = ${p.N}, ${p.p0}, ${p.w}
+generations, seed = ${s.gen}, ${s.seed}
+
+${UNIFORMS}
+u = uniforms(seed)
+copies = 2 * people
+groups = [start] * 40
+for _ in range(generations):
+    for k, share in enumerate(groups):
+        if 0 < share < 1:
+            chance = share * (1 + advantage) / (1 + advantage * share)
+            groups[k] = sum(next(u) < chance for _ in range(copies)) / copies
+
+pull = 4 * people * advantage
+theory = start if abs(pull) < 1e-9 else math.expm1(-pull * start) / math.expm1(-pull)  # Kimura
+print(f"{groups.count(1)} of 40 took over, {groups.count(0)} died out, after {generations} generations")
+print(f"{100 * theory:.0f}% take over in the end, in theory")
+`,
+  pendulum(s, p) { let g = Math.abs(s.q[0][1] - s.q[1][1]) * 180 / Math.PI % 360; g = Math.min(g, 360 - g);
+    return `import numpy as np
+from scipy.integrate import solve_ivp
+
+upper, lower, gravity = ${p.a}, ${p.b}, ${p.g}  # degrees, degrees, m/s^2; arms 1 m, weights 1 kg
+seconds = ${+s.t.toFixed(6)}  # how long the page had been running
+
+def one(a, b, u, v, g):
+    """Speeds and accelerations of a double pendulum: angles a, b and their speeds u, v."""
+    d = a - b
+    k = 3 - np.cos(2 * d)
+    return [u, v,
+            (-3 * g * np.sin(a) - g * np.sin(a - 2 * b) - 2 * np.sin(d) * (v * v + u * u * np.cos(d))) / k,
+            2 * np.sin(d) * (2 * u * u + 2 * g * np.cos(a) + v * v * np.cos(d)) / k]
+
+def apart(tolerance):
+    """Degrees between the lower arms of two pendulums that start 0.001 degrees apart."""
+    start = np.radians([upper, lower, 0, 0, upper, lower + 0.001, 0, 0])
+    both = lambda t, y: one(*y[:4], gravity) + one(*y[4:], gravity)
+    end = solve_ivp(both, (0, seconds), start, method="DOP853", rtol=tolerance, atol=tolerance).y[:, -1]
+    gap = abs(np.degrees(end[1] - end[5])) % 360
+    return min(gap, 360 - gap)
+
+gap = apart(1e-12)
+print(f"${g < .001 ? '{gap:.5f}' : g < 10 ? '{gap:.2g}' : '{gap:,.0f}'} degrees apart after {seconds:.0f} seconds")
+# Chaos magnifies rounding too. Once these two disagree, no computer can give the number, the page included.
+print(f"{apart(1e-10):.5g} with a looser tolerance, {gap:.5g} with the tighter one")
+`; },
+  spring: (s, p) => `import cmath
+import math
+
+mass, stiffness, friction = ${p.m}, ${p.k}, ${p.c}  # kg, N/m, N s/m
+
+# Position is a mix of exp(r t) for the two roots of m r^2 + c r + k = 0
+r1 = (-friction + cmath.sqrt(friction**2 - 4 * mass * stiffness)) / (2 * mass)
+r2 = -friction / mass - r1
+
+def position(t):
+    """Let go from 1, at rest."""
+    if abs(r1 - r2) < 1e-6:
+        return ((1 - r1 * t) * cmath.exp(r1 * t)).real
+    return ((r1 * cmath.exp(r2 * t) - r2 * cmath.exp(r1 * t)) / (r1 - r2)).real
+
+print(show(friction / (2 * math.sqrt(mass * stiffness)), 2), "damping ratio")
+print(f"{abs(r1.imag) / (2 * math.pi):.2f} swings a second")
+print(f"{position(1):.3f} is the position after 1 second")
+`,
+  waves: (s, p) => { const ring = /round|is bright/.test(s.answer()[1]); return `import math
+
+wavelength, apart = ${p.l}, ${p.d}
+
+# Bright where one wave travels a whole number of wavelengths further than the other
+most = math.floor(apart / wavelength + 1e-9)
+ahead = [math.degrees(math.asin(max(-1, min(1, n * wavelength / apart)))) if apart else 0.0 for n in range(-most, most + 1)]
+${ring ? `behind = [180 - a for a in ahead if abs(a) < 90 - 1e-4]
+print(f"{len(ahead + behind)} bright directions, all the way round" if apart else "Every direction is bright")
+print(len(ahead), "of them ahead, ` : `print(len(ahead), "bright direction" + "s" * (len(ahead) > 1))
+print("`}at", ", ".join(f"{a:.1f}" for a in ahead), "degrees from straight ahead")
+`; },
+  throw: (s, p) => `import numpy as np
+from scipy.integrate import solve_ivp
+
+speed, angle, drag = ${p.v}, np.radians(${p.a}), ${p.c}  # m/s, radians, 1/m
+gravity = 9.81
+
+def rates(t, y):
+    vx, vy = y[2:]
+    v = np.hypot(vx, vy)
+    return [vx, vy, -drag * v * vx, -gravity - drag * v * vy]
+
+def ground(t, y):
+    return y[1]
+ground.terminal, ground.direction = True, -1
+
+def top(t, y):
+    return y[3]
+
+run = solve_ivp(rates, (0, 30), [0, 0, speed * np.cos(angle), speed * np.sin(angle)],
+                events=(ground, top), rtol=1e-10, atol=1e-10)
+print(f"{run.y[0, -1]:.${places(s.answer()[0])}f} metres")
+print(f"in the air {run.t[-1]:.1f} s, peaks at {run.y_events[1][0][1]:.1f} m")
+`,
+  orbit: (s, p) => `import math
+
+launch = ${p.v}  # times the speed of a circular orbit, 1 AU from the sun
+
+# Units: AU, and years / 2 pi, so that the sun's pull GM is 1
+spin = 1 * launch
+energy = launch**2 / 2 - 1
+eccentricity = math.sqrt(max(0, 1 + 2 * energy * spin**2))
+size = -1 / (2 * energy)  # half the long axis
+print(f"{eccentricity:.2f} eccentricity")
+print(f"one lap takes {size**1.5:.2f} years, from {size * (1 - eccentricity):.2f} to {size * (1 + eccentricity):.2f} AU")
+`,
+  equation(s, p) { const n = ['x', 'a', 'b', 'c'], x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c });
+    return `import warnings
+
+import numpy as np
+from scipy.integrate import quad
+
+warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
+a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
+
+def f(x):
+    x = np.float64(x)
+    return ${typed(p.f, n, s.F)}
+
+x = np.float64(${x})  # the point marked on the chart
+print(${digits('f(x)', y, 4)}, f"at x = {x:.2f}")
+print(f"slope {(f(x + 1e-4) - f(x - 1e-4)) / 2e-4:.3g}, area from 0 to here {quad(f, 0, x)[0]:.3g}")
+`; },
+  model(s, p) { const n = ['x', 'y', 't', 'a', 'b', 'c'];
+    return `import warnings
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
+a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
+start = ${list(s.o)}
+
+def rates(t, state):
+    x, y = state
+    t = np.float64(t)
+    return [${typed(p.f, n, s.F)},
+            ${typed(p.g, n, s.G)}]
+
+def escaped(t, state):
+    return np.hypot(*state) - 1e4
+escaped.terminal = True
+
+run = solve_ivp(rates, (0, 40), start, method="${/stiff/.test(s.answer()[0]) ? 'Radau' : 'DOP853'}", events=escaped,
+                first_step=1e-3, rtol=1e-${/stiff/.test(s.answer()[0]) ? '8' : '10'}, atol=1e-10, dense_output=True)
+if run.status != 0:
+    print("Runs away: past 10,000" if run.status == 1 else "Stops: no value", f"after time {run.t[-1]:.1f}")
+    raise SystemExit
+
+t = np.linspace(20, 40, 2001)  # the second half, once it has settled into a pattern
+x, y = run.sol(t)
+level = x.mean()
+up = np.flatnonzero((x[:-1] < level) & (x[1:] >= level))  # x rising through its average
+part = (level - x[up]) / (x[up + 1] - x[up])
+when, height = t[up] + 0.01 * part, y[up] + part * (y[up + 1] - y[up])
+same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(y))  # earlier passes at the same place
+loop = when[-1] - when[same[-1]] if len(same) else ${/loop/.test(s.answer()[1]) ? 'np.diff(when).mean()' : 'None'}
+${/loop/.test(s.answer()[1]) ? `print(f"{loop:.2f} time for one loop")
+print(f"{x[-1]:.2f}, {y[-1]:.2f} at time 40")` : `print(f"{show(x[-1], 2)}, {show(y[-1], 2)} ${/settles/.test(s.answer()[1]) ? 'is where it settles' : 'at time 40'}")
+print(f"{loop:.2f} time for one loop" if len(same) else "it does not repeat")`}
+`; },
+  fourier: (s, p) => `import numpy as np
+
+waves = ${p.n}
+x = (np.arange(4000) + 0.5) / 4000  # one cycle
+
+goal = ${{ sq: 'np.where(x < 0.5, 1, -1)  # square', saw: '2 * ((x + 0.5) % 1) - 1  # saw', tri: '1 - 4 * abs((x + 0.25) % 1 - 0.5)  # triangle' }[p.w]}
+total = np.zeros_like(x)
+for i in range(1, waves + 1):
+    ${{ sq: 'k = 2 * i - 1\n    size = 4 / (np.pi * k)', saw: 'k = i\n    size = 2 / (np.pi * k) * (-1) ** (i + 1)', tri: 'k = 2 * i - 1\n    size = 8 / (np.pi * k) ** 2 * (-1) ** (i + 1)' }[p.w]}
+    total += size * np.sin(2 * np.pi * k * x)
+
+missing = np.sqrt(np.mean((goal - total) ** 2) / np.mean(goal**2))
+print(f"{100 * missing:.1f}% still missing")
+print(f"{100 * max(0, total.max() - 1) / 2:.1f}% of the jump is the overshoot at the corners")
+`,
+  matrix: (s, p) => `import numpy as np
+
+M = np.array([[${p.a}, ${p.b}],
+              [${p.c}, ${p.d}]])
+det = M[0, 0] * M[1, 1] - M[0, 1] * M[1, 0]
+print(${/^−/.test(s.answer()[0]) ? 'show(det, 2), "times the area' : 'show(abs(det), 2), "times the area'}" + (", flipped over" if det < 0 else ""))
+print("eigenvalues", *np.real_if_close(np.linalg.eigvals(M)).round(2))
+`,
+  taylor(s, p) { const [a, b] = { sin: [-10, 10], cos: [-10, 10], exp: [-5, 4], ln: [-.95, 2.5] }[p.f], x = clamp(p.x, a, b), odd = { sin: 'k % 2', cos: 'k % 2 == 0' }[p.f];
+    return `from decimal import Decimal, getcontext
+from math import factorial
+
+getcontext().prec = 60  # enough digits to see errors far below what ordinary numbers hold
+highest, x = ${p.n}, Decimal("${x}")
+
+def weight(k):
+    """What multiplies x to the power k."""
+    ${odd ? `return Decimal((-1) ** (k // 2)) / factorial(k) if ${odd} else Decimal(0)` : p.f === 'exp' ? 'return 1 / Decimal(factorial(k))' : 'return Decimal((-1) ** (k + 1)) / k if k else Decimal(0)'}
+
+def copy(highest):
+    return sum(weight(k) * x**k for k in range(highest + 1))
+
+curve = ${{ sin: 'copy(120)  # sin x, to about 60 digits', cos: 'copy(120)  # cos x, to about 60 digits', exp: 'x.exp()', ln: '(1 + x).ln()' }[p.f]}
+error = float(abs(copy(highest) - curve))
+print(f"{error:${(e => !(e >= 1e-3 && e < 1e6) ? '.2e' : e >= 1000 ? ',.0f' : '.2g')(parse(s.answer()[0]))}} error at x = {x:.2f}")
+print(f"the copy gives {copy(highest):.5g}, the curve {curve:.5g}")
+${/</.test(s.answer()[0]) || parse(s.answer()[0]) < 1e-11 ? '# An error this small is lost in the rounding of ordinary numbers, so the page cannot show it. This is the true one.\n' : ''}`; },
+  lorenz(s, p) { const long = Math.round(clamp(s.t, 20, 100));
+    return `import math
+import statistics
+
+heating, thickness, width = ${p.r}, ${p.g}, ${p.b}
+step, run_length = 0.01, ${long}
+
+def rates(s):
+    x, y, z, u, v, w = s  # the state, then a tiny push to it
+    return (thickness * (y - x), x * (heating - z) - y, x * y - width * z,
+            thickness * (v - u), u * (heating - z) - x * w - v, u * y + x * v - width * w)
+
+def rk4(s, h):
+    a = rates(s)
+    b = rates([p + h / 2 * q for p, q in zip(s, a)])
+    c = rates([p + h / 2 * q for p, q in zip(s, b)])
+    d = rates([p + h * q for p, q in zip(s, c)])
+    return [p + h / 6 * (i + 2 * j + 2 * k + l) for p, i, j, k, l in zip(s, a, b, c, d)]
+
+def growth(s, length):
+    """Average rate at which the push grows, and the state at the end."""
+    total = 0
+    for _ in range(round(length / step)):
+        s = rk4(s, step)
+        size = math.hypot(*s[3:])
+        total += math.log(size)
+        s[3:] = [q / size for q in s[3:]]
+    return total / length, s
+
+# The rate is a long-run average along a path that never repeats, so any finite run only estimates it.
+_, s = growth([1, 1, 20, 1, 0, 0], 50)  # warm up
+runs = []
+for _ in range(20):
+    rate, s = growth(s, run_length)
+    runs.append(rate)
+spread = statistics.stdev(runs)
+print(f"{statistics.fmean(runs):+.2f} speed of falling apart, give or take {spread / math.sqrt(20):.3f}")
+print(f"${num(s.t > 2 ? s.sum / s.t : 0, 3, true).replace('−', '-') || '0'} on the page after ${num(s.t, 0)} units of time; single runs of {run_length} vary by {spread:.3f}")
+`; },
+  logistic: (s, p) => `import math
+
+rate = ${p.r}
+
+x = 0.31
+for _ in range(20_000):  # let it settle
+    x = rate * x * (1 - x)
+
+orbit, growth, steps = [x], 0, 40_000
+for _ in range(steps):
+    growth += math.log(max(1e-12, abs(rate * (1 - 2 * x)))) / steps
+    x = rate * x * (1 - x)
+    orbit.append(x)
+
+if rate <= 3:  # 1 - 1/rate draws everything in, very slowly close to 3
+    period, orbit = 1, [1 - 1 / rate]
+else:
+    period = next((k for k in range(1, 513) if abs(orbit[k] - orbit[0]) < 1e-9), None)
+if period:
+    print(period, "values in turn:", ", ".join(f"{v:.3f}" for v in orbit[:period]))
+else:
+    print(f"Chaos: small differences grow by {math.exp(growth):.2f} each step")
+`,
+  life(s, p) { const { W, H } = s; let own = s.gen > 5e4; // was the board painted on? run it again from the seed and see
+    if (!own) { const g = E.makeRng(s.seed); let c = Uint8Array.from({ length: W * H }, () => g.uniform() < p.f ? 1 : 0); for (let k = 0; k < s.gen; k++) { const n = new Uint8Array(W * H); for (let j = 0; j < H; j++) { const u = (j + H - 1) % H * W, m = j * W, d = (j + 1) % H * W; for (let i = 0; i < W; i++) { const l = (i + W - 1) % W, r = (i + 1) % W, t = c[u + l] + c[u + i] + c[u + r] + c[m + l] + c[m + r] + c[d + l] + c[d + i] + c[d + r]; n[m + i] = t === 3 || (t === 2 && c[m + i]) ? 1 : 0; } } c = n; } own = c.some((v, i) => v !== s.c[i]); }
+    const rows = own ? Array.from({ length: H }, (_, j) => '    "' + Array.from(s.c.slice(j * W, j * W + W), v => v ? '#' : '.').join('') + '",').join('\n') : '';
+    return `${own ? '' : 'import itertools\n\n'}import numpy as np
+
+${own ? `# The board as it stood at generation ${s.gen}, with the cells painted on it
+board = np.array([list(row) for row in [
+${rows}
+]]) == "#"
+generations = 0  # raise this to carry on from here
+` : `width, height, alive = ${W}, ${H}, ${p.f}
+generations, seed = ${s.gen}, ${s.seed}
+
+${UNIFORMS}
+u = uniforms(seed)
+board = np.array([next(u) < alive for _ in range(width * height)]).reshape(height, width)
+`}
+for _ in range(generations):  # the edges wrap round
+    near = sum(np.roll(board, (i, j), (0, 1)).astype(int) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)
+    board = (near == 3) | (board & (near == 2))
+print(f"{board.sum():,} cells alive${own ? '' : ' at generation {generations:,}'}")
+`; },
+  magnet: (s, p) => `import math
+
+import numpy as np
+
+temperature, field, size = ${p.T}, ${p.h}, ${s.N}
+rng = np.random.default_rng(${s.seed})
+
+# The page flips spins one at a time and has done ${whole(2 * s.k)} sweeps, too many to repeat here one by one.
+# This takes all the black squares at once, then all the white: a different route to the same average.
+row, column = np.indices((size, size))
+black = (row + column) % 2 == 0
+spin = np.where(rng.random((size, size)) < 0.75, 1, -1)
+
+def sweep():
+    for half in (black, ~black):
+        near = np.roll(spin, 1, 0) + np.roll(spin, -1, 0) + np.roll(spin, 1, 1) + np.roll(spin, -1, 1)
+        cost = 2 * spin * (near + field)
+        spin[half & (rng.random(spin.shape) < np.exp(-cost / temperature))] *= -1
+
+def average(sweeps):
+    total = 0
+    for _ in range(sweeps):
+        sweep()
+        total += abs(spin.mean())
+    return total / sweeps
+
+average(1000)  # warm up; the page shows its own warm-up for the first few seconds after a start or a change
+runs = [average(600) for _ in range(16)]  # the page averages over its last 600 sweeps or so
+spread = np.std(runs, ddof=1)
+print(f"{100 * np.mean(runs):.0f}% magnetised, give or take {100 * spread / 4:.1f}")
+print(f"${num(100 * s.m, 1)}% on the page; single runs of that length vary by {100 * spread:.1f}")
+if temperature < 2.269185 and field == 0:
+    print(f"{100 * (1 - math.sinh(2 / temperature) ** -4) ** 0.125:.0f}% for a huge magnet (Onsager)")
+`,
+  saving: (s, p) => `start, monthly, yearly_growth, years = ${p.s0}, ${p.m}, ${p.r}, ${p.y}
+
+balance = start
+for month in range(12 * years):
+    balance = balance * (1 + yearly_growth / 12) + monthly
+paid_in = start + 12 * years * monthly
+print(f"\${balance:,.0f} at the end")
+print(f"\${paid_in:,.0f} paid in, \${balance - paid_in:,.0f} from growth")
+`,
+  prices: (s, p) => `import math
+import random
+from statistics import NormalDist
+
+growth, swing, years = ${p.mu}, ${p.sd}, ${p.y}
+
+# The log of the final price is normal, so the chance of ending below the start is exact
+final = NormalDist((growth - swing**2 / 2) * years, swing * math.sqrt(years))
+print(${percent('final.cdf(0)', s.answer()[0])} + "% chance of a loss")
+low, high = (100 * math.exp(final.inv_cdf(q)) for q in (0.05, 0.95))
+print(f"90% end between {low:,.0f} and {high:,.0f}, from 100")
+
+random.seed(${s.seed})
+paths = 100_000
+lost = sum(random.gauss(final.mean, final.stdev) < 0 for _ in range(paths)) / paths
+print(f"{100 * lost:.1f}% of {paths:,} simulated paths lost, give or take {196 * math.sqrt(lost * (1 - lost) / paths):.1f}")
+`,
+  queue: (s, p) => { const w = s.d.w(p.l, s); return `import math
+
+arrivals, minutes, counters = ${p.l}, ${p.m}, ${p.c}  # an hour, for each person, open
+
+load = arrivals * minutes / 60  # counters' worth of work arriving
+if load >= counters - 1e-9:
+    print(f"Never clears: it needs {math.floor(load + 1e-9) + 1} counters")
+else:
+    # Erlang C: the chance that every counter is busy
+    full = load**counters / math.factorial(counters) / (1 - load / counters)
+    wait = full / (sum(load**k / math.factorial(k) for k in range(counters)) + full)
+    line = wait * minutes / (counters - load)
+    print(${w < 1 ? 'f"{60 * line:.0f} seconds in line"' : 'f"{line:.1f} minutes in line"'})
+    print(f"counters busy {100 * load / counters:.0f}%, {line * arrivals / 60:.1f} people waiting on average")
+`; }
+};
+const whole = n => Math.round(n).toLocaleString('en-US'), UP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const parse = t => +t.replace(/−/g, '-').replace(/,/g, '').replace(/ × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (_, e) => 'e' + [...e].map(c => c === '⁻' ? '-' : UP.indexOf(c)).join(''));
+
+function python(sim) {
+  const { d, p } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
+  try { if (sim.err) throw new Error('The typed equation has a mistake in it'); body = PY[d.id](sim, p); } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
+  const need = /scipy/.test(body) ? 'Needs NumPy and SciPy: pip install numpy scipy' : /numpy/.test(body) ? 'Needs NumPy: pip install numpy' : 'Needs only Python 3, nothing to install', a = sim.answer();
+  if (/\bshow\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...SHOW.trimEnd().split('\n')); body = L.join('\n'); }
+  const out = []; let top = ''; for (const l of body.trimEnd().split('\n')) { if (/^[^\s\])]/.test(l)) { if (out.at(-1) === '' && (/^def /.test(l) || /^def /.test(top))) { while (out.at(-1) === '') out.pop(); out.push('', ''); } top = l; } if (l || out.at(-1) || out.at(-2)) out.push(l); }
+  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
+}
+window.TraceCode = Object.freeze({ python, ids: Object.keys(PY), parse });
+})();
