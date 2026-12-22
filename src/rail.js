@@ -8,11 +8,11 @@ const button=(name,fn,cls='')=>{const b=make('button',cls,name);b.type='button';
 const fire=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true}));
 const labelText=e=>e?.getAttribute('aria-label')||e?.labels?.[0]?.textContent?.trim()||e?.textContent?.trim()||'';
 const say=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
-const GLYPH={pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3'};
-const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/new data|start over|start again/i.test(t)?'fresh':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
+const GLYPH={open:'M4 18v2h16v-2M12 16V4m-5 5 5-5 5 5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',example:'M4 5h16v14H4zM4 10h16M10 10v9',pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3'};
+const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/^open/i.test(t)?'open':/copy/i.test(t)?'copy':/clear/i.test(t)?'clear':/example/i.test(t)?'example':/new data|new blanks|start over|start again/i.test(t)?'fresh':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
 const glyph=name=>{const s=make('span','tc-glyph');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+GLYPH[name]+'"/></svg>';return s};
 const HUES={Counts:'counts',Noise:'noise','Noise planted':'noise',Dependence:'dep','Planted gain CV':'dep','Planted dependence':'dep','Planted shock':'dep'};
-function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChoreo}){
+function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readout:readoutHost,choreo=window.TraceChoreo}){
  if(!desk||!figure||!controls||typeof getSource!=='function')throw new Error('Control rail: missing workspace hosts');
  const rail=make('section','tc-rail');rail.hidden=true;rail.setAttribute('aria-label','Chart controls');
  q('.figurehead',figure)?.after(rail);
@@ -41,7 +41,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=d=>{const v=valueOf(d);if(!d.range||v==='Off')return v;const n=v.match(/[\d.,]*\d×?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ const brief=d=>{const v=valueOf(d);if(!d.range||v==='Off')return v;const n=v.match(/[\d.,]*\d[×%]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
@@ -79,12 +79,12 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  }
  /* Chart and controls are one matched pair: same top, same bottom. Whichever needs more room sets the height;
     it only grows while a view is open, so nothing jumps during a drag. */
- const native=q('#tb-native',figure),charts=all('.scene .eq,.scene .panel',native);let need=0,needFor='';
+ const native=nativeHost||q('#tb-native',figure),charts=all('.scene .eq,.scene .panel,.labPanel',native);let need=0,needFor='';
  function align(){
-  if(rail.hidden)return;const c=charts.find(e=>e.getClientRects().length);if(!c)return;
+  if(rail.hidden)return;const c=(nativeHost?all('.labPanel',native):charts).find(e=>e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';rail.style.height=c.offsetHeight+'px';
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const tall=nativeHost&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':c.offsetHeight+'px';
  }
  const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
  function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
@@ -95,7 +95,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  const compact=()=>matchMedia('(max-width: 740px)').matches;
  const tabOf=key=>q('[data-tb-control="'+key+'"]',rail);
  const readout=()=>{
-  if(cell)return cell.answer();
+  if(cell)return cell.answer();if(readoutHost)return readoutHost();
   if(id==='shape')return {name:'gain CV',value:q('#cv2')?.textContent};
   if(id==='eight'){const b=all('.eightPreset button',controls).find(x=>x.getAttribute('aria-pressed')==='true');return b&&{name:'gain CV',value:q('b',b)?.textContent}}
   return null;
@@ -115,7 +115,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  }
  function revealChart(){
   if(!compact())return;
-  const head=q('.tb-head').getBoundingClientRect().bottom, top=q('#tb-native',figure).getBoundingClientRect().top;
+  const head=q('.tb-head').getBoundingClientRect().bottom, top=native.getBoundingClientRect().top;
   /* A short page has nothing to scroll, so lend it room for as long as the sheet is open. */
   document.body.style.paddingBottom='62dvh';
   if(top>head+16||top<head-60)window.scrollTo({top:Math.max(0,scrollY+top-head-8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -185,7 +185,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
    const less=button('−',()=>nudge(-1),'tc-nudge'),more=button('+',()=>nudge(1),'tc-nudge');less.setAttribute('aria-label',d.name+', a little less');more.setAttribute('aria-label',d.name+', a little more');
    row.append(less,s,more);body.append(say1,row);
    s.addEventListener('input',()=>{setRange(r,s.value);refresh()});
-   const [a,b]=id==='eight'?['Group 1','Group 8']:['Group A','Group B'];
+   const [a,b]=id!=='shape'?['Group 1','Group 8']:['Group A','Group B'];
    if(ratio){const ends=make('div','tc-ends');ends.setAttribute('aria-hidden','true');ends.append(make('span','','‹ '+a),make('span','','equal'),make('span','',b+' ›'));body.append(ends)}
    const ex=make('label','tc-row tc-exact'),n=make('input');n.type='number';n.inputMode=log?'numeric':'decimal';n.step='any';
    const round=v=>String(+(+v).toFixed(log?0:3));n.min=ratio?1:round(show(lo));n.max=round(show(hi));
@@ -206,7 +206,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   p.paintControl=()=>jobs.forEach(f=>f());p.sync();
  }
  /* A number in a chart opens in the same panel. Tapping another number while it is open moves the panel to it. */
- document.addEventListener('tb-cell',e=>{const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
+ document.addEventListener('tb-cell',e=>{if(isActive&&!isActive())return;const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
  addEventListener('resize',()=>{if(panel?.open)place(panel)},{passive:true});
  refresh();
  return {refresh,close:()=>close(false),openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};

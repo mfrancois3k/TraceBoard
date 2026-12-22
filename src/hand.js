@@ -28,7 +28,7 @@ class Hand {
 
 /* Any grid of numbers becomes touchable: tap one to open it in the control panel, drag it sideways with a mouse,
    or use the arrow keys, + and −. `o` says what a cell is called, what it is worth, how far it goes and what to do. */
-const TOUCH = { list: [], open: null, answer(o) { return o.answer(); } }, heard = make('div', { className: 'visually-hidden', role: 'status' });
+const HANDS = {}, MATRIX = {}, TOUCH = { list: [], open: null, answer(o) { return o.answer(); } }, heard = make('div', { className: 'visually-hidden', role: 'status' });
 document.body.append(heard);
 function touchable(box, cells, n, o) {
   const free = (i, j) => !o.can || o.can(i, j), t = { box, cells, n, o, at: null, reset: null }; TOUCH.list.push(t);

@@ -6,7 +6,7 @@ const q=(s,r=document)=>r?.querySelector(s), all=(s,r=document)=>r?[...r.querySe
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const shown=el=>!!el?.isConnected&&!el.closest('[hidden]')&&el.getClientRects().length>0;
 let way=1;/* +1 going deeper into the app, -1 coming back: text enters and leaves along that line */
-const DEPTH={home:0,charts:1,workspace:2};
+const DEPTH={home:0,charts:1,workspace:2,lab:3};
 const T={press:.16,panel:.48,panelOut:.26,swap:.42,ink:.55,type:1.05,rise:.8,cell:.62,draw:1.35,theme:.9};
 const OUT='expo.out', MOVE='power3.inOut', DRAW='power2.inOut';
 const live=new Map();
@@ -275,5 +275,12 @@ function theme(apply,from){
 }
 reduce.addEventListener('change',()=>{if(reduce.matches)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop(...[...live.keys()].filter(k=>k!=='deck'&&k!=='reveal'))});
-window.TraceChoreo=Object.freeze({T,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
+/* The Lab: the title climbs, the panel opens from the side you came from, the answer and the controls follow. */
+function lab(host,dir,first){
+ const p=all('.labPanel',host).find(shown);if(!p)return;
+ run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
+  const at=first?.3:.06;tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?1.1:.7,ease:MOVE},at);
+  rise(tl,[...p.children].slice(0,8),at+.24,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
+}
+window.TraceChoreo=Object.freeze({T,lab,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
 })();
