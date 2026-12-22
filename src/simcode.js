@@ -2,50 +2,40 @@
    TraceCode.python(sim) returns the script. The first line it prints starts with the number on the screen. */
 (() => {
 'use strict';
+const num = window.TraceSims.fn.num;
 const list = a => '[' + a.map(x => String(+x)).join(', ') + ']', wrap = (a, per, pad = '    ') => { const o = []; for (let i = 0; i < a.length; i += per) o.push(pad + a.slice(i, i + per).join(', ') + ','); return o.join('\n'); };
 // A number the page writes with d meaningful digits, as a Python expression that prints it the same way.
-const digits = (x, value, d) => { const a = Math.abs(value); return !Number.isFinite(value) || (a && (a < 1e-3 || a >= 1e6)) ? `f"{${x}:.2e}"` : a >= 1000 ? `f"{${x}:,.0f}"` : `show(${x}, ${a ? Math.max(0, d - 1 - Math.floor(Math.log10(a))) : 0})`; };
+const digits = (x, value, d) => { const a = Math.abs(value); return !Number.isFinite(value) || (a && (a < 1e-3 || a >= 1e6)) ? `f"{${x}:.2e}"` : a >= 1000 ? `whole(${x})` : `show(${x}, ${a ? Math.max(0, d - 1 - Math.floor(Math.log10(a))) : 0})`; };
 // A share in percent, with the decimals now on the page, or more of them where the page only says "<0.1%".
 const places = seen => (seen.match(/\.(\d+)/) || ['', ''])[1].length, percent = (x, seen) => /^[<>]/.test(seen) ? `f"{100 * ${x}:.6f}"` : `show(100 * ${x}, ${places(seen)})`;
 
 /* ---------- typed equations ---------- */
-/* The text is read into a tree of known operations and only the tree is written out, so nothing typed reaches the script.
-   READ holds the ways to take a function without brackets: sin 2x as sin(2x), or as sin(2) x. The one that agrees with the page's own reading is used. */
-const FN = { sin: 'np.sin', cos: 'np.cos', tan: 'np.tan', asin: 'np.arcsin', acos: 'np.arccos', atan: 'np.arctan', sinh: 'np.sinh', cosh: 'np.cosh', tanh: 'np.tanh', exp: 'np.exp', ln: 'np.log', log: 'np.log', log10: 'np.log10', sqrt: 'np.sqrt', abs: 'np.abs', floor: 'np.floor', sign: 'np.sign' };
-const READ = ['numbers and letters', 'everything after it', 'one factor'];
-function tree(text, names, how) {
-  const src = text.toLowerCase().replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').trim(), tok = [], re = /\s*(?:(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+)|([a-z][a-z0-9]*)|(\*\*|[-+*/^()]))/gy; let at = 0, i = 0;
-  const no = () => { throw new Error('This equation cannot be read'); };
-  while (at < src.length) { re.lastIndex = at; const m = re.exec(src); if (!m) no(); at = re.lastIndex; const w = m[2]; if (m[1]) tok.push(['n', +m[1]]); else if (m[3]) tok.push([m[3] === '**' ? '^' : m[3]]); else if (Object.hasOwn(FN, w)) tok.push(['f', w]); else for (const v of names.includes(w) || w === 'pi' ? [w] : w) { if (!names.includes(v) && v !== 'e' && v !== 'pi') no(); tok.push(['v', v]); } }
-  const is = o => tok[i]?.[0] === o, starts = () => is('n') || is('v') || is('f') || is('(');
-  const sum = () => { let a = prod(); while (is('+') || is('-')) a = [tok[i++][0], a, prod()]; return a; };
-  const prod = () => { let a = sign(); for (;;) { if (is('*') || is('/')) a = [tok[i++][0], a, sign()]; else if (starts()) a = ['*', a, power()]; else return a; } };
-  const sign = () => is('-') ? (i++, ['neg', sign()]) : is('+') ? (i++, sign()) : power();
-  const power = () => { const a = atom(); return is('^') ? (i++, ['^', a, sign()]) : a; };
-  const bare = () => { let a = how === READ[0] ? sign() : power(); while (how === READ[1] ? starts() : how === READ[0] && (is('n') || is('v'))) a = ['*', a, power()]; return a; };
-  const atom = () => { const t = tok[i++]; if (!t) no(); if (t[0] === 'n' || t[0] === 'v') return t; if (t[0] === 'f') return ['f', t[1], is('(') ? atom() : bare()]; if (t[0] !== '(') no(); const a = sum(); if (!is(')')) no(); i++; return a; };
-  const a = sum(); if (i < tok.length) no(); return a;
+/* The page has already read the text into a tree of known operations, and only that tree is written out, so nothing typed reaches the script. */
+const FN = { asin: 'arcsin', acos: 'arccos', atan: 'arctan', asinh: 'arcsinh', acosh: 'arccosh', atanh: 'arctanh', ln: 'log', atan2: 'arctan2' }, LEVEL = { '+': 1, '-': 1, '*': 2, '/': 2, neg: 3, '^': 4 };
+const fixed = q => q.t[0] === 'n' || (q.t[0] === 'v' ? q.t[1] === 'pi' || q.t[1] === 'e' : q.t.slice(1).every(k => typeof k === 'string' || fixed(k)));
+function write(q) { // Python text for a tree, with only the brackets it needs
+  const t = q.t, k = t[0], put = (r, least) => (LEVEL[r.t[0]] || 9) < least ? `(${write(r)})` : write(r);
+  if (fixed(q)) { const v = q({}); if (!Number.isFinite(v) || Math.abs(v) > 1e15) return Number.isNaN(v) ? 'np.nan' : v === Infinity ? 'np.inf' : v === -Infinity ? '(-np.inf)' : v < 0 ? `(${v.toExponential()})` : v.toExponential(); }
+  if (k === 'n') return String(t[1]); if (k === 'v') return t[1] === 'pi' || t[1] === 'e' ? 'np.' + t[1] : t[1];
+  if (k === 'f') { const f = t[1], a = t.slice(2).map(write); return f === 'max' || f === 'min' ? a.reduce((x, y) => `np.${f}imum(${x}, ${y})`) : f === 'hypot' ? a.reduce((x, y) => `np.hypot(${x}, ${y})`) : f === 'step' ? `np.heaviside(${a[0]}, 1)` : f === 'round' ? `np.floor(${a[0]} + 0.5)` : f === 'erf' ? `erf(${a[0]})` : `np.${FN[f] || f}(${a.join(', ')})`; }
+  return k === 'neg' ? '-' + put(t[1], 3) : k === '^' ? `${put(t[1], 5)} ** ${put(t[2], 3)}` : `${put(t[1], LEVEL[k])} ${k} ${put(t[2], LEVEL[k] + 1)}`;
 }
-const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '^': (a, b) => a ** b }, LEVEL = { '+': 1, '-': 1, '*': 2, '/': 2, neg: 3, '^': 4 };
-const JS = { ln: Math.log }, value = (t, s) => t[0] === 'n' ? t[1] : t[0] === 'v' ? s[t[1]] ?? (t[1] === 'pi' ? Math.PI : Math.E) : t[0] === 'neg' ? -value(t[1], s) : t[0] === 'f' ? (JS[t[1]] || Math[t[1]])(value(t[2], s)) : OPS[t[0]](value(t[1], s), value(t[2], s));
-const fixed = (t, names) => t[0] === 'n' || (t[0] === 'v' ? !names.includes(t[1]) : t[0] !== 'f' ? t.slice(1).every(q => fixed(q, names)) : fixed(t[2], names));
-function write(t, names) { // Python text for a tree, with only the brackets it needs
-  if (fixed(t, names)) { const v = value(t, {}); if (!Number.isFinite(v) || Math.abs(v) > 1e15) return Number.isNaN(v) ? 'np.nan' : v === Infinity ? 'np.inf' : v === -Infinity ? '(-np.inf)' : v < 0 ? `(${v.toExponential()})` : v.toExponential(); }
-  if (t[0] === 'n') return String(t[1]); if (t[0] === 'v') return names.includes(t[1]) ? t[1] : 'np.' + t[1]; if (t[0] === 'f') return `${FN[t[1]]}(${write(t[2], names)})`;
-  const k = LEVEL[t[0]], put = (q, least) => (LEVEL[q[0]] || 9) < least ? `(${write(q, names)})` : write(q, names);
-  return t[0] === 'neg' ? '-' + put(t[1], 3) : t[0] === '^' ? `${put(t[1], 5)} ** ${put(t[2], 3)}` : `${put(t[1], k)} ${t[0]} ${put(t[2], k + 1)}`;
-}
-function typed(text, names, page) {
-  const rng = E.makeRng(11), tests = Array.from({ length: 60 }, (_, k) => Object.fromEntries(names.map(n => [n, (k < 30 ? 2 : 8) * (rng.uniform() - (k % 2 ? 0 : .5))])));
-  const same = (a, b) => Object.is(a, b) || a === b || (Number.isNaN(a) && Number.isNaN(b)) || Math.abs(a - b) <= 1e-9 * (Math.abs(a) + Math.abs(b));
-  for (const how of READ) { const t = tree(text, names, how); if (tests.every(s => same(value(t, s), page(s)))) return write(t, names); }
-  throw new Error('This equation cannot be written in Python yet');
-}
+const typed = f => write(f.tree);
 
 /* ---------- pieces shared by several scripts ---------- */
 const SHOW = `def show(x, places):
-    """Fixed decimals with halves rounded up, as on the page (Python rounds halves to even)."""
-    return str(Decimal(float(x)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP) + 0)
+    """Fixed decimals, rounded as on the page: rounding dust dropped, then halves go up."""
+    return str(Decimal(f"{x:.13e}").quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP) + 0)
+`, WHOLE = `
+
+def whole(x):
+    return f"{int(show(x, 0)):,}"
+`, SIG = `
+
+def sig(x, digits):
+    """This many meaningful digits, rounded the same way."""
+    size = Decimal(f"{x:.13e}").adjusted() if x else 0
+    return show(x, max(0, digits - 1 - size)) if -4 < size < 6 else f"{x:.2e}"
 `;
 const UNIFORMS = `def uniforms(seed):
     """The random numbers Traceboard uses (the sfc32 generator), so this repeats the run on the page."""
@@ -81,8 +71,8 @@ def person():
 
 averages = [sum(person() for _ in range(people)) / people for _ in range(studies)]
 theory = ${{ flat: 'math.sqrt(1 / 12)', skew: '1', two: 'math.sqrt(0.26)' }[p.src]} / math.sqrt(people)
-print(f"{statistics.stdev(averages):.3f} spread of the averages")
-print(f"{theory:.3f} in theory")
+print(f"{show(statistics.stdev(averages), 3)} spread of the averages")
+print(f"{show(theory, 3)} in theory")
 `,
   intervals: (s, p) => `import itertools
 import math
@@ -97,7 +87,7 @@ x = np.fromiter(normals(uniforms(seed)), float, studies * people).reshape(studie
 half = stats.t.ppf(0.5 + confidence / 2, people - 1) * x.std(axis=1, ddof=1) / math.sqrt(people)
 share = np.mean(abs(x.mean(axis=1)) <= half)
 print(${percent('share', s.answer()[0])} + f"% of {studies:,} intervals caught the truth")
-print(f"{100 * confidence:.0f}% promised, give or take {196 * math.sqrt(confidence * (1 - confidence) / studies):.1f} points in a run this long")
+print(f"{show(100 * confidence, 0)}% promised, give or take {show(196 * math.sqrt(confidence * (1 - confidence) / studies), 1)} points in a run this long")
 `,
   bestline: s => `import numpy as np
 from scipy import stats
@@ -113,12 +103,13 @@ if np.ptp(x) < 1e-9:
 fit = stats.linregress(x, y)
 half = stats.t.ppf(0.975, len(x) - 2) * fit.stderr
 print(show(fit.slope, 2), "slope")
-print(f"95% interval {fit.slope - half:.2f} to {fit.slope + half:.2f}, R squared {fit.rvalue**2:.2f}, p {fit.pvalue:.2g}")
+print(f"95% interval {show(fit.slope - half, 2)} to {show(fit.slope + half, 2)}, R squared {show(fit.rvalue**2, 2)}, p {sig(fit.pvalue, 3)}")
 `,
   pvalue: (s, p) => `from scipy import stats
 
-t, df = ${p.t}, ${p.v}
-p = ${{ both: '2 * stats.t.sf(abs(t), df)  # both sides', up: 'stats.t.sf(t, df)  # above t', down: 'stats.t.cdf(t, df)  # below t' }[p.side]}
+${p.dist === 'z' ? `z = ${p.t}
+p = ${{ both: '2 * stats.norm.sf(abs(z))  # both sides', up: 'stats.norm.sf(z)  # above z', down: 'stats.norm.cdf(z)  # below z' }[p.side]}` : `t, df = ${p.t}, ${p.v}
+p = ${{ both: '2 * stats.t.sf(abs(t), df)  # both sides', up: 'stats.t.sf(t, df)  # above t', down: 'stats.t.cdf(t, df)  # below t' }[p.side]}`}
 print(${s.d.value(s) < 1e-4 ? 'f"{p:.2e}"' : 'show(p, 4)'}, "p value")
 `,
   belief: (s, p) => `from scipy import stats
@@ -129,7 +120,7 @@ prior_successes, prior_failures = ${p.a}, ${p.b}
 after = stats.beta(prior_successes + successes, prior_failures + failures)
 low, high = after.ppf([0.025, 0.975])
 print(show(100 * after.mean(), 1) + "% success rate")
-print(f"95% likely between {100 * low:.0f}% and {100 * high:.0f}%")
+print(f"95% likely between {show(100 * low, 1)}% and {show(100 * high, 1)}%")
 `,
   bootstrap(s, p) {
     const r = Array.from(s.res || []).sort((a, b) => a - b), at = u => num(r[Math.min(r.length - 1, Math.floor(u * r.length))], 2), plain = r.length > 0 && s.answer()[0] === `${at(.025)} to ${at(.975)}`;
@@ -154,7 +145,7 @@ for method in ${plain ? '"percentile", "BCa"' : '"BCa", "percentile"'}:  # the p
     error = ends.std(axis=0, ddof=1)
     print(f"{low:.2f} to {high:.2f}, 95% for the ${p.stat} ({method}), one run varies by {error[0]:.3f} and {error[1]:.3f}")
 print("${s.answer()[0]} on the page, from one run")
-print(f"{measure(sample):.2f} is the sample's own ${p.stat}")
+print(f"{show(measure(sample), 2)} is the sample's own ${p.stat}")
 `; },
   groups: (s, p) => `import math
 from bisect import bisect_left
@@ -170,7 +161,7 @@ def power(n):
 
 n = 2 + bisect_left(range(2, 200_000), goal, key=power)
 print(f"{n:,} in each group")
-print(f"finds it {100 * power(n):.1f}% of the time")
+print(f"finds it {show(100 * power(n), 1)}% of the time")
 `,
   manytests: (s, p) => `tests, cutoff = ${p.m}, ${p.a}
 each = ${p.fix === 'bon' ? 'cutoff / tests  # Bonferroni' : 'cutoff  # no correction'}
@@ -179,7 +170,7 @@ none = 1.0
 for _ in range(tests):  # every test has to stay quiet
     none *= 1 - each
 print(${percent('(1 - none)', s.answer()[0])} + "% chance of a false alarm")
-print(f"expect {tests * each:.2g} false when nothing is real")
+print(f"expect {sig(tests * each, 2)} false when nothing is real")
 `,
   distributions(s, p) { const [a, b] = s.d.ends(s), F = { normal: `norm(${p.mu}, ${p.sd})`, t: `t(${p.df})`, chi2: `chi2(${p.df})`, binom: `binom(${p.n}, ${p.pr})`, pois: `poisson(${p.mu2})` }[p.fam], n = p.fam === 'binom' || p.fam === 'pois';
     return `from scipy import stats
@@ -201,8 +192,8 @@ ends = []
 for _ in range(1000):
     path = [next(z) for _ in range(200)]  # each walker's 200 steps are drawn at the start
     ends.append(drift * steps + step * sum(path[:steps]))
-print(f"{statistics.stdev(ends):.1f} spread after {steps} steps")
-print(f"{step * math.sqrt(steps):.1f} in theory")
+print(f"{show(statistics.stdev(ends), 1)} spread after {steps} steps")
+print(f"{show(step * math.sqrt(steps), 1)} in theory")
 `,
   montecarlo: s => `import itertools
 import math
@@ -239,12 +230,12 @@ def rates(t, y):
     return [-new, new - infected / days_infectious]
 
 run = solve_ivp(rates, (0, 200), [1 - immune - start, start], rtol=1e-10, atol=1e-12, dense_output=True)
-day = np.linspace(0, 200, 8001)
+day = np.linspace(0, 200, 200_001)
 can_catch, infected = run.sol(day)
 peak = infected.argmax()
-print(f"{100 * infected[peak]:.1f}% infected at the most, on day {day[peak]:.0f}")
-print(f"{100 * (1 - immune - can_catch[-1]):.0f}% infected by day 200")
-print(f"{100 * run.sol(${+(+s.at).toFixed(3)})[1]:.1f}% infected on day ${Math.round(s.at)}, the day marked on the chart")
+print(f"{show(100 * infected[peak], 1)}% infected at the most, on day {show(day[peak], 0)}")
+print(f"{show(100 * (1 - immune - can_catch[-1]), 1)}% infected by day 200")
+print(f"{show(100 * run.sol(${+(+s.at).toFixed(3)})[1], 1)}% infected on day ${Math.round(s.at)}, the day marked on the chart")
 `,
   predators: (s, p) => `import numpy as np
 from scipy.integrate import solve_ivp
@@ -269,10 +260,10 @@ times = run.t_events[0]
 if np.allclose(start, balance, rtol=1e-3):
     print("Steady: it starts at the balance point")
 elif len(times) > 1:
-    print(f"{times[1] - times[0]:.1f} time for one cycle")
+    print(f"{show(times[1] - times[0], 1)} time for one cycle")
 else:
     print(f"none: no full cycle in {span} units of time")
-print(f"balance point: {balance[0]:.1f} prey, {balance[1]:.1f} predators")
+print(f"balance point: {show(balance[0], 1)} prey, {show(balance[1], 1)} predators")
 `,
   dose: (s, p) => `import math
 import numpy as np
@@ -292,9 +283,9 @@ def level(t, doses, missed=()):
 doses = math.ceil(60 * half_life / every) + 1  # enough for a steady state
 between = level((doses - 1) * every + np.linspace(0, every, 241), doses)
 first_days = level(np.linspace(0, 120, 481), int(120 // every) + 1, missed)  # the curve on the chart
-${/missed/.test(s.answer()[1]) ? 'gap = level(np.linspace(5 * every, 6 * every, 241), 6, missed)\nprint(f"{gap.min():.1f} mg/L at the lowest after the missed dose")\n' : ''}print(f"{between.max():.1f} mg/L at the peak, once steady")
-print(f"{between.min():.1f} mg/L at the lowest, once steady")
-print(f"{first_days.max():.1f} mg/L is the most in the first 120 hours")
+${/missed/.test(s.answer()[1]) ? 'gap = level(np.linspace(5 * every, 6 * every, 241), 6, missed)\nprint(f"{show(gap.min(), 1)} mg/L at the lowest after the missed dose")\n' : ''}print(f"{show(between.max(), 1)} mg/L at the peak, once steady")
+print(f"{show(between.min(), 1)} mg/L at the lowest, once steady")
+print(f"{show(first_days.max(), 1)} mg/L is the most in the first 120 hours")
 `,
   enzyme: (s, p) => `substrate, top_speed, km, inhibitor = ${p.S}, ${p.V}, ${p.K}, ${p.I}  # inhibitor in multiples of Ki
 
@@ -325,7 +316,7 @@ for _ in range(generations):
 pull = 4 * people * advantage
 theory = start if abs(pull) < 1e-9 else math.expm1(-pull * start) / math.expm1(-pull)  # Kimura
 print(f"{groups.count(1)} of 40 took over, {groups.count(0)} died out, after {generations} generations")
-print(f"{100 * theory:.0f}% take over in the end, in theory")
+print(f"{show(100 * theory, 0)}% take over in the end, in theory")
 `,
   pendulum(s, p) { let g = Math.abs(s.q[0][1] - s.q[1][1]) * 180 / Math.PI % 360; g = Math.min(g, 360 - g);
     return `import numpy as np
@@ -351,7 +342,7 @@ def apart(tolerance):
     return min(gap, 360 - gap)
 
 gap = apart(1e-12)
-print(f"${g < .001 ? '{gap:.5f}' : g < 10 ? '{gap:.2g}' : '{gap:,.0f}'} degrees apart after {seconds:.0f} seconds")
+print(f"${g < .001 ? '{show(gap, 5)}' : g < 10 ? '{sig(gap, 2)}' : '{whole(gap)}'} degrees apart after {show(seconds, 0)} seconds")
 # Chaos magnifies rounding too. Once these two disagree, no computer can give the number, the page included.
 print(f"{apart(1e-10):.5g} with a looser tolerance, {gap:.5g} with the tighter one")
 `; },
@@ -371,8 +362,8 @@ def position(t):
     return ((r1 * cmath.exp(r2 * t) - r2 * cmath.exp(r1 * t)) / (r1 - r2)).real
 
 print(show(friction / (2 * math.sqrt(mass * stiffness)), 2), "damping ratio")
-print(f"{abs(r1.imag) / (2 * math.pi):.2f} swings a second")
-print(f"{position(1):.3f} is the position after 1 second")
+print(f"{show(abs(r1.imag) / (2 * math.pi), 2)} swings a second")
+print(f"{show(position(1), 3)} is the position after 1 second")
 `,
   waves: (s, p) => { const ring = /round|is bright/.test(s.answer()[1]); return `import math
 
@@ -384,7 +375,7 @@ ahead = [math.degrees(math.asin(max(-1, min(1, n * wavelength / apart)))) if apa
 ${ring ? `behind = [180 - a for a in ahead if abs(a) < 90 - 1e-4]
 print(f"{len(ahead + behind)} bright directions, all the way round" if apart else "Every direction is bright")
 print(len(ahead), "of them ahead, ` : `print(len(ahead), "bright direction" + "s" * (len(ahead) > 1))
-print("`}at", ", ".join(f"{a:.1f}" for a in ahead), "degrees from straight ahead")
+print("`}at", ", ".join(f"{show(a, 1)}" for a in ahead), "degrees from straight ahead")
 `; },
   throw: (s, p) => `import numpy as np
 from scipy.integrate import solve_ivp
@@ -406,8 +397,9 @@ def top(t, y):
 
 run = solve_ivp(rates, (0, 30), [0, 0, speed * np.cos(angle), speed * np.sin(angle)],
                 events=(ground, top), rtol=1e-10, atol=1e-10)
-print(f"{run.y[0, -1]:.${places(s.answer()[0])}f} metres")
-print(f"in the air {run.t[-1]:.1f} s, peaks at {run.y_events[1][0][1]:.1f} m")
+print(f"{show(run.y[0, -1], ${places(s.answer()[0])})} metres")
+high = run.y_events[1][0][1]
+print(f"in the air {show(run.t[-1], 2)} s, peaks at {show(high, 2 if high < 10 else 1)} m")
 `,
   orbit: (s, p) => `import math
 
@@ -418,33 +410,33 @@ spin = 1 * launch
 energy = launch**2 / 2 - 1
 eccentricity = math.sqrt(max(0, 1 + 2 * energy * spin**2))
 size = -1 / (2 * energy)  # half the long axis
-print(f"{eccentricity:.2f} eccentricity")
-print(f"one lap takes {size**1.5:.2f} years, from {size * (1 - eccentricity):.2f} to {size * (1 + eccentricity):.2f} AU")
+print(f"{show(eccentricity, 2)} eccentricity")
+print(f"one lap takes {show(size**1.5, 2)} years, from {show(size * (1 - eccentricity), 2)} to {show(size * (1 + eccentricity), 2)} AU")
 `,
-  equation(s, p) { const n = ['x', 'a', 'b', 'c'], x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c });
+  equation(s, p) { const x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c });
     return `import warnings
 
 import numpy as np
 from scipy.integrate import quad
-
+${/\berf\(/.test(typed(s.F)) ? 'from scipy.special import erf\n' : ''}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
 
 def f(x):
     x = np.float64(x)
-    return ${typed(p.f, n, s.F)}
+    return ${typed(s.F)}
 
 x = np.float64(${x})  # the point marked on the chart
-print(${digits('f(x)', y, 4)}, f"at x = {x:.2f}")
-print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a corner or a break here"' : 'f"slope {(f(x + 1e-4) - f(x - 1e-4)) / 2e-4:.3g}"'})
-print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {quad(f, 0, x)[0]:.3g}"'})
+print(${digits('f(x)', y, 4)}, f"at x = {show(x, 2)}")
+print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a corner or a break here"' : 'f"slope {sig((f(x + 1e-4) - f(x - 1e-4)) / 2e-4, 3)}"'})
+print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {sig(quad(f, 0, x)[0], 3)}"'})
 `; },
-  model(s, p) { const n = ['x', 'y', 't', 'a', 'b', 'c'];
+  model(s, p) {
     return `import warnings
 
 import numpy as np
 from scipy.integrate import solve_ivp
-
+${/\berf\(/.test(typed(s.F) + typed(s.G)) ? 'from scipy.special import erf\n' : ''}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
 start = ${list(s.o)}
@@ -452,8 +444,8 @@ start = ${list(s.o)}
 def rates(t, state):
     x, y = state
     t = np.float64(t)
-    return [${typed(p.f, n, s.F)},
-            ${typed(p.g, n, s.G)}]
+    return [${typed(s.F)},
+            ${typed(s.G)}]
 
 def escaped(t, state):
     return np.hypot(*state) - 1e4
@@ -462,7 +454,7 @@ escaped.terminal = True
 run = solve_ivp(rates, (0, 40), start, method="${/stiff/.test(s.answer()[0]) ? 'Radau' : 'DOP853'}", events=escaped,
                 first_step=1e-3, rtol=1e-${/stiff/.test(s.answer()[0]) ? '8' : '10'}, atol=1e-10, dense_output=True)
 if run.status != 0:
-    print("Runs away: past 10,000" if run.status == 1 else "${/stiff/.test(s.answer()[0]) ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {run.t[-1]:.1f}")
+    print("Runs away: past 10,000" if run.status == 1 else "${/stiff/.test(s.answer()[0]) ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {show(run.t[-1], 1)}")
     raise SystemExit
 
 t = np.linspace(20, 40, 2001)  # the second half, once it has settled into a pattern
@@ -473,9 +465,9 @@ part = (level - x[up]) / (x[up + 1] - x[up])
 when, height = t[up] + 0.01 * part, y[up] + part * (y[up + 1] - y[up])
 same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(y))  # earlier passes at the same place
 loop = when[-1] - when[same[-1]] if len(same) else ${/loop/.test(s.answer()[1]) ? 'np.diff(when).mean()' : 'None'}
-${/loop/.test(s.answer()[1]) ? `print(f"{loop:.2f} time for one loop")
-print(f"{x[-1]:.2f}, {y[-1]:.2f} at time 40")` : `print(f"{show(x[-1], 2)}, {show(y[-1], 2)} ${/settles/.test(s.answer()[1]) ? 'is where it settles' : 'at time 40'}")
-print(f"{loop:.2f} time for one loop" if len(same) else "it does not repeat")`}
+${/loop/.test(s.answer()[1]) ? `print(f"{show(loop, 2)} time for one loop")
+print(f"{show(x[-1], 2)}, {show(y[-1], 2)} at time 40")` : `print(f"{show(x[-1], 2)}, {show(y[-1], 2)} ${/settles/.test(s.answer()[1]) ? 'is where it settles' : 'at time 40'}")
+print(f"{show(loop, 2)} time for one loop" if len(same) else "it does not repeat")`}
 `; },
   fourier: (s, p) => `import numpy as np
 
@@ -489,8 +481,8 @@ for i in range(1, waves + 1):
     total += size * np.sin(2 * np.pi * k * x)
 
 missing = np.sqrt(np.mean((goal - total) ** 2) / np.mean(goal**2))
-print(f"{100 * missing:.1f}% still missing")
-print(f"{100 * max(0, total.max() - 1) / 2:.1f}% of the jump is the overshoot at the corners")
+print(f"{show(100 * missing, 1)}% still missing")
+print(f"{show(100 * max(0, total.max() - 1) / 2, 1)}% of the jump is the overshoot at the corners")
 `,
   matrix: (s, p) => `import numpy as np
 
@@ -498,10 +490,10 @@ M = np.array([[${p.a}, ${p.b}],
               [${p.c}, ${p.d}]])
 det = M[0, 0] * M[1, 1] - M[0, 1] * M[1, 0]
 print(${/^−/.test(s.answer()[0]) ? 'show(det, 2), "times the area' : 'show(abs(det), 2), "times the area'}" + (", flipped over" if det < 0 else ""))
-print("eigenvalues", *np.real_if_close(np.linalg.eigvals(M)).round(2))
+print("eigenvalues", *(show(v.real, 2) + (f" {'-' if v.imag < 0 else '+'} {show(abs(v.imag), 2)}i" if v.imag else "") for v in np.linalg.eigvals(M)))
 `,
   taylor(s, p) { const [a, b] = { sin: [-10, 10], cos: [-10, 10], exp: [-5, 4], ln: [-.95, 2.5] }[p.f], x = clamp(p.x, a, b), odd = { sin: 'k % 2', cos: 'k % 2 == 0' }[p.f];
-    return `from decimal import Decimal, getcontext
+    return `from decimal import ROUND_HALF_UP, Decimal, getcontext
 from math import factorial
 
 getcontext().prec = 60  # enough digits to see errors far below what ordinary numbers hold
@@ -516,8 +508,8 @@ def copy(highest):
 
 curve = ${{ sin: 'copy(120)  # sin x, to about 60 digits', cos: 'copy(120)  # cos x, to about 60 digits', exp: 'x.exp()', ln: '(1 + x).ln()' }[p.f]}
 error = float(abs(copy(highest) - curve))
-print(f"{error:${(e => !(e >= 1e-3 && e < 1e6) ? '.2e' : e >= 1000 ? ',.0f' : '.2g')(parse(s.answer()[0]))}} error at x = {x:.2f}")
-print(f"the copy gives {copy(highest):.5g}, the curve {curve:.5g}")
+print(f"{sig(error, 2)} error at x = {show(x, 2)}")
+print(f"the copy gives {show(copy(highest), 4)}, the curve {show(curve, 4)}")
 ${/</.test(s.answer()[0]) || parse(s.answer()[0]) < 1e-11 ? '# An error this small is lost in the rounding of ordinary numbers, so the page cannot show it. This is the true one.\n' : ''}`; },
   lorenz(s, p) { const long = Math.round(clamp(s.t, 20, 100));
     return `import math
@@ -555,7 +547,7 @@ for _ in range(20):
     rate, s = growth(s, run_length)
     runs.append(rate)
 spread = statistics.stdev(runs)
-print(f"{statistics.fmean(runs):+.2f} speed of falling apart, give or take {spread / math.sqrt(20):.3f}")
+print(f"{statistics.fmean(runs):+.2f} speed of falling apart, give or take {show(spread / math.sqrt(20), 3)}")
 print(f"${num(s.t > 2 ? s.sum / s.t : 0, 3, true).replace('−', '-') || '0'} on the page after ${num(s.t, 0)} units of time; single runs of {run_length} vary by {spread:.3f}")
 `; },
   logistic: (s, p) => `import math
@@ -577,9 +569,9 @@ if rate <= 3:  # 1 - 1/rate draws everything in, very slowly close to 3
 else:
     period = next((k for k in range(1, 513) if abs(orbit[k] - orbit[0]) < 1e-9), None)
 if period:
-    print(period, "values in turn:", ", ".join(f"{v:.3f}" for v in orbit[:period]))
+    print(period, "values in turn:", ", ".join(f"{show(v, 3)}" for v in orbit[:period]))
 else:
-    print(f"Chaos: small differences grow by {math.exp(growth):.2f} each step")
+    print(f"Chaos: small differences grow by {show(math.exp(growth), 2)} each step")
 `,
   life(s, p) { const { W, H } = s; let own = s.gen > 5e4; // was the board painted on? run it again from the seed and see
     if (!own) { const g = E.makeRng(s.seed); let c = Uint8Array.from({ length: W * H }, () => g.uniform() < p.f ? 1 : 0); for (let k = 0; k < s.gen; k++) { const n = new Uint8Array(W * H); for (let j = 0; j < H; j++) { const u = (j + H - 1) % H * W, m = j * W, d = (j + 1) % H * W; for (let i = 0; i < W; i++) { const l = (i + W - 1) % W, r = (i + 1) % W, t = c[u + l] + c[u + i] + c[u + r] + c[m + l] + c[m + r] + c[d + l] + c[d + i] + c[d + r]; n[m + i] = t === 3 || (t === 2 && c[m + i]) ? 1 : 0; } } c = n; } own = c.some((v, i) => v !== s.c[i]); }
@@ -632,18 +624,18 @@ def average(sweeps):
 average(1000)  # warm up; the page shows its own warm-up for the first few seconds after a start or a change
 runs = [average(600) for _ in range(16)]  # the page averages over its last 600 sweeps or so
 spread = np.std(runs, ddof=1)
-print(f"{100 * np.mean(runs):.0f}% magnetised, give or take {100 * spread / 4:.1f}")
+print(f"{show(100 * np.mean(runs), 0)}% magnetised, give or take {show(100 * spread / 4, 1)}")
 print(f"${num(100 * s.m, 1)}% on the page; single runs of that length vary by {100 * spread:.1f}")
 if temperature < 2.269185 and field == 0:
-    print(f"{100 * (1 - math.sinh(2 / temperature) ** -4) ** 0.125:.0f}% for a huge magnet (Onsager)")
+    print(f"{show(100 * (1 - math.sinh(2 / temperature) ** -4) ** 0.125, 0)}% for a huge magnet (Onsager)")
 `,
   saving: (s, p) => `start, monthly, yearly_growth, years = ${p.s0}, ${p.m}, ${p.r}, ${p.y}
 
 months, growth = 12 * years, yearly_growth / 12
 balance = start * (1 + growth) ** months + monthly * (((1 + growth) ** months - 1) / growth if growth else months)
 paid_in = start + 12 * years * monthly
-print(f"\${balance:,.0f} at the end")
-print(f"\${paid_in:,.0f} paid in, \${balance - paid_in:,.0f} from growth")
+print(f"\${whole(balance)} at the end")
+print(f"\${whole(paid_in)} paid in, \${whole(balance - paid_in)} from growth")
 `,
   prices: (s, p) => `import math
 import random
@@ -654,13 +646,14 @@ growth, swing, years = ${p.mu}, ${p.sd}, ${p.y}
 # The log of the final price is normal, so the chance of ending below the start is exact
 final = NormalDist((growth - swing**2 / 2) * years, swing * math.sqrt(years))
 print(${percent('final.cdf(0)', s.answer()[0])} + "% chance of a loss")
-low, high = (100 * math.exp(final.inv_cdf(q)) for q in (0.05, 0.95))
-print(f"90% end between {low:,.0f} and {high:,.0f}, from 100")
+ends = [100 * math.exp(final.inv_cdf(q)) for q in (0.05, 0.95)]
+low, high = (show(v, 2) if v < 10 else whole(v) for v in ends)
+print(f"90% end between {low} and {high}, from 100")
 
 random.seed(${s.seed})
 paths = 100_000
 lost = sum(random.gauss(final.mean, final.stdev) < 0 for _ in range(paths)) / paths
-print(f"{100 * lost:.1f}% of {paths:,} simulated paths lost, give or take {196 * math.sqrt(lost * (1 - lost) / paths):.1f}")
+print(f"{show(100 * lost, 1)}% of {paths:,} simulated paths lost, give or take {show(196 * math.sqrt(lost * (1 - lost) / paths), 1)}")
 `,
   queue: (s, p) => { const w = s.d.w(p.l, s); return `import math
 
@@ -674,8 +667,8 @@ else:
     full = load**counters / math.factorial(counters) / (1 - load / counters)
     wait = full / (sum(load**k / math.factorial(k) for k in range(counters)) + full)
     line = wait * minutes / (counters - load)
-    print(${w < 1 ? 'f"{60 * line:.0f} seconds in line"' : 'f"{line:.1f} minutes in line"'})
-    print(f"counters busy {100 * load / counters:.0f}%, {line * arrivals / 60:.1f} people waiting on average")
+    print(${w < 1 ? 'f"{show(60 * line, 0)} seconds in line"' : 'f"{show(line, 1)} minutes in line"'})
+    print(f"counters busy {show(100 * load / counters, 0)}%, {show(line * arrivals / 60, 1)} people waiting on average")
 `; }
 };
 const whole = n => Math.round(n).toLocaleString('en-US'), UP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -685,7 +678,7 @@ function python(sim) {
   const { d, p } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
   try { if (sim.err) throw new Error('The typed equation has a mistake in it'); body = PY[d.id](sim, p); } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
   const need = /scipy/.test(body) ? 'Needs NumPy and SciPy: pip install numpy scipy' : /numpy/.test(body) ? 'Needs NumPy: pip install numpy' : 'Needs only Python 3, nothing to install', a = sim.answer();
-  if (/\bshow\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...SHOW.trimEnd().split('\n')); body = L.join('\n'); }
+  if (/\b(show|whole|sig)\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...(SHOW + (/\bwhole\(/.test(body) ? WHOLE : '') + (/\bsig\(/.test(body) ? SIG : '')).trimEnd().split('\n')); body = L.join('\n'); }
   const out = []; let top = ''; for (const l of body.trimEnd().split('\n')) { if (/^[^\s\])]/.test(l)) { if (out.at(-1) === '' && (/^def /.test(l) || /^def /.test(top))) { while (out.at(-1) === '') out.pop(); out.push('', ''); } top = l; } if (l || out.at(-1) || out.at(-2)) out.push(l); }
   return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
 }
