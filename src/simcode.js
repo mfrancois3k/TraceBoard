@@ -436,7 +436,8 @@ def f(x):
 
 x = np.float64(${x})  # the point marked on the chart
 print(${digits('f(x)', y, 4)}, f"at x = {x:.2f}")
-print(f"slope {(f(x + 1e-4) - f(x - 1e-4)) / 2e-4:.3g}, area from 0 to here {quad(f, 0, x)[0]:.3g}")
+print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a corner or a break here"' : 'f"slope {(f(x + 1e-4) - f(x - 1e-4)) / 2e-4:.3g}"'})
+print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {quad(f, 0, x)[0]:.3g}"'})
 `; },
   model(s, p) { const n = ['x', 'y', 't', 'a', 'b', 'c'];
     return `import warnings
@@ -461,7 +462,7 @@ escaped.terminal = True
 run = solve_ivp(rates, (0, 40), start, method="${/stiff/.test(s.answer()[0]) ? 'Radau' : 'DOP853'}", events=escaped,
                 first_step=1e-3, rtol=1e-${/stiff/.test(s.answer()[0]) ? '8' : '10'}, atol=1e-10, dense_output=True)
 if run.status != 0:
-    print("Runs away: past 10,000" if run.status == 1 else "Stops: no value", f"after time {run.t[-1]:.1f}")
+    print("Runs away: past 10,000" if run.status == 1 else "${/stiff/.test(s.answer()[0]) ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {run.t[-1]:.1f}")
     raise SystemExit
 
 t = np.linspace(20, 40, 2001)  # the second half, once it has settled into a pattern
@@ -511,7 +512,7 @@ def weight(k):
     ${odd ? `return Decimal((-1) ** (k // 2)) / factorial(k) if ${odd} else Decimal(0)` : p.f === 'exp' ? 'return 1 / Decimal(factorial(k))' : 'return Decimal((-1) ** (k + 1)) / k if k else Decimal(0)'}
 
 def copy(highest):
-    return sum(weight(k) * x**k for k in range(highest + 1))
+    return weight(0) + sum(weight(k) * x**k for k in range(1, highest + 1))
 
 curve = ${{ sin: 'copy(120)  # sin x, to about 60 digits', cos: 'copy(120)  # cos x, to about 60 digits', exp: 'x.exp()', ln: '(1 + x).ln()' }[p.f]}
 error = float(abs(copy(highest) - curve))
