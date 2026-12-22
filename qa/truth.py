@@ -43,7 +43,7 @@ def mm(l,mu,c,n=4000):
     p/=p.sum();return sum((i-c)*p[i] for i in range(c,n))/l*60
 T['queue']=[mm(26,15,2),mm(50,10,6)]
 T['birthday']=1-math.exp(sum(math.log(1-i/365) for i in range(23)))
-# --- every other simulation, and the corners of the sliders (proof group 19)
+# --- every other simulation, and the corners of the sliders (proof group 20)
 P=[[1,2.1],[2,2.9],[3.5,4.4],[5,4.1],[6,6.3],[8,6.2],[9,8.4]];r=stats.linregress(*zip(*P));h=stats.t.ppf(.975,5)*r.stderr
 T['fit']=[r.slope,r.slope-h,r.slope+h,r.rvalue**2,r.pvalue]
 T['pvalue']=[2*stats.t.sf(2.1,24),stats.t.sf(-3,1),stats.t.cdf(-3,1),2*stats.t.sf(5,100)]
