@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-uXmOcOCbu+OlgHT5IzjmnVx4G8jndqmszDMlwnG+oiI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-KuLonsq8CPx1RYIpU9g6POe8iNGOqa+LUTLQuXQEOqU=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-ZmlADSDdre1Ctz8OKHnhtYfkVFP/3mM1VMunMlc+zNg=' 'sha256-O2S852Nmb9geqkqpZuSyxdqpfctnj4jEB1pFHfmjqWo=' 'sha256-qP0YfcjXmEJNdLFIUtwXGAlf7YXM9KmdGAbvhY5Dow0=' 'sha256-yys6i9e6j2otK3VtrFwZSRo/59pxqrhpnuHqG52klBg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-uXmOcOCbu+OlgHT5IzjmnVx4G8jndqmszDMlwnG+oiI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-KuLonsq8CPx1RYIpU9g6POe8iNGOqa+LUTLQuXQEOqU=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-ZmlADSDdre1Ctz8OKHnhtYfkVFP/3mM1VMunMlc+zNg=' 'sha256-O2S852Nmb9geqkqpZuSyxdqpfctnj4jEB1pFHfmjqWo=' 'sha256-qP0YfcjXmEJNdLFIUtwXGAlf7YXM9KmdGAbvhY5Dow0=' 'sha256-m5GavjNDuiO2cXOfozqpNEpfUZJCIu4Frlotl/+Ih00='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -4105,7 +4105,7 @@ function routeFromHash(){
 window.addEventListener('popstate',e=>{
  motion?.dismiss();precision?.close();closeViews();
  const saved=e.state;
- if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();return}
+ if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();newAddress=true;return}
  if(!['home','workspace','charts','lab','sim'].includes(saved.screen)||!order.includes(saved.current))return;
  restoringNav=true;
  try{
@@ -4117,7 +4117,8 @@ window.addEventListener('popstate',e=>{
   if(!saved.journey&&saved.screen==='workspace')title.focus({preventScroll:true});
  }finally{restoringNav=false}
 });
-window.addEventListener('hashchange',()=>{if(history.state?.tbNav&&history.state.hash===location.hash)return;routeFromHash()});
+let newAddress=false;const toTop=()=>window.scrollTo({top:0,behavior:'instant'});
+window.addEventListener('hashchange',()=>{if(newAddress){newAddress=false;toTop();requestAnimationFrame(toTop)}if(history.state?.tbNav&&history.state.hash===location.hash)return;routeFromHash()});
 function open(k,key=null,target=null){
  if(!restoringNav&&screen==='workspace'&&!usingBatch&&current===k&&(!key||key===selection[k])&&!target)return;
  rememberEntry();current=k;if(key)selection[k]=key;usingBatch=false;mode='chart';rememberSource=null;recent=[k,...recent.filter(s=>s!==k)].slice(0,4);save('recent',recent);if(target){collapsed=false;if(expanded)setExpand(false)}{const from=document.activeElement;route('workspace',true,false);if(!target&&!restoringNav&&(from===document.body||land.contains(from)||library.contains(from)||labHost.contains(from)))title.focus({preventScroll:true})}
