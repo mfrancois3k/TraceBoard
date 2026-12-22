@@ -269,6 +269,31 @@ sub(" rows.sort((a,b)=>Number("," SIMS.filter(d=>(d.title+' '+catName(d.cat)).to
 sub('<h2 id="tb-title" tabindex="-1">','<h2 id="tb-title" aria-level="1" tabindex="-1">')
 sub("(l + .05) / .0593 > 1.05 / (l + .05) ? '#191919' : '#ffffff'","(l + .05) / .05 > 1.05 / (l + .05) ? '#000000' : '#ffffff'")
 sub("min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--tb-line)","min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--tb-line)")
+# --- a typed value is used as typed: the slider lets go of its steps for it, and the text shows every digit of it
+sub("const pct = (x, d = 0) => (100 * x).toFixed(d) + '%';",r"""const pct = (x, d = 0) => num(100 * x, d) + '%';
+/* A value someone chose has few digits; one that a drag or a logarithm made has many. */
+const clean = v => { const t = String(+v.toPrecision(12)); return t.replace(/e.*|[-.]/g, '').replace(/^0+/, '').length <= 9; };
+/* The text for a value, with the digits its format rounded away put back. */
+function precise(t, v) {
+  const f = [Math.abs(v)]; if (/%/.test(t)) f.unshift(100 * f[0]); if (/ a second$/.test(t)) f.push(60 * f[0]); if (/×/.test(t)) f.push(Math.exp(f[0]));
+  for (const m of [...t.matchAll(/(?<![\d.,])\d[\d,]*(?:\.\d+)?/g)].reverse()) { const shown = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, x = f.find(q => Math.abs(q - shown) <= .5000001 * 10 ** -d); if (x == null) continue; const y = +x.toPrecision(12); if (Math.abs(y - shown) < 1e-11 * (1 + y) || !clean(x)) return t; const before = t.slice(0, m.index), sign = v < 0 && !shown && !/[−±]/.test(before) ? '−' : ''; return before.replace(/\$?$/, c => sign + c) + y.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 12 }) + t.slice(m.index + m[0].length); }
+  return t;
+}
+/* Put a value on a slider, off its steps if need be. The next drag or arrow key goes back to them. */
+function setExact(r, v) { const st = r.dataset.step ||= r.step || '1', k = (v - r.min) / st; r.step = st === 'any' || Math.abs(k - Math.round(k)) > 1e-9 ? 'any' : st; r.value = String(v); }
+const onSteps = r => { if (r.dataset.step) r.step = r.dataset.step; };""")
+sub("function arrowKeys(range) {","function arrowKeys(range) { for (const e of ['pointerdown', 'keydown']) range.addEventListener(e, () => onSteps(range));")
+sub("const t = show(v); say(out, t); range.setAttribute('aria-valuetext', t); };","const t = precise(show(v), v); say(out, t); range.setAttribute('aria-valuetext', t); }; range.show = show;")
+sub("paint(); return { box, set(v) { range.value = v; paint(); }","paint(); return { box, count(on) { if (on) range.dataset.count = 1; return this; }, set(v) { setExact(range, v); paint(); }")
+sub("areas = x => { const k = Math.exp(x); return","areas = x => { const k = Math.exp(x); if (clean(k)) return Math.round(k); return")
+sub("x => x < .005 ? 'none' : `area shock","x => x < .005 && !(x && clean(x)) ? 'none' : `area shock")
+sub("W[KEY[j]] = j > 1 ? x : Math.abs(x) < .045","W[KEY[j]] = j > 1 || r.exact ? x : Math.abs(x) < .045")
+sub("say(out, words[j](x)); r.setAttribute('aria-valuetext', words[j](x));","const t = precise(words[j](x), x); say(out, t); r.setAttribute('aria-valuetext', t);")
+sub("return r < 1.02 ? 0 : r.toFixed(1) + '×'; };","return r < 1.02 && !(r > 1 && clean(r)) ? 0 : r.toFixed(1) + '×'; };")
+sub("show: x => x < .012 ? 'nothing' : num(x, 3)","show: x => x < .0005 ? 'nothing' : num(x, 3)")
+sub("{ a = x < .012 ? 0 : Math.min(x, .3);","{ a = x < (fromSlider ? .0005 : .012) ? 0 : Math.min(x, .3);")
+sub("for(const el of [r,number]){el.min=c.min;el.max=c.max;el.step=c.step;el.value=shown}","for(const el of [r,number]){el.min=c.min;el.max=c.max;el.step=el===r||c.step>=1?c.step:'any';if(el===r)setExact(r,shown);else el.value=shown}")
+sub("if(!Number.isFinite(val)||val<c.min||val>c.max||!el.validity.valid){el.value=shown;return}r.value=number.value=val;","el.setCustomValidity?.('');if(!Number.isFinite(val)||val<c.min||val>c.max||!el.validity.valid){if(el===number){el.setCustomValidity(`Enter ${c.step>=1?'a whole number from ':''}${c.min} to ${c.max}.`);el.reportValidity()}else el.value=shown;return}setExact(r,val);number.value=val;")
 # a chart remembers the words and the handles it drew, so it can be described and moved without a pointer
 sub("this.height = height; this.points = [];","this.height = height; this.points = []; this.said = []; this.spots = []; this.c.plot = this;")
 sub("this.points.length = 0; }","this.points.length = this.said.length = this.spots.length = 0; }")

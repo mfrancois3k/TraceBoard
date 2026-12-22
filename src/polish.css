@@ -322,6 +322,8 @@ body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:
 .labPair{display:flex;gap:8px;flex-wrap:wrap}.labPair>button{flex:1 1 130px}
 
 /* the narrowest phones: Chart and Nodes keep their pictures, so the tools stay on one row */
+@media(max-width:740px){.desk.full .figurehead .figActions .tc-icon,.full .figurehead .figActions .tc-icon{flex:none;min-width:44px}}
+@media(max-width:411px){.full .figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}.full #tb-mode .tb-icon svg{width:19px;height:19px}}
 @media(max-width:389px){.figurehead .figActions{gap:4px}.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
 @media(max-width:340px){.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{letter-spacing:-.07em;padding-inline:1px}}
 /* a picture shorter than its panel sits in the middle of it */

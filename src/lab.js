@@ -5,7 +5,7 @@
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const btn = (text, act, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', act); return b; };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('traceboard-v4:' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('traceboard-v4:' + k, JSON.stringify(v)); } catch {} } };
-const whole = n => Math.round(n).toLocaleString('en-US'), logit = p => Math.log(p / (1 - p)), expit = x => 1 / (1 + Math.exp(-x));
+const whole = n => (Math.round(n) + 0).toLocaleString('en-US').replace('-', '−'), logit = p => Math.log(p / (1 - p)), expit = x => 1 / (1 + Math.exp(-x));
 const wilson = (hit, n, z = 1.96) => { const p = hit / n, d = 1 + z * z / n, c = (p + z * z / 2 / n) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / d; return [c - h, c + h]; };
 
 /* ---------- maths that works for any number of groups ---------- */
@@ -223,7 +223,7 @@ const TESTS = { between: 't test on area averages, 5% two-sided', within: 'paire
 function planTool(page, ctrl) {
   const P = { kind: 'between', d: .4, tau: 0, icc: .05, m: 30, v: 0, goal: .8, gone: 0, miss: 0 }, NUMS = ['d', 'tau', 'icc', 'm', 'v', 'goal', 'gone', 'miss'], panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')), unit = top.appendChild(el('span', 'labUnit', 'areas')), sub = panel.appendChild(el('p', 'labSub')), box = panel.appendChild(el('div', 'labPlot')), plot = new Plot(box, { height: w => w < 420 ? 360 : clamp(w * .62, 250, clamp(innerHeight - 510, 250, 420)), label: 'Chance of finding the effect, by number of areas', grab: true }), foot = panel.appendChild(el('p', 'labFoot'));
   let S, seed = 41, rng, dots, total = 0, going = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = '', X = null, curve, stale = true, rows = {}; window.TraceChoreo?.reel(big);
-  const sl = (k, name, min, max, step, show) => { slider(ctrl, { name, min, max, step, value: P[k], show, act: x => { P[k] = x; stale = true; } }); rows[k] = ctrl.lastElementChild; }, share = v => v ? pct(v) : 'none';
+  const sl = (k, name, min, max, step, show) => { slider(ctrl, { name, min, max, step, value: P[k], show, act: x => { P[k] = x; stale = true; } }).count(show === whole); rows[k] = ctrl.lastElementChild; }, share = v => v ? pct(v) : 'none';
   rows.kind = pick(ctrl, 'Compare', Object.entries(KINDS), P.kind, v => { P.kind = v; stale = true; hide(); });
   sl('d', 'Effect', .05, 1.5, .01, v => num(v, 2) + ' SD'); sl('tau', 'Effect varies by', 0, .6, .01, v => v ? num(v, 2) + ' SD' : 'same everywhere'); sl('icc', 'ICC', 0, .6, .001, v => num(v, 3)); sl('m', 'Records per area', 2, 200, 1, whole); sl('v', 'Uneven sizes', 0, 1, .05, v => v ? num(v, 2) + ' CV' : 'equal'); sl('goal', 'Chance to find it', .5, .99, .01, v => pct(v)); sl('gone', 'Areas lost', 0, .5, .01, share); sl('miss', 'Records lost', 0, .5, .01, share);
   const play = button(ctrl, going ? 'Pause' : 'Run', () => { going = !going; play.textContent = going ? 'Pause' : 'Run'; ctrl.dispatchEvent(new CustomEvent('tb-controls', { bubbles: true })); });
@@ -244,7 +244,7 @@ function planTool(page, ctrl) {
   return {
     title: 'How many areas do I need?', plot, get P() { return P; }, get S() { if (stale) redo(); return S; }, dots: () => dots, readout: () => ({ name: 'areas', value: big.textContent }), texts: () => S ? { Methods: methods(), Python: py(), R: rr() } : {}, methods,
     // A saved plan carries its goal; one saved before loss or a varying effect existed had none.
-    load(q) { Object.assign(P, 'goal' in q ? { tau: 0, gone: 0, miss: 0 } : {}, q); const want = { ...P }; for (const k of NUMS) { const r = rows[k].querySelector('input'); r.value = want[k]; r.dispatchEvent(new Event('input', { bubbles: true })); P[k] = want[k]; } rows.kind.querySelectorAll('input').forEach((r, i) => { r.checked = Object.keys(KINDS)[i] === P.kind; }); stale = true; hide(); },
+    load(q) { Object.assign(P, 'goal' in q ? { tau: 0, gone: 0, miss: 0 } : {}, q); const want = { ...P }; for (const k of NUMS) { const r = rows[k].querySelector('input'); setExact(r, want[k]); r.dispatchEvent(new Event('input', { bubbles: true })); P[k] = want[k]; } rows.kind.querySelectorAll('input').forEach((r, i) => { r.checked = Object.keys(KINDS)[i] === P.kind; }); stale = true; hide(); },
     run: () => ({ kind: 'Plan', title: P.kind === 'dep' ? `Find ICC ${num(P.icc, 3)}` : `Effect ${num(P.d, 2)}, ICC ${num(P.icc, 3)}`, value: S ? (S.capped ? '200,000+' : whole(S.need)) + ' areas' : 'none', detail: [`${pct(P.goal)} chance`, `${whole(P.m)} per area`, P.v && P.kind !== 'dep' && `uneven ${num(P.v, 2)}`, P.tau && P.kind === 'within' && `effect varies ${num(P.tau, 2)}`, P.gone && `${pct(P.gone)} areas lost`, P.miss && `${pct(P.miss)} records lost`, TESTS[P.kind]].filter(Boolean).join(' · '), view: 'lab-plan', sim: { ...P } }),
     frame(dt) {
       const fresh = stale; if (stale) redo(); const p = plot; if (!S) { say(big, 'None'); say(sub, 'With ICC 0 there is nothing to find'); say(foot, ''); p.clear(); return; }
@@ -317,7 +317,7 @@ const State = {
 };
 let runs = store.get('runs', []);
 /* What a run says about itself, piece by piece, so that names can be made of the pieces that differ. */
-const facts = r => { const w = r.state?.W; return r.detail || (w ? [['Counts', Math.exp(Math.abs(w.counts)).toFixed(1) + '×' + (w.counts < 0 ? ' in group 1' : ''), 0], ['Noise', Math.exp(Math.abs(w.noise)).toFixed(1) + '×' + (w.noise < 0 ? ' in group 1' : ''), 1], ['Dependence', w.dep.toFixed(2), 2]].map(([n, v, j]) => n + ' ' + (w.on[j] ? v : 'off')).join(' · ') + (Object.values(r.state.pins || {}).some(p => p.length) ? ' · hand-edited' : '') : ''); };
+const facts = r => { const w = r.state?.W; return r.detail || (w ? [['Counts', precise(Math.exp(Math.abs(w.counts)).toFixed(1) + '×', w.counts) + (w.counts < 0 ? ' in group 1' : ''), 0], ['Noise', precise(Math.exp(Math.abs(w.noise)).toFixed(1) + '×', w.noise) + (w.noise < 0 ? ' in group 1' : ''), 1], ['Dependence', precise(w.dep.toFixed(2), w.dep), 2]].map(([n, v, j]) => n + ' ' + (w.on[j] ? v : 'off')).join(' · ') + (Object.values(r.state.pins || {}).some(p => p.length) ? ' · hand-edited' : '') : ''); };
 const short = Object.fromEntries(Object.entries(TESTS).map(([k, t]) => [t, KINDS[k]])), pieces = r => facts(r).split(' · ').filter(Boolean).map(t => short[t] || t), first = t => t.charAt(0).toUpperCase() + t.slice(1), small = t => /^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 const apart = lists => { const held = t => lists.filter(m => m.includes(t)).length; return lists.map(l => l.filter(t => held(t) < lists.length).sort((a, b) => held(a) - held(b)).slice(0, 3)); }, named = r => (r.base ??= r.title.replace(/ \(\d+\)$/, ''));
 /* Runs that would share a name lead with what sets them apart: "50 per area, effect 0.40, ICC 0.050". A name you typed is left alone. */

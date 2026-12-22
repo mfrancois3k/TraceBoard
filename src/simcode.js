@@ -291,7 +291,7 @@ def level(t, doses, missed=()):
 
 doses = math.ceil(60 * half_life / every) + 1  # enough for a steady state
 between = level((doses - 1) * every + np.linspace(0, every, 241), doses)
-first_days = level(np.linspace(0, 120, 481), 120 // every + 1, missed)  # the curve on the chart
+first_days = level(np.linspace(0, 120, 481), int(120 // every) + 1, missed)  # the curve on the chart
 ${/missed/.test(s.answer()[1]) ? 'gap = level(np.linspace(5 * every, 6 * every, 241), 6, missed)\nprint(f"{gap.min():.1f} mg/L at the lowest after the missed dose")\n' : ''}print(f"{between.max():.1f} mg/L at the peak, once steady")
 print(f"{between.min():.1f} mg/L at the lowest, once steady")
 print(f"{first_days.max():.1f} mg/L is the most in the first 120 hours")
@@ -639,9 +639,8 @@ if temperature < 2.269185 and field == 0:
 `,
   saving: (s, p) => `start, monthly, yearly_growth, years = ${p.s0}, ${p.m}, ${p.r}, ${p.y}
 
-balance = start
-for month in range(12 * years):
-    balance = balance * (1 + yearly_growth / 12) + monthly
+months, growth = 12 * years, yearly_growth / 12
+balance = start * (1 + growth) ** months + monthly * (((1 + growth) ** months - 1) / growth if growth else months)
 paid_in = start + 12 * years * monthly
 print(f"\${balance:,.0f} at the end")
 print(f"\${paid_in:,.0f} paid in, \${balance - paid_in:,.0f} from growth")

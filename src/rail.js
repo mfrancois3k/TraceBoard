@@ -42,7 +42,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+]?\$?\d/.test(v)))return v;const n=v.match(/[±−]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const n=v.match(/[±−+-]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
@@ -99,7 +99,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
   rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
  }
- new MutationObserver(()=>panel?.live?.()).observe(native,{subtree:true,childList:true,characterData:true});
+ /* asking for the answer may itself redraw it, so that change is not news */
+ const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});
  const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
  function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
  const soon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})};
@@ -186,8 +187,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   }
  }
  /* How many times larger the number on screen is than the number the slider holds. */
- const scaleOf=(r,t)=>{if(/%$/.test(t)&&+r.max<=2)return 100;const n=+(t.match(/[\d.,]*\d/)?.[0]||'').replace(/,/g,''),v=Math.abs(+r.value),k=Math.round(n/v);return v&&k>=10&&Number.isFinite(k)&&Math.abs(n-k*v)<=.5?k:1};
- const setRange=(r,v)=>{r.value=String(v);fire(r,'input')};
+ const scaleOf=(r,t,at)=>{if(/%$/.test(t)&&+r.max<=2)return 100;const n=+(t.match(/[\d.,]*\d/)?.[0]||'').replace(/,/g,''),v=Math.abs(at),k=Math.round(n/v);return v&&k>=10&&Number.isFinite(k)&&Math.abs(n-k*v)<=.5?k:1};
+ const setRange=(r,v,exact)=>{if(exact)setExact(r,v);else{onSteps(r);r.value=String(v)}r.exact=exact;fire(r,'input');r.exact=false},stepOf=r=>r.dataset.step||r.step;
  function fill(p,d){
   p.key=openKey=d.key;p.check=null;all('.tc-tab',rail).forEach(t=>t.classList.toggle('tc-open',t.dataset.tbControl===d.key));
   all('[data-to]',p).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===d.key)));
@@ -204,11 +205,11 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   }
   if(d.range){
    const r=d.range,was=r.value,lo=+r.min,hi=+r.max;
-   const ratio=d.n.classList.contains('source')&&(d.name==='Counts'||d.name==='Noise'),log=!ratio&&/^Areas/.test(d.name);
+   const ratio=d.n.classList.contains('source')&&(d.name==='Counts'||d.name==='Noise'),log=!ratio&&/^Areas( so far)?$/.test(d.name);
    const say1=make('output','tc-value'),row=make('div','tc-slide'),s=make('input');
-   s.type='range';for(const a of ['min','max','step'])s.setAttribute(a,r[a]);s.value=r.value;s.setAttribute('aria-label',d.name);
+   s.type='range';for(const a of ['min','max'])s.setAttribute(a,r[a]);s.step=stepOf(r);s.value=r.value;s.setAttribute('aria-label',d.name);
    const show=v=>ratio?Math.exp(Math.abs(v)):log?Math.round(Math.exp(v)):v;
-   const unit=ratio?.1:log?5:d.name==='Dependence'?.01:r.step!=='any'?+r.step*(d.name==='Planted gain CV'?5:1):(hi-lo)/60;
+   const unit=ratio?.1:log?5:d.name==='Dependence'?.01:stepOf(r)!=='any'?+stepOf(r)*(d.name==='Planted gain CV'?5:1):(hi-lo)/60;
    const nudge=dir=>{let v=+r.value;if(ratio){const side=v<0?-1:1,m=Math.exp(Math.abs(v))+dir*side*unit*1;v=m<1?-side*Math.log(2-m):side*Math.log(m)}else if(log)v=Math.log(Math.max(1,Math.round(Math.exp(v))+dir*(Math.exp(v)>=300?50:unit)));else v+=dir*unit;setRange(r,Math.min(hi,Math.max(lo,v)));refresh()};
    const less=button('−',()=>nudge(-1),'tc-nudge'),more=button('+',()=>nudge(1),'tc-nudge');less.setAttribute('aria-label',d.name+', a little less');more.setAttribute('aria-label',d.name+', a little more');
    row.append(less,s,more);body.append(say1,row);
@@ -216,15 +217,15 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
    const [a,b]=id!=='shape'?['Group 1','Group 8']:['Group A','Group B'];
    if(ratio){const ends=make('div','tc-ends');ends.setAttribute('aria-hidden','true');ends.append(make('span','','‹ '+a),make('span','','equal'),make('span','',b+' ›'));body.append(ends)}
    /* The exact field speaks the unit on screen: 80 for 80%, 400 for 400 mg. */
-   const text=()=>q('output',d.n)?.textContent.trim()||'',k=ratio||log?1:scaleOf(r,text()),unit1=()=>text().match(/^[±−+]?\$?[\d.,]*\d\s*(.*)$/)?.[1]||'',cash=/^−?\$/.test(text())?'$':'';
+   const text=()=>q('output',d.n)?.textContent.trim()||'',most=r.show?.(hi)||text(),k=ratio||log?1:scaleOf(r,most,r.show?hi:+r.value),count=log||'count' in r.dataset,unit1=()=>most.match(/^[±−+]?\$?[\d.,]*\d\s*(.*)$/)?.[1]||'',cash=/^−?\$/.test(most)?'$':'';
    const ex=make('label','tc-row tc-exact'),n=make('input'),cap=make('span'),note=make('p','tc-note');n.type='number';n.inputMode=log?'numeric':lo<0?'text':'decimal';n.step='any';
-   const round=v=>String(+(+v).toFixed(log?0:3)),read=v=>cash+(+v).toLocaleString('en-US',{maximumFractionDigits:3}).replace('-','−')+(/^[%°×]/.test(unit1())?unit1()[0]:'');n.min=ratio?1:round(show(lo)*k);n.max=round(show(hi)*k);
+   const round=v=>String(+(+v).toFixed(log?0:clean(+v)?12:3)),read=v=>cash+(+v).toLocaleString('en-US',{maximumFractionDigits:12}).replace('-','−')+(/^[%°×]/.test(unit1())?unit1()[0]:'');n.min=ratio?1:round(show(lo)*k);n.max=round(show(hi)*k);
    note.id='tc-note-'+(++seq);note.setAttribute('role','status');n.setAttribute('aria-describedby',note.id);ex.append(cap,n);body.append(ex,note);
-   const commit=()=>{const v=n.valueAsNumber;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');say(note,'Enter '+read(n.min)+' to '+read(n.max)+'.');return false}
-    n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):v/k);refresh();const got=ratio?Math.exp(Math.abs(+r.value)):show(+r.value)*k;n.value=round(got);say(note,Math.abs(got-v)>6e-4?'Set to '+read(got)+', the nearest step.':'');return true};
+   const commit=()=>{const typed=n.valueAsNumber,v=count&&Number.isFinite(typed)?Math.round(typed):typed;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');say(note,'Enter '+read(n.min)+' to '+read(n.max)+'.');return false}
+    n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):+(v/k).toPrecision(15),true);refresh();n.value=round(v);say(note,v!==typed?'Whole numbers only: '+read(typed)+' became '+read(v)+'.':'');return true};
    n.addEventListener('change',commit);p.check=()=>{if(!n.hasAttribute('aria-invalid'))return true;n.focus();n.select();return false};
    jobs.push(()=>{if(!s.matches(':active'))s.value=r.value;const f=x=>100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);const u=unit1();say(cap,ratio?'Exact ratio (1 to '+read(n.max)+'×)':'Exact value'+(u&&!/^[%°×]/.test(u)?', '+u:'')+' ('+read(n.min)+' to '+read(n.max)+')');if(document.activeElement!==n&&n.value!==round(show(v)*k)){n.value=round(show(v)*k);n.removeAttribute('aria-invalid');say(note,'')}});
-   undo.push(()=>{if(d.cell){d.undo();setTimeout(()=>close(),0)}else if(r.value!==was)setRange(r,was)});
+   undo.push(()=>{if(d.cell){d.undo();setTimeout(()=>close(),0)}else if(r.value!==was)setRange(r,was,true)});
   }
   if(d.radios.length||d.presets.length){
    const g=make('div','tc-choices'+(d.presets.length?' tc-presets':''));g.setAttribute('role','radiogroup');g.setAttribute('aria-label',d.name);
