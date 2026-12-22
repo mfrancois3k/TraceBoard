@@ -54,29 +54,31 @@ function equation(tl,eq,at){
 }
 /* Pattern: drawn path. A chart is uncovered along the axis its data is read on. */
 const WIPE={Curve:['inset(0% 100% 0% 0%)','inset(0% 0% 0% 0%)'],Intervals:['inset(0% 100% 0% 0%)','inset(0% 0% 0% 0%)'],Bars:['inset(100% 0% 0% 0%)','inset(0% 0% 0% 0%)'],Scatter:['circle(0% at 50% 50%)','circle(75% at 50% 50%)'],Arrows:['circle(0% at 50% 62%)','circle(90% at 50% 62%)'],Matrix:['inset(0% 0% 100% 0%)','inset(0% 0% 0% 0%)']};
-function figure(tl,el,kind,at){
+function figure(tl,el,kind,at,quick=false){
  if(!shown(el))return;
  tl.fromTo(el,{opacity:0},{opacity:1,duration:.5,ease:'power1.out'},Math.max(0,at-.15));
  rise(tl,all('.read',el).filter(()=>!el.matches('.eq')),at+.95,{y:10});
  if(el.matches('.eq')){equation(tl,el,at);return}
  rise(tl,all('h3',el),at,{y:12,d:.7});
  const cells=all('.cells',el).filter(shown);
- cells.forEach((c,k)=>{const n=Math.round(Math.sqrt(c.children.length));tl.fromTo([...c.children],{opacity:0,scale:.6},{opacity:1,scale:1,duration:.55,ease:'power3.out',stagger:{amount:.75,grid:[n,n],from:0}},at+.12+k*.12)});
+ cells.forEach((c,k)=>{const n=Math.round(Math.sqrt(c.children.length));tl.fromTo([...c.children],{opacity:0,scale:.6},{opacity:1,scale:1,duration:.55,ease:'power3.out',stagger:{amount:quick?.4:.75,grid:[n,n],from:0}},at+(quick?.02:.12)+k*.12)});
  const [a,b]=WIPE[kind]||WIPE.Curve;
- all('canvas',el).filter(shown).forEach((c,k)=>tl.fromTo(c,{clipPath:a},{clipPath:b,duration:T.draw,ease:DRAW},at+.15+k*.12));
- rise(tl,all('.row,table,fieldset,.toggle',el),at+.7,{y:10,d:.6,s:.06});
+ all('canvas',el).filter(shown).forEach((c,k)=>tl.fromTo(c,{clipPath:a},{clipPath:b,duration:quick?.95:T.draw,ease:quick?OUT:DRAW},at+(quick?0:.15)+k*.12));
+ rise(tl,all('.row,table,fieldset,.toggle',el),at+(quick?.25:.7),{y:10,d:.6,s:.06});
 }
-let lastView=null;
+let lastView=null,crossed=true;
 function workspace({kind='route',order=[],view,key,kindOf,figureEl,desk,nodes=false}){
  const dir=lastView&&order.indexOf(view)<order.indexOf(lastView)?-1:1;lastView=view;soft(desk);
- const route=kind!=='switch';
+ /* Next and Previous keep the frame still: only the title, the chart and its controls change. */
+ const step=kind!=='switch'&&!crossed,route=kind!=='switch'&&!step;crossed=false;
  return run('workspace',tl=>{
   if(route)rise(tl,[...all('.desk-label .kicker',desk),q('.desk-label h1',desk),q('#tb-batch-open',desk)],0,{y:16});
   const flown=land(figureEl);
   rise(tl,q('#tb-view-name',desk),route?.1:0,{y:0,x:-18*dir,d:.7});
   type(tl,q('#tb-title',desk),route?.16:.04,{dir});
   if(route){rise(tl,all('.figActions > *',desk),.3,{y:12,d:.65,s:.06});const rail=q('.tc-rail',desk);if(shown(rail))tl.fromTo(rail,{opacity:0},{opacity:1,duration:.5,ease:'power1.out'},.28);rise(tl,all('.tc-tab,.tc-act',desk),.34,{y:0,x:36,d:.85,s:.075})}
-  if(!nodes)figure(tl,figureEl,kindOf,flown?.6:route?.42:.22);
+  if(step)rise(tl,all('.tc-tab,.tc-act',desk),0,{y:0,x:18*dir,d:.5,s:.03});
+  if(!nodes){if(flown)tl.fromTo(figureEl,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.4);else figure(tl,figureEl,kindOf,route?.42:.05,!route)}
   if(route){rise(tl,[...all('#tb-shortcuts > button',desk),...all('#tb-group-tabs > button',desk),...near(all('.stepper > button',desk))],.3,{y:14*way,d:.6,s:.045})}
   if(nodes){rise(tl,near(all('#tb-lab .nodeOrigin, #tb-lab .mapBottom',desk)),.2)}
  })&&reveal(all('.stepper > button,#tb-inspector .figurehead > *,#tb-inspector .strip > *,#tb-lab .mapBottom',desk));
@@ -86,9 +88,9 @@ function bars(host){const r=all('.histbar',host).filter(shown);if(r.length)run('
 /* Pattern: animated list. */
 function list(key,els){run(key,tl=>rise(tl,els.slice(0,12),0,{y:20,d:.6,s:.05}))}
 function preview(el,dir=1){run('preview-card',tl=>{type(tl,q('h2',el),0);rise(tl,all('p,button',el),.12,{y:14,s:.05});const f=q('.gallery-image-frame',el);if(f)tl.fromTo(f,{clipPath:'inset(0% 0% 100% 0% round 10px)'},{clipPath:'inset(0% 0% 0% 0% round 10px)',duration:1,ease:DRAW},.15)})}
-function slide(copy,img,dir){
- run('home',tl=>{type(tl,q('.tc-view',copy),0,{dir});rise(tl,q('button',copy),.1,{y:0,x:24*dir,d:.7});rise(tl,all('.tc-tile span',img),.35,{y:10*dir,d:.6,s:.06});
-  tl.fromTo(img,{clipPath:dir>0?'inset(0% 0% 0% 100% round 10px)':'inset(0% 100% 0% 0% round 10px)',xPercent:9*dir},{clipPath:'inset(0% 0% 0% 0% round 10px)',xPercent:0,duration:1,ease:MOVE},0)});
+function slide(copy,img,dir,old){
+ const ok=run('home',tl=>{if(old)tl.fromTo(old,{xPercent:0,opacity:1},{xPercent:-12*dir,opacity:0,duration:.6,ease:'power2.out'},0).call(()=>old.remove(),[],.62);type(tl,q('.tc-view',copy),0,{dir});rise(tl,q('button',copy),.1,{y:0,x:24*dir,d:.7});rise(tl,all('.tc-tile span',img),.35,{y:10*dir,d:.6,s:.06});
+  tl.fromTo(img,{clipPath:dir>0?'inset(0% 0% 0% 100% round 10px)':'inset(0% 100% 0% 0% round 10px)',xPercent:9*dir},{clipPath:'inset(0% 0% 0% 0% round 10px)',xPercent:0,duration:.95,ease:OUT},0)});if(!ok)old?.remove();else setTimeout(()=>old?.remove(),1200);
 }
 let greeted=false;
 function home(host,header,nav){
@@ -107,8 +109,8 @@ function home(host,header,nav){
 }
 function gallery(lib){
  soft(lib);
- run('gallery',tl=>{rise(tl,q('.kicker',lib),0,{y:12});type(tl,q('h1',lib),.06,{dir:way});rise(tl,[...all(':scope > p,:scope > label,:scope > input',lib)],.28,{y:14});rise(tl,all('.chartType',lib),.4,{y:20,d:.7,s:.055});rise(tl,near(all('.galleryRow',lib)),.62,{y:24*way,d:.7,s:.06});rise(tl,near(q('#gal-preview',lib)),.7,{y:0,x:30})});
- reveal(all('.galleryRow,#gal-preview',lib));
+ run('gallery',tl=>{rise(tl,q('.kicker',lib),0,{y:12});type(tl,q('h1',lib),.06,{dir:way});rise(tl,[...all(':scope > p,:scope > label,:scope > input',lib)],.28,{y:14});rise(tl,all('.chartType',lib),.4,{y:20,d:.7,s:.055});rise(tl,near(all('.galleryRow',lib)),.62,{y:24*way,d:.7,s:.06});});
+ reveal(all('.galleryRow',lib));
 }
 /* Pattern: stacking cards with a scroll-drawn signal. Seven views pile up while one trace draws through them. */
 const TRACE='M0 87 C33 86 47 88 67 82 S108 71 143 69 S187 104 221 91 S262 27 307 41 S353 110 391 101 S445 58 491 69 S523 99 563 81 S617 46 653 61 S684 72 700 66';
@@ -179,6 +181,7 @@ function land(target){
 }
 /* Pattern: exit before entrance. A still of the old screen lifts away while the new one arrives. */
 function leave(el,here,next){
+ crossed=true;
  way=(DEPTH[next]??1)<(DEPTH[here]??1)?-1:1;
  if(!allowed()||!shown(el))return;
  document.querySelector('.tc-ghost')?.remove();

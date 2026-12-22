@@ -186,6 +186,39 @@ sub("if(anchor==='#charts')screen='charts';","lab2=window.TraceLab.mount(labHost
 sub('<button id="tb-batch-open">Batch explorer</button>','<button id="tb-save">Save run</button><button id="tb-export">Export</button><button id="tb-batch-open">Batch explorer</button>')
 sub("precision=window.TracePrecision?.mount({choreo,desk,","q('#tb-save').onclick=()=>{const m=MATRIX[current]();window.TraceLab.keep({kind:'Gain CV',title:names[current],value:m.cv.toFixed(3),cv:m.cv,view:current,state:window.TraceLab.State.get()})};\nq('#tb-export').onclick=()=>{const key=selection[current],m=MATRIX[current]?.(),isM=['matrix','big8','soFar','oneStudy'].includes(key),c=isM?null:q('canvas',native[key]);window.TraceLab.exportSheet({title:shapes.find(f=>f.key===key).title,matrix:m,canvas:c})};\nprecision=window.TracePrecision?.mount({choreo,desk,")
 sub("function settleWorkspace(kind='route'){","function settleWorkspace(kind='route'){q('#tb-save').hidden=usingBatch||mode!=='chart'||!['shape','eight'].includes(current);q('#tb-export').hidden=usingBatch||mode!=='chart';")
+# --- first reviewer's defects
+sub("const wide = Math.max(.74, a * 1.9);","const wide = Math.max(.74, a * 1.9, (f + 3.2 / Math.sqrt(K) * .3 + .1) * p.w / (p.h - 26));")
+sub("over = c => light(c) > 140 ? '#191919' : '#ffffff'","glow1 = c => c.reduce((s, v, i) => { v /= 255; return s + [.2126, .7152, .0722][i] * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0), over = c => { const l = glow1(c); return (l + .05) / .0593 > 1.05 / (l + .05) ? '#191919' : '#ffffff'; }")
+sub("g.textAlign = at; g.textBaseline = base;","""g.textAlign = at; g.textBaseline = base;
+    const wide = g.measureText(t).width, room = this.w - 4; if (wide > room && t.includes(' ')) { const w = t.split(' '); let cut = 1, best = 1e9; for (let i = 1; i < w.length; i++) { const m = Math.max(g.measureText(w.slice(0, i).join(' ')).width, g.measureText(w.slice(i).join(' ')).width); if (m < best) { best = m; cut = i; } } this.text(w.slice(0, cut).join(' '), x, y, { at, base, ink, size, weight, halo }); this.text(w.slice(cut).join(' '), x, y + size * 1.25, { at, base, ink, size, weight, halo }); return; }
+    const from = at === 'right' ? x - wide : at === 'center' ? x - wide / 2 : x; if (from >= -60 && from + wide <= this.w + room) x += from < 2 ? 2 - from : from + wide > this.w - 2 ? this.w - 2 - from - wide : 0;""")
+sub("route('workspace',true,false);\n","{const from=document.activeElement;route('workspace',true,false);if(!target&&!restoringNav&&(from===document.body||land.contains(from)||library.contains(from)||labHost.contains(from)))title.focus({preventScroll:true})}\n")
+sub("b.append(node('span','typeIcon',icons[f.type]),","{const im=new Image(),pic=node('picture','rowPic'),d=node('source');d.srcset='assets/t-'+f.key+'-dark.webp';d.media='(prefers-color-scheme: dark)';im.src='assets/t-'+f.key+'-light.webp';im.alt='';im.loading='lazy';im.decoding='async';pic.append(d,im);b.append(pic)}b.append(")
+sub("p.axes(-.2, wide - .2, -.058, wide * (p.h - 26) / p.w - .058, [6, 0, 20, 0]);","const under = Math.max(.058, 36 * wide / p.w); p.axes(-.2, wide - .2, -under, wide * (p.h - 26) / p.w - under, [6, 0, 20, 0]);")
+sub("const f=figs.find(g=>g.key===galPick);panel","const f=figs.find(g=>g.key===galPick)||(innerWidth>900?figs[0]:undefined);panel")
+sub('<button id="tb-save">Save run</button><button id="tb-export">Export</button><button id="tb-batch-open">Batch explorer</button>',''.join('<button id="%s" class="tc-icon" aria-label="%s" title="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg><span>%s</span></button>'%(i,t,t,d,t) for i,t,d in[('tb-save','Save run','M6 4h12v16l-6-4-6 4z'),('tb-export','Export','M12 15V4m-4 4 4-4 4 4M5 13v7h14v-7'),('tb-batch-open','Batch explorer','m12 3 9 5-9 5-9-5zM3 13l9 5 9-5')]))
+# --- the simulation library
+sub("window.TraceLab = Object.freeze(","window.TraceLab = Object.freeze(")
+i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>"+s[j:]
+sub("labHost.hidden=true;main.prepend(land,desk,library,labHost);","const simHost=node('section');labHost.hidden=simHost.hidden=true;main.prepend(land,desk,library,labHost,simHost);")
+sub("['charts','Charts'],['lab','Lab']]","['charts','Library'],['lab','Lab']]")
+sub("screen==='charts'?'#charts':screen==='lab'?'#lab'","screen==='charts'?'#charts':screen==='sim'?'#sim-'+simId:screen==='lab'?'#lab'")
+sub("charts:library,lab:labHost}[screen]","charts:library,lab:labHost,sim:simHost}[screen]")
+sub("labHost.hidden=s!=='lab';","labHost.hidden=s!=='lab';simHost.hidden=s!=='sim';")
+sub("if(s==='lab')lab2.enter();else lab2?.leave();","if(s==='lab')lab2.enter();else lab2?.leave();if(s==='sim')sims.enter(simId);else sims?.leave();")
+sub("else if(k==='lab')route('lab');\n","else if(k==='lab')route('lab');else if(isSim(k)){simId=k.slice(4);route('sim')}\n")
+sub("'charts','lab'].includes(saved.screen)","'charts','lab','sim'].includes(saved.screen)")
+sub("  current=saved.current;\n","  current=saved.current;if(isSim((saved.hash||'').slice(1)))simId=saved.hash.slice(5);\n")
+sub("screen==='lab'?q('h1',labHost):","screen==='lab'?q('h1',labHost):screen==='sim'?q('h1',simHost):")
+sub("precision=null, lab2=null,","precision=null, lab2=null, sims=null, simId='averages',")
+sub("lab2=window.TraceLab.mount(labHost,{choreo,open:k=>open(k)});","""lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab-')){lab2.load(k.slice(4),state);return}if(!isSim(k))return open(k);openSim(k.slice(4));if(state)sims.restore(simId,state)}});
+sims=window.TraceSims.mount(simHost,{choreo,back:()=>route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}""")
+sub("function routeFromHash(){","""const SIMS=window.TraceSims.LIB,isSim=k=>k.startsWith('sim-')&&SIMS.some(d=>d.id===k.slice(4));
+function openSim(k){simId=k;route('sim');q('h1',simHost).focus({preventScroll:true})}
+function routeFromHash(){""")
+i=s.index("function renderGallery(){");j=s.index("function focusGalleryPreview(){");k=s.index("function drawGallery(){");e=s.index("const query=q('#tb-query'),results=q('#tb-results');")
+s=s[:i]+rd('library.js')+s[e:]
+sub(" rows.sort((a,b)=>Number("," SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy

@@ -1,3 +1,4 @@
+const HOMEICONS={plan:'<path d="M4 20V4M4 20h16M6 17c6 0 5-11 13-11"/>',sensitivity:'<path d="M4 7h10M4 12h16M4 17h6"/>',data:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',runs:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};
 /* Each chart is its own button and opens that exact chart. */
 const tileNames={matrix:'Equation',cloud:'Shadow',sweep:'Curve',push:'Distance',big8:'Number chart',map8:'Arrows',ladder:'Sources',oneArea:'One area',soFar:'M so far',trace:'Gain curve',lift:'Noise on and off',answers:'Noise effect',bend:'Studies',harm:'Missed intervals',plane:'Two dials',stream:'Study by study',fixes:'One fix',oneStudy:'This study',judges:'Dependence',rates:'How often'};
 const tileFocus={matrix:0,cloud:55,sweep:45,push:78,big8:0,map8:55,ladder:35,oneArea:0,soFar:0,trace:32,lift:66,answers:45,bend:16,harm:80,plane:45,stream:30,fixes:45,oneStudy:0,judges:18,rates:30};
@@ -9,19 +10,23 @@ function chartTile(f,label=tileNames[f.key]){
 function chartTiles(id){const fs=shapes.filter(f=>f.id===id),g=node('div','tc-tiles');g.dataset.n=fs.length;g.append(...fs.map(f=>chartTile(f)));return g}
 function renderHome(){
  const picks=[...recent,...order.filter(k=>!recent.includes(k))],title=node('h1'),head=()=>homeIndex<recent.length?'Recent workbench':recent.length?'Workbench':'Start here';homeIndex%=picks.length;
- land.innerHTML='<div class="homeGrid"><aside class="homeSide"></aside><section class="homeMain"></section></div>';
- const side=q('.homeSide',land),column=q('.homeMain',land),quick=node('details','sheet quick');
- quick.innerHTML='<summary>Quick access</summary>';quick.append(button('All charts',()=>route('charts')),button('Workspace',()=>route('workspace')),button('Batch explorer',()=>q('#tb-batch-open').click()));side.append(quick);
- const batch=node('div','sheet pad');batch.append(node('h2','','Example batch'),button('Open batch explorer',()=>q('#tb-batch-open').click()));side.append(batch);
+ land.innerHTML='<div class="homeGrid"><section class="homeMain"></section></div>';
+ const column=q('.homeMain',land);
  const hero=node('section','hero sheet'),copy=node('div','heroCopy'),art=node('div','heroArt'),stage=node('div','tc-stage'),name=node('p','tc-view'),go=button('',()=>open(picks[homeIndex]),'primary');
  copy.append(title,name,go);stage.onclick=e=>{if(!e.target.closest('button'))open(picks[homeIndex])};art.append(stage);
  const show=()=>{const id=picks[homeIndex];name.textContent=names[id];if(title.textContent!==head())title.textContent=head();go.textContent='Open '+names[id];stage.replaceChildren(chartTiles(id))};show();
  if(picks.length>1){
-  const at=node('small'),pager=node('div','pager'),turn=d=>{choreo?.stop('home');homeIndex=(homeIndex+picks.length+d)%picks.length;show();at.textContent=(homeIndex+1)+' / '+picks.length;choreo?.slide(copy,stage,d)};
+  const at=node('small'),pager=node('div','pager'),turn=d=>{choreo?.stop('home');q('.tc-old',art)?.remove();const old=stage.cloneNode(true);old.classList.add('tc-old');old.inert=true;old.setAttribute('aria-hidden','true');art.prepend(old);homeIndex=(homeIndex+picks.length+d)%picks.length;show();at.textContent=(homeIndex+1)+' / '+picks.length;if(choreo)choreo.slide(copy,stage,d,old);else old.remove()};
   at.textContent=(homeIndex+1)+' / '+picks.length;pager.append(button('‹ Previous',()=>turn(-1)),at,button('Next ›',()=>turn(1)));art.append(pager);choreo?.swipe(art,turn);
  }
  hero.append(copy,art);column.append(hero);
- const shelf=node('section','homeShelf'),sh=node('div','figurehead'),cards=node('div','cards');sh.append(node('h2','','Explore by question'),button('All charts',()=>route('charts')));
+ const tools=node('section','homeTools');tools.setAttribute('aria-label','Lab tools');
+ for(const [k,ask] of [...TOOLCARDS,['runs','Compare saved runs']]){const b=button('',()=>{route('lab');lab2.show(k)},'homeTool');b.dataset.tool=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS[k]+'</svg>';b.append(node('span','',ask));tools.append(b)}
+ column.append(tools);
+ const subjects=node('section','homeShelf homeSubjects'),sc=node('div','figurehead'),row=node('div','simGrid');sc.append(node('h2','','Simulations'),button('Whole library',()=>{galType='All';route('charts')}));
+ for(const [c] of window.TraceSims.CATS.slice(0,-1)){const d=SIMS.find(x=>x.id===({chaos:'lorenz',life:'predators',phys:'pendulum',plan:'groups',math:'model',prob:'walk',money:'prices',stats:'averages'})[c]),b=button('',()=>{galType=c;route('charts')},'simCard homeSubject');b.dataset.type=c;b.sim=d;b.append(node('span','simPic'),node('strong','',catName(c)),node('small','',String(libraryItems(c).length)));thumbSeen.observe(b);row.append(b)}
+ subjects.append(sc,row);column.append(subjects);
+ const shelf=node('section','homeShelf'),sh=node('div','figurehead'),cards=node('div','cards');sh.append(node('h2','','Gain CV, by question'),button('All charts',()=>{galType='gain';route('charts')}));
  [['trace','Why does the estimate move?'],['plane','Why do intervals miss?'],['bend','What changes the report?']].forEach(([k,ask])=>{const t=chartTile(shapes.find(f=>f.key===k),ask);t.classList.add('tc-ask');cards.append(t)});
  shelf.append(sh,cards);column.append(shelf);
  if(choreo)land.append(choreo.deck({items:order.map(k=>({id:k,name:names[k],tiles:chartTiles(k)})),onOpen:k=>open(k)}));

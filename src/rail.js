@@ -41,7 +41,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=d=>{const v=valueOf(d);if(!d.range||v==='Off')return v;const n=v.match(/[\d.,]*\d[×%]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ const brief=d=>{const v=valueOf(d);if(!d.range||v==='Off')return v;const n=v.match(/\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
@@ -84,7 +84,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(rail.hidden)return;const c=(nativeHost?all('.labPanel',native):charts).find(e=>e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const tall=nativeHost&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':c.offsetHeight+'px';
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const tall=nativeHost&&c.offsetHeight>Math.max(need*1.35,innerHeight*.85);rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':c.offsetHeight+'px';
  }
  const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
  function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
