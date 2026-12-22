@@ -1,0 +1,8 @@
+# old or generated copies; rebuild with build.py and share.py
+/dist/
+/share/
+/pack/
+/traceboard-new.html
+/frame.html
+node_modules/
+.DS_Store

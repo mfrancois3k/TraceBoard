@@ -1,0 +1,210 @@
+/* Control rail: mini tabs on the right of the chart. A tab opens one small panel that drives the
+   original control live. The original controls stay the single source of truth. */
+(() => {
+'use strict';
+const q=(s,r=document)=>r.querySelector(s), all=(s,r=document)=>[...r.querySelectorAll(s)];
+const make=(tag,cls='',text='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const button=(name,fn,cls='')=>{const b=make('button',cls,name);b.type='button';b.addEventListener('click',fn);return b};
+const fire=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true}));
+const labelText=e=>e?.getAttribute('aria-label')||e?.labels?.[0]?.textContent?.trim()||e?.textContent?.trim()||'';
+const say=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
+const GLYPH={pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3'};
+const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/new data|start over|start again/i.test(t)?'fresh':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
+const glyph=name=>{const s=make('span','tc-glyph');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+GLYPH[name]+'"/></svg>';return s};
+const HUES={Counts:'counts',Noise:'noise','Noise planted':'noise',Dependence:'dep','Planted gain CV':'dep','Planted dependence':'dep','Planted shock':'dep'};
+function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChoreo}){
+ if(!desk||!figure||!controls||typeof getSource!=='function')throw new Error('Control rail: missing workspace hosts');
+ const rail=make('section','tc-rail');rail.hidden=true;rail.setAttribute('aria-label','Chart controls');
+ q('.figurehead',figure)?.after(rail);
+ let list=[],id='',panel=null,openKey=null,frame=0,seq=0;const keys=new WeakMap();
+ const keyOf=e=>{if(!keys.has(e))keys.set(e,String(++seq));return keys.get(e)};
+ const visible=e=>!e.hidden&&!e.parentElement?.closest('[hidden]');
+ function enumerate(){
+  const seen=[],out=[];
+  for(const n of all('.source,.slide,.toggle,fieldset,.eightPreset,button',controls)){
+   if(!visible(n)||seen.some(p=>p.contains(n)))continue;
+   const range=q('input[type=range]',n), sw=n.matches('button[role=switch]')?n:q('button[role=switch]',n), radios=all('input[type=radio]',n);
+   const presets=n.matches('.eightPreset')?all('button',n):[], action=n.matches('button')&&!sw?n:null;
+   if(!range&&!sw&&!radios.length&&!presets.length&&!action)continue;
+   const name=(presets.length?'Presets':q('legend',n)?.textContent.trim()||q('label b',n)?.textContent.trim()||q('b',n)?.textContent.trim()||labelText(range)||labelText(sw)||labelText(n)||'Control').replace(/, strength$/,'');
+   seen.push(n);out.push({n,range,sw,radios,presets,action,name,key:keyOf(n),kind:range?'range':radios.length?'radio':presets.length?'presets':sw?'switch':'action'});
+  }
+  return out;
+ }
+ const isOn=d=>d.sw?.getAttribute('aria-checked')!=='false';
+ const presetName=b=>q('span',b)?.textContent.trim()||labelText(b);
+ function valueOf(d){
+  if(d.range)return (d.sw&&!isOn(d)?'Off':q('output',d.n)?.textContent.trim()||d.range.value);
+  if(d.radios.length)return labelText(d.radios.find(e=>e.checked))||'Choose';
+  if(d.presets.length){const b=d.presets.find(e=>e.getAttribute('aria-pressed')==='true');return b?presetName(b):'Custom'}
+  if(d.sw)return isOn(d)?'On':'Off';
+  return '';
+ }
+ /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
+ const brief=d=>{const v=valueOf(d);if(!d.range||v==='Off')return v;const n=v.match(/[\d.,]*\d×?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
+ /* The miniature shows the kind of control and where it stands now. */
+ function mini(d){
+  const m=make('span','tc-mini tc-'+d.kind);m.setAttribute('aria-hidden','true');
+  if(d.range){m.append(make('i','tc-line'),make('i','tc-knob'))}
+  else if(d.sw)m.append(make('i','tc-knob'));
+  else for(const x of d.radios.length?d.radios:d.presets){m.append(make('i','tc-pip'))}
+  return m;
+ }
+ function paint(d){
+  const t=q('[data-tb-control="'+d.key+'"]',rail);if(!t)return;
+  if(d.action){const name=labelText(d.n);if(t.dataset.label!==name){t.dataset.label=name;say(q('.tc-name',t),name);q('.tc-glyph',t).replaceWith(glyph(glyphFor(name)))}t.disabled=d.n.disabled;return}
+  say(q('small',t),brief(d));t.setAttribute('aria-label',d.name+': '+valueOf(d));t.classList.toggle('tc-off',!!d.sw&&!isOn(d));
+  if(d.range)q('.tc-knob',t).style.transform='translateX('+(fraction(d.range)*100).toFixed(2)+'%)';
+  const set=d.radios.length?d.radios.map(r=>r.checked):d.presets.length?d.presets.map(b=>b.getAttribute('aria-pressed')==='true'):null;
+  if(set)all('.tc-pip',t).forEach((p,i)=>p.classList.toggle('on',set[i]));
+ }
+ function refresh(){
+  const source=getSource();if(source!==id){close(false);id=source}
+  const active=Boolean((!isActive||isActive())&&!desk.classList.contains('full'));if(!active)close(false);
+  list=active?enumerate():[];const on=list.length>0;
+  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on)return;
+  const signature=id+list.map(d=>d.key).join();
+  if(rail.dataset.signature!==signature){
+   rail.dataset.signature=signature;rail.replaceChildren();
+   const sets=make('div','tc-sets'),acts=make('div','tc-acts');
+   for(const d of list){
+    const t=button('',()=>d.action?act(d):open(d),d.action?'tc-act':'tc-tab');t.dataset.tbControl=d.key;if(HUES[d.name])t.style.setProperty('--hue','var(--'+HUES[d.name]+')');
+    if(d.action){t.append(glyph(glyphFor(labelText(d.n))),make('span','tc-name',labelText(d.n)));acts.append(t)}
+    else{t.setAttribute('aria-haspopup','dialog');t.append(make('span','tc-name',d.name),mini(d),make('small'));sets.append(t)}
+   }
+   if(sets.children.length)rail.append(sets);if(acts.children.length)rail.append(acts);
+  }
+  list.forEach(paint);panel?.sync?.();align();
+ }
+ /* Chart and controls are one matched pair: same top, same bottom. Whichever needs more room sets the height;
+    it only grows while a view is open, so nothing jumps during a drag. */
+ const native=q('#tb-native',figure),charts=all('.scene .eq,.scene .panel',native);let need=0,needFor='';
+ function align(){
+  if(rail.hidden)return;const c=charts.find(e=>e.getClientRects().length);if(!c)return;
+  const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
+  rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';rail.style.height=c.offsetHeight+'px';
+ }
+ const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
+ function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
+ const soon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})};
+ new MutationObserver(soon).observe(controls,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-checked','aria-pressed','hidden','disabled']});
+ for(const e of ['click','change','input'])controls.addEventListener(e,soon);
+
+ const compact=()=>matchMedia('(max-width: 740px)').matches;
+ const tabOf=key=>q('[data-tb-control="'+key+'"]',rail);
+ const readout=()=>{
+  if(id==='shape')return {name:'gain CV',value:q('#cv2')?.textContent};
+  if(id==='eight'){const b=all('.eightPreset button',controls).find(x=>x.getAttribute('aria-pressed')==='true');return b&&{name:'gain CV',value:q('b',b)?.textContent}}
+  return null;
+ };
+ function close(refocus=true,animate=true){
+  const d=panel;if(!d||d.leaving)return;
+  if(document.body.style.paddingBottom){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight-innerHeight*.62),smooth=scrollY>max&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(smooth)window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>{if(!panel)document.body.style.paddingBottom=''},smooth?650:0)}
+  const done=()=>{if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
+  if(!animate||!refocus||!choreo){choreo?.stop('panel');done();return}
+  d.leaving=true;choreo.panelOut(d,tabOf(d.key),compact(),done);
+ }
+ function place(d,keep=false){
+  if(compact()){d.style.removeProperty('top');d.style.removeProperty('right');return}
+  const r=rail.getBoundingClientRect(),h=d.offsetHeight,t=tabOf(d.key)?.getBoundingClientRect()||r;
+  d.style.right=Math.max(12,document.documentElement.clientWidth-r.right)+'px';
+  d.style.top=Math.max(84,Math.min(keep?parseFloat(d.style.top):t.top,innerHeight-h-16))+'px';
+ }
+ function revealChart(){
+  if(!compact())return;
+  const head=q('.tb-head').getBoundingClientRect().bottom, top=q('#tb-native',figure).getBoundingClientRect().top;
+  /* A short page has nothing to scroll, so lend it room for as long as the sheet is open. */
+  document.body.style.paddingBottom='62dvh';
+  if(top>head+16||top<head-60)window.scrollTo({top:Math.max(0,scrollY+top-head-8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+ function open(d){
+  if(d.range?.disabled||d.sw?.disabled)return;
+  if(panel&&!panel.leaving&&panel.open){swap(d);return}
+  if(panel){choreo?.stop('panel');panel.remove();panel=null}
+  const p=make('dialog','tc-panel');panel=p;
+  const head=make('div','tc-head'),grab=make('i','tc-grab'),tabs=make('div','tc-switcher'),body=make('div','tc-body'),x=button('',()=>close(),'tc-close');
+  grab.setAttribute('aria-hidden','true');x.setAttribute('aria-label','Close controls');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const h=make('h2','');h.id='tc-title';p.setAttribute('aria-labelledby',h.id);const live=make('p','tc-live');live.hidden=!readout();
+  live.append(make('span','tc-live-name'),make('s','tc-was'),make('strong','tc-now'));
+  head.append(h,live,x);
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Switch control');
+  for(const e of list.filter(e=>!e.action)){const b=button(e.name,()=>swap(e));b.dataset.to=e.key;tabs.append(b)}
+  tabs.hidden=tabs.children.length<2;
+  p.append(grab,head,body,tabs);document.body.append(p);
+  const start=readout()?.value;
+  p.sync=()=>{const r=readout();if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
+  p.addEventListener('cancel',e=>{e.preventDefault();close(true,false)});               // Escape is instant
+  p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+  drag(p,[grab,head]);
+  fill(p,d);p.showModal();place(p);revealChart();
+  choreo?.panelIn(p,tabOf(d.key),compact());
+  q('input,button',body)?.focus({preventScroll:true});
+ }
+ function swap(d){
+  const p=panel;if(!p||p.key===d.key)return;
+  const ids=list.map(e=>e.key),dir=ids.indexOf(d.key)>ids.indexOf(p.key)?1:-1;
+  fill(p,d);place(p,true);choreo?.panelSwap(q('.tc-body',p),dir);
+ }
+ /* Pull the sheet down to dismiss. It follows the finger, resists upwards and respects a flick. */
+ function drag(p,handles){
+  let y0=0,t0=0,dy=0,held=null;
+  const end=()=>{if(held==null)return;held=null;const v=dy/Math.max(1,performance.now()-t0);if(dy>90||(v>.45&&dy>18))close();else choreo?.settle(p)??(p.style.transform='')};
+  for(const h of handles){
+   h.addEventListener('pointerdown',e=>{if(!compact()||held!=null||e.target.closest('button'))return;held=e.pointerId;h.setPointerCapture(held);y0=e.clientY;t0=performance.now();dy=0;choreo?.stop('panel')});
+   h.addEventListener('pointermove',e=>{if(e.pointerId!==held)return;dy=e.clientY-y0;p.style.transform='translateY('+(dy>0?dy:dy*.18)+'px)'});
+   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  }
+ }
+ const setRange=(r,v)=>{r.value=String(v);fire(r,'input')};
+ function fill(p,d){
+  p.key=openKey=d.key;all('.tc-tab',rail).forEach(t=>t.classList.toggle('tc-open',t.dataset.tbControl===d.key));
+  all('[data-to]',p).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===d.key)));
+  if(HUES[d.name])p.style.setProperty('--hue','var(--'+HUES[d.name]+')');else p.style.removeProperty('--hue');
+  say(q('h2',p),d.name);const body=q('.tc-body',p);body.replaceChildren();
+  const jobs=[],undo=[];
+  const reset=button('Reset',()=>{undo.forEach(f=>f());refresh()},'tc-reset');
+  if(d.sw){
+   const l=make('label','tc-row'),c=make('input','tc-check');c.type='checkbox';c.setAttribute('role','switch');const was=isOn(d);
+   l.append(make('span','',d.range?'Include in the model':d.name),c);body.append(l);
+   c.addEventListener('change',()=>{if(isOn(d)!==c.checked)d.sw.click();refresh()});
+   jobs.push(()=>{c.checked=isOn(d)});undo.push(()=>{if(isOn(d)!==was)d.sw.click()});
+  }
+  if(d.range){
+   const r=d.range,was=r.value,lo=+r.min,hi=+r.max;
+   const ratio=d.n.classList.contains('source')&&(d.name==='Counts'||d.name==='Noise'),log=!ratio&&/^Areas/.test(d.name);
+   const say1=make('output','tc-value'),row=make('div','tc-slide'),s=make('input');
+   s.type='range';for(const a of ['min','max','step'])s.setAttribute(a,r[a]);s.value=r.value;s.setAttribute('aria-label',d.name);
+   const show=v=>ratio?Math.exp(Math.abs(v)):log?Math.round(Math.exp(v)):v;
+   const unit=ratio?.1:log?5:d.name==='Dependence'?.01:r.step!=='any'?+r.step*(d.name==='Planted gain CV'?5:1):(hi-lo)/60;
+   const nudge=dir=>{let v=+r.value;if(ratio){const side=v<0?-1:1,m=Math.exp(Math.abs(v))+dir*side*unit*1;v=m<1?-side*Math.log(2-m):side*Math.log(m)}else if(log)v=Math.log(Math.max(1,Math.round(Math.exp(v))+dir*(Math.exp(v)>=300?50:unit)));else v+=dir*unit;setRange(r,Math.min(hi,Math.max(lo,v)));refresh()};
+   const less=button('−',()=>nudge(-1),'tc-nudge'),more=button('+',()=>nudge(1),'tc-nudge');less.setAttribute('aria-label',d.name+', a little less');more.setAttribute('aria-label',d.name+', a little more');
+   row.append(less,s,more);body.append(say1,row);
+   s.addEventListener('input',()=>{setRange(r,s.value);refresh()});
+   const [a,b]=id==='eight'?['Group 1','Group 8']:['Group A','Group B'];
+   if(ratio){const ends=make('div','tc-ends');ends.setAttribute('aria-hidden','true');ends.append(make('span','','‹ '+a),make('span','','equal'),make('span','',b+' ›'));body.append(ends)}
+   const ex=make('label','tc-row tc-exact'),n=make('input');n.type='number';n.inputMode=log?'numeric':'decimal';n.step='any';
+   const round=v=>String(+(+v).toFixed(log?0:3));n.min=ratio?1:round(show(lo));n.max=round(show(hi));
+   ex.append(make('span','',ratio?'Exact ratio (1 to '+n.max+'×)':'Exact value ('+n.min+' to '+n.max+')'),n);body.append(ex);
+   n.addEventListener('change',()=>{const v=n.valueAsNumber;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');n.reportValidity?.();return}n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):v);refresh()});
+   jobs.push(()=>{if(!s.matches(':active'))s.value=r.value;const f=x=>100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);if(document.activeElement!==n){n.value=round(show(v));n.removeAttribute('aria-invalid')}});
+   undo.push(()=>{if(r.value!==was)setRange(r,was)});
+  }
+  if(d.radios.length||d.presets.length){
+   const g=make('div','tc-choices'+(d.presets.length?' tc-presets':''));g.setAttribute('role','radiogroup');g.setAttribute('aria-label',d.name);
+   const items=d.radios.length?d.radios:d.presets,on=e=>d.radios.length?e.checked:e.getAttribute('aria-pressed')==='true';
+   const choose=e=>{if(on(e))return;if(d.radios.length){e.checked=true;fire(e,'change')}else e.click();refresh()};
+   const was=items.find(on),name='tc-'+d.key+'-'+(++seq);
+   const inputs=items.map(e=>{const l=make('label'),i=make('input');i.type='radio';i.name=name;i.disabled=e.disabled;l.append(i,make('span','',d.radios.length?labelText(e):presetName(e)));g.append(l);i.addEventListener('change',()=>choose(e));return i});
+   body.append(g);jobs.push(()=>items.forEach((e,k)=>{inputs[k].checked=on(e)}));undo.push(()=>{if(was)choose(was)});
+  }
+  const foot=make('div','tc-foot');foot.append(reset,button('Done',()=>close(),'tc-done'));body.append(foot);
+  p.paintControl=()=>jobs.forEach(f=>f());p.sync();
+ }
+ addEventListener('resize',()=>{if(panel?.open)place(panel)},{passive:true});
+ refresh();
+ return {refresh,close:()=>close(false),openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};
+}
+window.TracePrecision=Object.freeze({mount});
+})();
