@@ -320,3 +320,12 @@ html:has(dialog[open],.dock:focus-within,.tb-head:focus-within){scroll-padding:0
 body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px;gap:2px;padding-block:4px}.tc-sets:has(>:nth-child(7)) .tc-mini{height:10px}
 .tc-acts:first-child{flex:1;grid-auto-rows:1fr}.labTable>:first-child>tr:first-child>*{border-top:0}
 .labPair{display:flex;gap:8px;flex-wrap:wrap}.labPair>button{flex:1 1 130px}
+
+/* the narrowest phones: Chart and Nodes keep their pictures, so the tools stay on one row */
+@media(max-width:389px){.figurehead .figActions{gap:4px}.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
+@media(max-width:340px){.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{letter-spacing:-.07em;padding-inline:1px}}
+/* a picture shorter than its panel sits in the middle of it */
+.simScreen .labPanel.panel{display:flex;flex-direction:column}.simScreen .labPanel>.labPlot{margin-block:auto}.simScreen .labPanel>.labPlot>canvas{display:block}
+/* the number sits beside its matrix, so the row below clears the dock */
+@media(min-width:900px){#tb-native .panel:is(#big8,#oneStudy):not([hidden]){display:grid;grid-template:1fr auto auto 1fr/auto auto;justify-content:center;align-items:center;gap:0 56px}#tb-native :is(#big8,#oneStudy)>.cells{grid-area:1/1/5/2;margin:0}#tb-native :is(#big8,#oneStudy)>:not(.cells){grid-area:2/2}#tb-native #oneStudy>:last-child{grid-area:3/2}}
+.labScreen:not(.tb-precision-active) .labPanel.panel{margin-right:0}

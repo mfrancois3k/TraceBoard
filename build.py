@@ -268,30 +268,38 @@ sub("min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--t
 sub("this.height = height; this.points = [];","this.height = height; this.points = []; this.said = []; this.spots = []; this.c.plot = this;")
 sub("this.points.length = 0; }","this.points.length = this.said.length = this.spots.length = 0; }")
 sub("dot(x, y, r, fill, ring = 0, stroke) { const g = this.g;","dot(x, y, r, fill, ring = 0, stroke) { const g = this.g; if (r >= 6) this.spots.push([x, y]);")
-sub("    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;","    if (/[a-z]{2}/i.test(t)) this.said.push(t);\n    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;")
+sub("    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;","    if (weight >= 600 || /[a-z]{2}/i.test(t)) this.said.push([t, x, y]);\n    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;")
 i=s.index("function hoverable(plot) {");s=s[:i]+r"""const cross = document.body.appendChild(make('div', { className: 'tc-cross', hidden: true }));
-/* Keys for a chart: arrows move its handle (Shift moves further), Enter takes the next handle. */
-function keysOn(plot, hint, { start, move, end = () => {} }) {
-  const c = plot.c; if (c.tabIndex === 0) return; let at = null, held = false; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-roledescription', 'chart'); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\.?$/, '. ') + hint);
-  const show = () => { const b = c.getBoundingClientRect(); cross.hidden = false; cross.style.translate = `${b.left + at[0]}px ${b.top + at[1]}px`; }, stop = () => { if (held) { held = false; end(); } };
-  c.addEventListener('focus', () => { at = null; }); c.addEventListener('pointerdown', () => { cross.hidden = true; }); c.addEventListener('blur', () => { stop(); cross.hidden = true; tip.style.opacity = 0; }); c.addEventListener('keyup', stop); addEventListener('scroll', () => { cross.hidden = true; }, { passive: true });
-  c.addEventListener('keydown', e => { const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], next = e.key === 'Enter' || e.key === ' '; if (e.ctrlKey || e.metaKey || e.altKey || !d && !next) return; e.preventDefault(); if (!held) at = start(at, next, d); if (!at || next) { if (at) show(); return; } at = move(at, d, e.shiftKey ? 30 : 6, !held); held = true; show(); });
+/* Keys for a chart: arrows move its handle (Shift moves further), Enter takes the next handle. Moving wins over reading. */
+function keysOn(plot, hint, way) {
+  const c = plot.c, first = !c.keys; if (!first && !way.drag) return; c.keys = way; c.named ||= c.getAttribute('aria-label').replace(/\.?$/, '. '); c.setAttribute('aria-label', c.named + hint); if (!first) return;
+  let at = null, held = false, last = -1e9; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-roledescription', 'chart');
+  const show = () => { const b = c.getBoundingClientRect(); plot.at = at; cross.hidden = false; cross.style.translate = `${b.left + at[0]}px ${b.top + at[1]}px`; }, stop = () => { if (held) { held = false; c.keys.end?.(); } };
+  c.addEventListener('focus', () => { at = plot.at = null; }); c.addEventListener('pointerdown', () => { cross.hidden = true; }); c.addEventListener('blur', () => { stop(); cross.hidden = true; tip.style.opacity = 0; }); c.addEventListener('keyup', stop); addEventListener('scroll', () => { cross.hidden = true; }, { passive: true });
+  c.addEventListener('keydown', e => { let d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]; const next = e.key === 'Enter' || e.key === ' ', { start, move, axis } = c.keys; if (e.ctrlKey || e.metaKey || e.altKey || !d && !next) return; e.preventDefault(); if (d && axis === 'x' && d[1]) d = [-d[1], 0]; if (d && axis === 'y' && d[0]) d = [0, -d[0]]; if (next || !held && (!at || performance.now() - last > 700)) at = start(at, next, d); if (!at || next) { if (at) { show(); if (c.keys.press) { c.keys.press(...at); held = true; } } return; } at = move(at, d, e.shiftKey ? 30 : 6, !held); held = true; last = performance.now(); show(); });
 }
 """+s[i:]
 sub("  plot.c.addEventListener('pointerleave', () => tip.style.opacity = 0);","""  plot.c.addEventListener('pointerleave', () => tip.style.opacity = 0);
-  let k = -1; if (!byKeys(plot)) keysOn(plot, 'Arrow keys read each point.', { start: at => at || [0, 0], move(at, d) { const l = [...plot.points].sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!l.length) return at; k = (k + (d[0] + d[1] > 0 ? 1 : k < 0 ? 0 : -1) + l.length) % l.length; const [x, y, t] = l[k], b = plot.c.getBoundingClientRect(); say(tip, t); tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = clamp(b.left + x - w / 2, 6, innerWidth - w - 6) + 'px'; tip.style.top = b.top + y - tip.offsetHeight - 14 + 'px'; return [x, y]; } });""")
-sub("function dragOn(plot, act) {","""/* Charts whose drag has no slider of its own. The rest are already reachable through their control. */
-const byKeys = plot => { const d = window.TraceSims?.LIB.find(q => q.title === plot.c.getAttribute('aria-label')); return d?.drag ? !/s\\.(set\\(|p\\.)/.test(d.drag) : !!plot.host.closest('#cloud,#sweep,#push,#plane,#stream,#judges'); };
-function dragOn(plot, act) {
-  if (byKeys(plot)) keysOn(plot, 'Arrow keys move it.', {
-    start(at, next) { const l = plot.spots; if (!l.length) return at || [plot.w / 2, plot.h / 2]; const from = at || l[0], k = l.reduce((m, p, i) => Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(l[m][0] - from[0], l[m][1] - from[1]) ? i : m, 0); return l[next && at ? (k + 1) % l.length : k].slice(); },
-    move(at, d, step, first) { if (first) act(...at); const p = [clamp(at[0] + d[0] * step, 0, plot.w), clamp(at[1] + d[1] * step, 0, plot.h)]; act(...p); return p; }, end() { plot.c.dispatchEvent(new Event('pointerup')); } });""")
+  let k = -1; keysOn(plot, 'Arrow keys read each point.', { start: at => at || [0, 0], move(at, d) { const l = [...plot.points].sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!l.length) return at; k = (k + (d[0] + d[1] > 0 ? 1 : k < 0 ? 0 : -1) + l.length) % l.length; const [x, y, t] = l[k], b = plot.c.getBoundingClientRect(); say(tip, t); tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = clamp(b.left + x - w / 2, 6, innerWidth - w - 6) + 'px'; tip.style.top = b.top + y - tip.offsetHeight - 14 + 'px'; return [x, y]; } });""")
+sub("function dragOn(plot, act) {","""function dragOn(plot, act) {
+  const d = window.TraceSims?.LIB.find(q => q.title === plot.c.getAttribute('aria-label')), n = String(d?.drag || act), axis = !/\\by\\b/.test(n.slice(n.indexOf(')'))) ? 'x' : !/\\bx\\b/.test(n.slice(n.indexOf(')'))) ? 'y' : '';
+  keysOn(plot, d?.press ? 'Arrow keys move over it, Enter paints.' : 'Arrow keys move it.', { drag: true, axis, press: d?.press && act,
+    start(at, next) { const l = plot.grips?.() || plot.spots; if (!l.length) return at || [plot.w / 2, plot.h / 2]; const from = at || l[0], k = l.reduce((m, p, i) => Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(l[m][0] - from[0], l[m][1] - from[1]) ? i : m, 0); if (!next && at && Math.hypot(l[k][0] - at[0], l[k][1] - at[1]) < 12) return at; return l[next && at ? (k + 1) % l.length : k].slice(); },
+    move(at, d, step, first) { if (first && !d?.press) act(...at); const p = [clamp(at[0] + d[0] * step, 0, plot.w), clamp(at[1] + d[1] * step, 0, plot.h)]; if (!d?.press) act(...p); return p; }, end() { plot.c.dispatchEvent(new Event('pointerup')); } });""")
 # a tap between two small cells takes the nearest one
 sub("const k = cells.indexOf(e.target.closest('i')); return k < 0 ? null","let k = cells.indexOf(e.target.closest('i')); if (k < 0) { let d = 24; cells.forEach((c, q) => { if (!free(Math.floor(q / n), q % n)) return; const r = c.getBoundingClientRect(), g = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (g < d) { d = g; k = q; } }); } return k < 0 ? null")
 # on a wide screen a chart ends above the dock; in the workspace it also leaves room for the row below it
 sub("h = typeof this.height === 'function' ? this.height(w) : this.height, d = Math.min(3","h = this.above(typeof this.height === 'function' ? this.height(w) : this.height), d = Math.min(3")
 sub("  clear() { this.fresh = false;","""  above(h) { const lab = this.host.closest('.labPanel'); if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; for (let e = this.host.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) top += e.offsetHeight + 8; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
   clear() { this.fresh = false;""")
+# what a moved handle says, where the chart prints no label beside it
+sub("dragOn(main, x => drag(x, main));","main.where = miss.where = () => a ? `True gain CV ${num(a, 3)}` : 'True gain CV nothing'; dragOn(main, x => drag(x, main));")
+sub("const letGo = () => {","plane.where = stream.where = () => `Covers ${pct(cover(b, w), 1)} at centre error ${num(b, 2)}, width ${num(w, 2)}`; const letGo = () => {")
+# narrow charts: a short name for the last path, and no ring names inside the cloud of samples
+sub("tag('carried', 4, 9, -1, 'left', 'centre and interval'); tag(","tag('carried', 4, 9, p.w < 420 ? 14 : -1, 'left', p.w < 420 ? 'both' : 'centre and interval'); tag(")
+sub("ringNames(p, .1, 1, 1.13);","{ const near = 2.6 * .22 / Math.sqrt(K) + 14 / p.kx, all = p.text; p.text = (t, x, y, o) => { const X = p.ix(x), Y = p.iy(y); if (Math.abs(Y - f) > near || Math.min(Math.abs(X), Math.abs(X - a)) > near) all.call(p, t, x, y, o); }; ringNames(p, .1, 1, 1.13); delete p.text; }")
+# a number of one or more drops a decimal when its cell is too narrow for it
+sub("x = value(i, j), bg = tone(x, i, j), t = num(x, digits);","x = value(i, j), bg = tone(x, i, j), t = num(x, bare && Math.abs(x) >= .995 && innerWidth <= 340 ? digits - 1 : digits);")
 # Back lands at the top unless the reader had really scrolled away
 sub("window.scrollTo({top:Number.isFinite(state.scrollY)?state.scrollY:0,behavior:'instant'});","window.scrollTo({top:state.scrollY>160?state.scrollY:0,behavior:'instant'});")
 # hosted challenge script is injected by the old host, not part of the app

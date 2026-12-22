@@ -61,12 +61,12 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(set)all('.tc-pip',t).forEach((p,i)=>p.classList.toggle('on',set[i]));
  }
  function refresh(){
-  const source=getSource();if(source!==id){close(false);id=source}
+  const source=getSource();if(source!==id){close(false);hush();id=source}
   const active=Boolean((!isActive||isActive())&&!desk.classList.contains('full'));if(!active)close(false);
   list=active?enumerate():[];const on=list.length>0;
   /* Very large text on a small screen: the controls go under the chart. */
   desk.classList.toggle('tc-stack',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<18);
-  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on)return;
+  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
   const signature=id+list.map(d=>d.key).join();
   if(rail.dataset.signature!==signature){
    rail.dataset.signature=signature;rail.replaceChildren();
@@ -99,16 +99,21 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
   rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
  }
+ new MutationObserver(()=>panel?.live?.()).observe(native,{subtree:true,childList:true,characterData:true});
  const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
  function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
  const soon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})};
  new MutationObserver(soon).observe(controls,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-checked','aria-pressed','hidden','disabled']});
  for(const e of ['click','change','input'])controls.addEventListener(e,()=>{soon();tell()});
  /* Speak the big answer once things settle after a change. An open panel makes the page inert, so it has its own voice. */
- let told=0;const shown=()=>all('canvas',native).filter(c=>c.plot&&c.getClientRects().length),words=c=>[...new Set(c.plot.said||[])].slice(0,6).join('. ');
- const answer=()=>{const r=readout();if(r?.value)return r.name+': '+r.value;const b=all('.big',native).find(e=>e.getClientRects().length);return b?(q('small',b.parentElement)?.textContent||'')+': '+b.textContent:shown().map(words).join('. ')};
- const describe=()=>shown().forEach(c=>{const t=words(c);if(t&&c.getAttribute('aria-description')!==t)c.setAttribute('aria-description',t)});
- function tell(){clearTimeout(told);told=setTimeout(()=>{if(rail.hidden)return;describe();const v=panel?.open?q('.tc-voice',panel):voice,a=answer(),c=document.activeElement;say(v,a===v.textContent&&c.plot?a+'. '+words(c):a)},900)}
+ let told=0;const shown=()=>all('canvas',native).filter(c=>c.plot&&c.getClientRects().length),words=c=>[...new Set((c.plot.said||[]).map(l=>l[0]).filter(t=>/\d/.test(t)&&!/√/.test(t)))].slice(0,3).join('. '),
+  /* the label beside the handle that was moved */
+  point=c=>{const p=c.plot?.at;if(p&&c.plot.where)return c.plot.where();const l=p&&(c.plot.said||[]).filter(l=>/\d/.test(l[0])).map(l=>[Math.hypot(l[1]-p[0],l[2]-p[1]),l[0]]).sort((a,b)=>a[0]-b[0])[0];return l&&l[0]<110?l[1]:''};
+ const main=()=>{const r=readout();if(r?.value)return r.name+': '+r.value;const b=all('.big',native).find(e=>e.getClientRects().length);return b?(q('small',b.parentElement)?.textContent||'')+': '+b.textContent:''},answer=()=>main()||shown().map(words).filter(Boolean).join('. ');
+ const describe=()=>shown().forEach((c,i,l)=>{const t=l.length<2&&answer()||words(c);if(t&&c.getAttribute('aria-description')!==t)c.setAttribute('aria-description',t)});
+ function tell(){clearTimeout(told);told=setTimeout(()=>{if(rail.hidden)return;describe();const v=panel?.open?q('.tc-voice',panel):voice,a=main(),c=point(document.activeElement);say(v,[a,c&&!a.includes(c)?c:''].filter(Boolean).join('. ')||answer())},900)}
+ /* What was said belongs to the view it was said in. */
+ function hush(){clearTimeout(told);voice.textContent='';const t=q('#tip');if(t)t.textContent=''}
  native.addEventListener('keyup',e=>{if(e.target.matches('canvas'))tell()});native.addEventListener('focusin',describe);
 
  const compact=()=>matchMedia('(max-width: 740px)').matches;
@@ -154,8 +159,10 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   for(const e of list.filter(e=>!e.action)){const b=button(e.name,()=>swap(e));b.dataset.to=e.key;tabs.append(b)}
   tabs.hidden=tabs.children.length<2;
   const own=make('p','visually-hidden tc-voice');own.setAttribute('role','status');p.append(grab,head,body,tabs,own);document.body.append(p);
-  const start=readout()?.value;
-  p.sync=()=>{const r=readout();live.hidden=!r;if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
+  let start=readout()?.value,mine=false;for(const e of ['input','click','change'])body.addEventListener(e,()=>{mine=true},true);
+  p.sync=()=>{p.live();p.paintControl?.()};
+  /* A running simulation moves the answer by itself; only a change made here leaves the old number behind. */
+  p.live=()=>{const r=readout();live.hidden=!r;if(r&&!mine)start=r.value;if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'')}};
   p.addEventListener('cancel',e=>{e.preventDefault();close(true,false)});               // Escape is instant
   p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const t=typeof TOUCH!=='undefined'&&TOUCH.list.some(t=>t.hit(e.clientX,e.clientY));if(!t)close()}}});
   drag(p,[grab,head]);
@@ -234,7 +241,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  document.addEventListener('tb-cell',e=>{if(isActive&&!isActive())return;const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
  addEventListener('resize',()=>{soon();if(panel?.open)place(panel)},{passive:true});
  refresh();
- return {refresh,close:()=>close(false),openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};
+ return {refresh,close:()=>{close(false);hush()},openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};
 }
 /* Left and right walk along any row of tabs or filters; Home and End jump to its ends. */
 document.addEventListener('keydown',e=>{
