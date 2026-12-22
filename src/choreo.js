@@ -285,12 +285,13 @@ function grow(el,a){
  if(!run('grow',tl=>tl.fromTo(el,{width:a.width,x:a.left-b.left,zIndex:3,position:'relative'},{width:b.width,x:0,duration:.5,ease:MOVE,clearProps:'width,transform,zIndex,position'},0)))soft(el);
 }
 /* The old panel stays as a still and fades while the new one is drawn across it, so the box is never empty. */
-function hold(host){
- all('.tc-hold',host).forEach(e=>e.remove());const p=all('.labPanel',host).find(shown);if(!p||!allowed())return;
+function hold(host,panel){
+ all('[data-hold]',host).forEach(e=>e.remove());const p=panel||all('.labPanel',host).find(shown);if(!p||!allowed())return;
  if(getComputedStyle(host).position==='static')host.style.position='relative';const h=host.getBoundingClientRect(),b=p.getBoundingClientRect(),g=p.cloneNode(true),from=all('canvas',p);
- all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id');
- g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(g);
- g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>g.remove(),()=>g.remove());
+ all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});const scene=p.closest('.scene'),root=scene&&scene!==host&&host.contains(scene)?scene.cloneNode(false):g;/* its ids stay when it needs its scene's own rules; the live one always comes first in the page */
+ if(root===g){all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id')}else{root.hidden=false;root.style.display='contents';root.append(g)}root.dataset.hold='';all('[name]',g).forEach(e=>e.removeAttribute('name'));
+ g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(root);
+ g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>root.remove(),()=>root.remove());
 }
 function lab(host,dir,first){
  const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart,true);

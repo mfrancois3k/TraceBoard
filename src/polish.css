@@ -151,9 +151,9 @@ body::after{content:"";position:fixed;inset:auto 0 0;height:104px;z-index:5;poin
 /* chart tiles: each one is a button to its own chart */
 .tc-tiles{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%}
 body button.tc-tile.tc-tile.tc-tile{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0!important;min-width:0;min-height:0;overflow:hidden;text-align:left;border:1px solid var(--tb-line);border-radius:12px;background:var(--tb-surface)!important;color:var(--tb-ink)!important;cursor:pointer}
-.tc-tile picture{display:block;min-height:0;overflow:hidden;background:#fff}.tc-tile img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none!important;border-radius:0!important;transition:scale .5s var(--tc-press)}
+.tc-tile picture{display:block;min-height:0;overflow:hidden;background:var(--tb-surface)}.tc-tile img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none!important;border-radius:0!important;transition:scale .5s var(--tc-press)}
 .tc-tile span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;font-size:.8rem;font-weight:640;line-height:1.2;border-top:1px solid var(--tb-line)}.tc-tile span::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:1.6px 1.6px 0 0;rotate:45deg;opacity:.55;transition:translate .25s var(--tc-press)}
-@media(prefers-color-scheme:dark){.tc-tile picture{background:#141f1b}}
+
 @media(hover:hover){.tc-tile:hover img{scale:1.045}.tc-tile:hover span::after{translate:3px 0;opacity:1}}
 .tc-tiles[data-n="3"] .tc-tile:first-child{grid-row:span 2}
 .hero .tc-stage{height:clamp(270px,33vw,330px)}.hero .tc-view{font-size:1.15rem;font-weight:600;opacity:.86}
@@ -250,7 +250,7 @@ body button.simCard.simCard.simCard{grid-template-rows:138px minmax(0,1fr)!impor
 .labCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.labCols[hidden]{display:none}.labCols label{display:grid;gap:4px;font:600 .82rem/1.2 var(--tb-font);color:var(--tb-quiet)}.labCols select{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid var(--tb-line);border-radius:10px;background:var(--surface);color:var(--tb-ink);font:600 .95rem/1.2 var(--tb-font)}.labFound{margin:8px 0 0;font-size:.9rem;color:var(--tb-quiet)}
 .labList,.labRun,.labRunHead,.labRunFoot,.labRuns{min-width:0}.labRunHead,.labRunFoot{flex-wrap:wrap}.labRunHead .labName{flex:1 1 130px;min-width:0;width:auto}.labRunFoot small{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.labRunHead b{white-space:nowrap}
 @media(max-width:740px){.labRunHead .labName{flex-basis:100%}.simScreen .labTabs.shorts::after,.libraryScreen .filters.shorts::after{content:'';flex:0 0 34px}}
-.labPanel.tc-hold{position:absolute!important;margin:0!important;z-index:2;pointer-events:none;overflow:hidden;box-sizing:border-box}
+.tc-hold.tc-hold.tc-hold{position:absolute!important;margin:0!important;z-index:2;pointer-events:none;overflow:hidden;box-sizing:border-box}
 @media(max-width:740px){#tb-controls-jump{display:none!important}}
 @media(max-width:740px){.figurehead .figActions{flex-wrap:nowrap!important}.desk.full .figurehead .figActions .tc-icon,.full .figurehead .figActions .tc-icon{flex:0 1 40px;min-width:36px}}
 
@@ -285,7 +285,7 @@ textarea.labName{display:block;field-sizing:content;min-height:44px;box-sizing:b
  .tc-inked>.tc-ink{display:none}:focus-visible{outline:3px solid CanvasText!important}
 }
 body button.tc-tab.tc-tab:has(.tc-range){touch-action:pan-y}.tc-scrub{cursor:ew-resize}.tc-scrub .tc-knob{transition:none}
-@media(prefers-color-scheme:dark){.tc-tile.tc-tile picture,.tc-tile.tc-tile img{background:#141f1b!important}}
+.tc-tile.tc-tile picture,.tc-tile.tc-tile img{background:var(--tb-surface)!important}
 /* control panel: the name keeps one line, the live answer sits under it */
 .tc-head{flex-wrap:wrap;gap:0 10px}.tc-live{order:3;flex-basis:100%;margin:0}.tc-live[hidden]{display:none}
 .tc-body{margin-inline:-7px;padding-inline:7px;padding-top:4px}
