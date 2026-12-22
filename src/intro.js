@@ -33,4 +33,4 @@
   if(fly)tl.set(fly,{opacity:0,x:x0,y:y0,scale:s0},0).to(fly,{opacity:1,duration:.16,ease:'none'},2.12).set(markEl,{opacity:0},2.28).to(fly,{x:0,y:0,scale:1,duration:1.05,ease:'power3.inOut'},2.42);
   // 4. the columns drop away from the top, header first, while the page's own text is climbing in
   tl.set([panel,bands,body],{opacity:0},3.1).to(sk,{opacity:0,duration:.2},2.85).call(stage,[],2.95)
-    .to(cols,{scaleY:0,duration:.95,ease:'power2.inOut',stagger:{amount:.3,from:'center'}},2.9);
+    .to(cols,{scaleY:0,duration:.9,ease:'power2.inOut',stagger:{amount:.26,from:'center'}},2.85);
