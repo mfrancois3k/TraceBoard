@@ -55,13 +55,13 @@ async function copy(area, b) { let ok = false; try { await navigator.clipboard.w
 let toastTimer; function toast(text) { let t = document.querySelector('.labToast'); if (!t) { t = el('div', 'labToast'); t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = text; void t.offsetWidth; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ---------- exporting: the matrix as code that gives the same number ---------- */
-const fix = x => +x.toPrecision(8), b64 = () => { const u = new Uint8Array(E.U.buffer, E.U.byteOffset, E.U.byteLength); let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
+const fix = x => +x.toPrecision(8);
 function code(kind, { name, rows, cv }) {
-  const n = rows.length, sampled = n === 8, r = rows.map(q => Array.from(q, fix));
+  const n = rows.length, r = rows.map(q => Array.from(q, fix));
   if (kind === 'CSV') return r.map(q => q.join(',')).join('\n');
   if (kind === 'LaTeX') return `% ${name}. Gain CV = ${cv.toFixed(3)}\n${name.replace(/[^A-Za-z].*$/, '') || 'S'} = \\begin{bmatrix}\n${rows.map(q => '  ' + Array.from(q, x => x.toFixed(2)).join(' & ')).join(' \\\\\n')}\n\\end{bmatrix}`;
-  if (kind === 'Python') return `import numpy as np${sampled ? ', base64' : ''}\n\n# ${name}\nS = np.array([\n${r.map(q => '    [' + q.join(', ') + ']').join(',\n')},\n])\n\n` + (sampled ? `# The 100 fixed settings Traceboard uses for 8 groups\nU = np.frombuffer(base64.b64decode(\n    "${b64()}"\n), dtype="<f8").reshape(100, 8)\n\nv = np.einsum("ri,ij,rj->r", U, S, U)   # w'Sw at each setting\ngain_cv = v.std(ddof=1) / v.mean()` : `# Exact over every setting on the unit sphere\nn, t = len(S), np.trace(S)\ngain_cv = np.sqrt(2 * n / (n + 2) * ((S * S).sum() - t**2 / n)) / t`) + `\nprint(round(gain_cv, 3))   # ${cv.toFixed(3)}\n`;
-  return `# ${name}\nS <- matrix(c(\n${r.map(q => '  ' + q.join(', ')).join(',\n')}\n), nrow = ${n}, byrow = TRUE)\n\n` + (sampled ? `# The 100 fixed settings Traceboard uses for 8 groups. Needs the base64enc package.\nraw <- base64enc::base64decode(\n  "${b64()}"\n)\nU <- matrix(readBin(raw, "double", 800, endian = "little"), ncol = 8, byrow = TRUE)\n\nv <- rowSums((U %*% S) * U)   # w'Sw at each setting\ngain_cv <- sd(v) / mean(v)` : `# Exact over every setting on the unit sphere\nn <- nrow(S); t <- sum(diag(S))\ngain_cv <- sqrt(2 * n / (n + 2) * (sum(S^2) - t^2 / n)) / t`) + `\nround(gain_cv, 3)   # ${cv.toFixed(3)}\n`;
+  if (kind === 'Python') return `import numpy as np\n\n# ${name}\nS = np.array([\n${r.map(q => '    [' + q.join(', ') + ']').join(',\n')},\n])\n\n` + `# Exact over every setting on the unit sphere\nn, t = len(S), np.trace(S)\ngain_cv = np.sqrt(2 * n / (n + 2) * ((S * S).sum() - t**2 / n)) / t` + `\nprint(round(gain_cv, 3))   # ${cv.toFixed(3)}\n`;
+  return `# ${name}\nS <- matrix(c(\n${r.map(q => '  ' + q.join(', ')).join(',\n')}\n), nrow = ${n}, byrow = TRUE)\n\n` + `# Exact over every setting on the unit sphere\nn <- nrow(S); t <- sum(diag(S))\ngain_cv <- sqrt(2 * n / (n + 2) * (sum(S^2) - t^2 / n)) / t` + `\nround(gain_cv, 3)   # ${cv.toFixed(3)}\n`;
 }
 function picture(matrix, canvas, title) {
   if (canvas) matrix = null;
@@ -199,7 +199,7 @@ function planTool(page, ctrl) {
 const eightWorld = (o = W) => { const line = Array.from({ length: 8 }, (_, g) => g / 7), p = line.map(x => Math.exp(o.counts * x)), sum = p.reduce((a, b) => a + b), s2 = line.map(x => Math.exp(2 * o.noise * x)), tau = o.dep * s2.reduce((a, x) => a + Math.sqrt(x), 0) / 8; return E.truthFrom(p.map(x => 40 * x / sum), s2, tau); };
 const eightCv = (o = W) => { const w = eightWorld(o); return E.gainCV(E.build(w.n, w.s2, w.M, ...W.on)); };
 function sensTool(page, ctrl) {
-  const panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')); top.appendChild(el('span', 'labUnit', 'gain CV over 100 settings')); const sub = panel.appendChild(el('p', 'labSub')), three = panel.appendChild(el('div', 'labThree'));
+  const panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')); top.appendChild(el('span', 'labUnit', 'gain CV')); const sub = panel.appendChild(el('p', 'labSub')), three = panel.appendChild(el('div', 'labThree'));
   sources(ctrl, ['group 1', 'group 8']); const RANGE = [[-Math.log(9), Math.log(9)], [-Math.log(3), Math.log(3)], [0, .6]], plots = SRC.map((name, j) => { const h = three.appendChild(el('div', 'labMini ' + KEY[j])), cap = h.appendChild(el('p', 'labCap')); cap.append(el('b', '', name), el('span')); const pl = new Plot(h.appendChild(el('div')), { height: w => clamp(w * .8, 132, 230), label: `Gain CV as ${name.toLowerCase()} change`, grab: false }); dragOn(pl, x => { W[KEY[j]] = clamp(pl.ix(x), ...RANGE[j]); if (j < 2 && Math.abs(W[KEY[j]]) < .05) W[KEY[j]] = 0; W.on[j] = 1; W.last = j; W.turn++; sets.forEach(s => s.forEach(f => f())); }); sideways(pl); return { pl, note: cap.lastChild, name, h }; });
   let seen = '', data, cur = 0, hi = .5; window.TraceChoreo?.reel(big);
   return {

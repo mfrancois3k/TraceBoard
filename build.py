@@ -197,6 +197,24 @@ sub("b.append(node('span','typeIcon',icons[f.type]),","{const im=new Image(),pic
 sub("p.axes(-.2, wide - .2, -.058, wide * (p.h - 26) / p.w - .058, [6, 0, 20, 0]);","const under = Math.max(.058, 36 * wide / p.w); p.axes(-.2, wide - .2, -under, wide * (p.h - 26) / p.w - under, [6, 0, 20, 0]);")
 sub("const f=figs.find(g=>g.key===galPick);panel","const f=figs.find(g=>g.key===galPick)||(innerWidth>900?figs[0]:undefined);panel")
 sub('<button id="tb-save">Save run</button><button id="tb-export">Export</button><button id="tb-batch-open">Batch explorer</button>',''.join('<button id="%s" class="tc-icon" aria-label="%s" title="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg><span>%s</span></button>'%(i,t,t,d,t) for i,t,d in[('tb-save','Save run','M6 4h12v16l-6-4-6 4z'),('tb-export','Export','M12 15V4m-4 4 4-4 4 4M5 13v7h14v-7'),('tb-batch-open','Batch explorer','m12 3 9 5-9 5-9-5zM3 13l9 5 9-5')]))
+# --- 8 groups: exact answers. The 120 axes of the E8 lattice average any fourth-power expression exactly, so sd / mean over them is the exact gain CV.
+import re as _re
+_u=_re.search(r"  const U = new Float64Array\(Uint8Array\.from\(atob\('[^']+'\).*\n",s).group(0)
+sub(_u,"""  const U = new Float64Array(R * G);
+  { const axes = [], rng = makeRng(8), Q = [];
+    for (let i = 0; i < G; i++) for (let j = i + 1; j < G; j++) for (const k of [1, -1]) { const v = new Array(G).fill(0); v[i] = 1; v[j] = k; axes.push(v); }
+    for (let b = 0; b < 128; b++) { const v = [.5]; let odd = 0; for (let i = 1; i < G; i++) { const k = b >> (i - 1) & 1; odd ^= k; v.push(k ? -.5 : .5); } if (!odd) axes.push(v); }
+    for (let i = 0; i < G; i++) { const v = Array.from({ length: G }, () => rng.normal()); for (const q of Q) { const d = q.reduce((s, x, k) => s + x * v[k], 0); q.forEach((x, k) => { v[k] -= d * x; }); } const l = Math.hypot(...v); Q.push(v.map(x => x / l)); }
+    axes.forEach((v, r) => { for (let i = 0; i < G; i++) U[r * G + i] = Q[i].reduce((s, x, k) => s + x * v[k], 0) / Math.SQRT2; }); }
+""")
+sub("const G = 8, R = 100, P","const G = 8, R = 120, P")
+sub("  // The same 100 settings the checks used: 100 unit vectors of 8 weights.","  // 120 settings of the 8 weights: the axes of the E8 lattice, turned once at random. They stand in for every possible setting exactly.")
+sub("return Math.sqrt(ss / (R - 1)) / mean;","return Math.sqrt(ss / R) / mean;")
+sub("(out[r] / m - 1) / Math.sqrt(R - 1);","(out[r] / m - 1) / Math.sqrt(R);")
+sub("const d = 2 * (v[r] - m) / ((R - 1) * m * m)","const d = 2 * (v[r] - m) / (R * m * m)")
+sub("8 groups, 100 settings</span>","8 groups</span>")
+sub("compares this page with both.","compares the original page with both; this page now covers every setting exactly, so its answers differ slightly.")
+sub("${done.above + 1} from the top of 200: found in the first 5 or last 5","rank ${done.above + 1} of 200 · found in first or last 5")
 # --- while the page is still loading, charts take a provisional size; the observer gives them the real one before the first paint
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
