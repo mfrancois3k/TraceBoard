@@ -116,7 +116,7 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
  .tb-search:focus-within{grid-column:1/-1;position:absolute;left:0;right:0;top:8px;width:auto;z-index:3}
  #tb-shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:1px;mask-image:linear-gradient(90deg,#000 88%,transparent)}#tb-shortcuts>button{flex:none;white-space:nowrap;min-height:44px!important;font-size:.82rem!important;padding:6px 10px!important}
  
- #oneArea>div{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>div i{height:28px!important}
+ #oneArea>.touch{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>.touch i{height:28px!important}
  
  body button.tc-tab.tc-tab.tc-tab.tc-tab{padding:8px 7px;gap:4px;min-height:60px}.tc-tab .tc-name{font-size:.75rem;letter-spacing:-.015em}.tc-tab small{font-size:.76rem}
  body button.tc-act.tc-act.tc-act.tc-act{padding:5px 6px;gap:5px}.tc-act .tc-name{font-size:.71rem;letter-spacing:-.015em}.tc-glyph{width:15px;height:15px}
@@ -135,14 +135,14 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
 @media(prefers-reduced-motion:reduce){.tc-card{position:static;margin-bottom:14px}.tc-deck-head{position:static}.tc-wheel>span{transition:none}}
 @media(max-width:400px){:root{--tc-rail:86px;--tc-gap:6px}.tb-precision-active .figure{padding:10px 7px}.tb-precision-active #shape .cells{grid-template-columns:repeat(2,34px)!important;font-size:12px!important}.tb-precision-active #shape .cells i{height:34px!important}.tb-precision-active #shape .eq{gap:10px 3px}.tb-precision-active #tb-native .panel :is(th,td){font-size:12px;padding-inline:2px}}
 @media(max-width:740px){body .stepper button:not(.strip button):not(.eight button):not(.scene button),body button.primary.primary:not(.strip button):not(.eight button):not(.scene button),#tb-batch-open#tb-batch-open{min-height:44px}.nodeGraph button.cohort small{font-size:.68rem!important}}
-@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>div,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
+@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>.touch,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
 .hero button.primary.primary.primary.primary{background:var(--tb-onbar)!important;color:var(--tb-bar)!important;border-color:var(--tb-onbar)!important}
 .figure:has(#tb-lab:not([hidden])) #tb-batch-open{display:none!important}
 #tb-controls-jump{align-self:center}
 /* text over the dock fades out instead of colliding with it */
 body::after{content:"";position:fixed;inset:auto 0 0;height:104px;z-index:5;pointer-events:none;background:linear-gradient(transparent,var(--tb-bg) 62%);transition:opacity .3s ease}body:has(.dock.tc-away)::after{opacity:0}
 .nodeOrigin>p,.graphHint,#tb-lab>p.quiet,.map+p.quiet{display:none}
-@media(max-width:740px){#oneArea>div,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
+@media(max-width:740px){#oneArea>.touch,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
 /* intro */
 .sg-full{left:0;right:0;width:auto;background-image:radial-gradient(ellipse at 50% 60%,var(--tb-sg-glow),transparent 78%)}
 .sg-bands{inset:8% 4% 0}.sg-bands i{will-change:transform}
@@ -173,3 +173,20 @@ body button.tc-tile.tc-tile.tc-tile{position:relative;display:grid;grid-template
 @media(prefers-reduced-motion:reduce){.tc-card-in{height:auto}.tc-tiles{height:300px}}
 .tc-card-in{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)}@media(max-width:740px){.tc-card-in{grid-template-columns:minmax(0,1fr)}}
 .tc-tiles[data-n="2"]{grid-template-columns:minmax(0,1fr)}
+
+/* Numbers you can touch */
+.touch{touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline-offset:3px}
+.touch i{position:relative;cursor:pointer;transition:scale .18s var(--tc-out)}.touch i.fixed{cursor:default}
+.touch i.hand::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--tb-accent);box-shadow:0 0 0 1.5px var(--tb-card)}
+.touch i.sel{z-index:2;outline:2.5px solid var(--tb-accent);outline-offset:1px;scale:1.12;border-radius:4px}
+@media(hover:hover){.touch i:not(.fixed):hover{z-index:1;outline:1.5px solid var(--tb-accent);outline-offset:0}}
+.touch:not(:focus-visible){outline:none}
+canvas.tap{cursor:pointer}canvas.sideways{cursor:ew-resize;touch-action:pan-y}
+.handRead{margin-top:12px}
+.handReset{position:absolute;right:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font:600 .8rem/1 var(--tb-font);color:var(--tb-ink);background:var(--tb-surface,var(--tb-card));border:1px solid var(--tb-line);border-radius:99px;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .28s,translate .38s var(--tc-out),visibility 0s .3s}
+.handReset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.handReset.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .28s,translate .38s var(--tc-out)}
+.scene .panel,.scene .eq{position:relative}
+@media(prefers-reduced-motion:reduce){.touch i,.handReset{transition:opacity .15s;translate:0 0}.touch i.sel{scale:1}}
+@media(max-width:740px){.handReset{width:44px;height:44px;padding:0;justify-content:center}.handReset span{display:none}.handReset svg{width:19px;height:19px}}
+.panel .read{position:relative;width:100%;box-sizing:border-box}.read .handReset{right:0;bottom:auto;top:12px}

@@ -16,7 +16,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  if(!desk||!figure||!controls||typeof getSource!=='function')throw new Error('Control rail: missing workspace hosts');
  const rail=make('section','tc-rail');rail.hidden=true;rail.setAttribute('aria-label','Chart controls');
  q('.figurehead',figure)?.after(rail);
- let list=[],id='',panel=null,openKey=null,frame=0,seq=0;const keys=new WeakMap();
+ let list=[],id='',panel=null,openKey=null,cell=null,frame=0,seq=0;const keys=new WeakMap();
  const keyOf=e=>{if(!keys.has(e))keys.set(e,String(++seq));return keys.get(e)};
  const visible=e=>!e.hidden&&!e.parentElement?.closest('[hidden]');
  function enumerate(){
@@ -95,6 +95,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  const compact=()=>matchMedia('(max-width: 740px)').matches;
  const tabOf=key=>q('[data-tb-control="'+key+'"]',rail);
  const readout=()=>{
+  if(cell)return cell.answer();
   if(id==='shape')return {name:'gain CV',value:q('#cv2')?.textContent};
   if(id==='eight'){const b=all('.eightPreset button',controls).find(x=>x.getAttribute('aria-pressed')==='true');return b&&{name:'gain CV',value:q('b',b)?.textContent}}
   return null;
@@ -102,7 +103,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  function close(refocus=true,animate=true){
   const d=panel;if(!d||d.leaving)return;
   if(document.body.style.paddingBottom){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight-innerHeight*.62),smooth=scrollY>max&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(smooth)window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>{if(!panel)document.body.style.paddingBottom=''},smooth?650:0)}
-  const done=()=>{if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
+  const done=()=>{if(cell){cell.done();cell=null;TOUCH.open=null}if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
   if(!animate||!refocus||!choreo){choreo?.stop('panel');done();return}
   d.leaving=true;choreo.panelOut(d,tabOf(d.key),compact(),done);
  }
@@ -123,6 +124,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   if(d.range?.disabled||d.sw?.disabled)return;
   if(panel&&!panel.leaving&&panel.open){swap(d);return}
   if(panel){choreo?.stop('panel');panel.remove();panel=null}
+  if(cell&&cell!==d)cell.done();cell=d.cell?d:null;
   const p=make('dialog','tc-panel');panel=p;
   const head=make('div','tc-head'),grab=make('i','tc-grab'),tabs=make('div','tc-switcher'),body=make('div','tc-body'),x=button('',()=>close(),'tc-close');
   grab.setAttribute('aria-hidden','true');x.setAttribute('aria-label','Close controls');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -134,9 +136,9 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   tabs.hidden=tabs.children.length<2;
   p.append(grab,head,body,tabs);document.body.append(p);
   const start=readout()?.value;
-  p.sync=()=>{const r=readout();if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
+  p.sync=()=>{const r=readout();live.hidden=!r;if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
   p.addEventListener('cancel',e=>{e.preventDefault();close(true,false)});               // Escape is instant
-  p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+  p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const t=typeof TOUCH!=='undefined'&&TOUCH.list.some(t=>t.hit(e.clientX,e.clientY));if(!t)close()}}});
   drag(p,[grab,head]);
   fill(p,d);p.showModal();place(p);revealChart();
   choreo?.panelIn(p,tabOf(d.key),compact());
@@ -161,8 +163,9 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  function fill(p,d){
   p.key=openKey=d.key;all('.tc-tab',rail).forEach(t=>t.classList.toggle('tc-open',t.dataset.tbControl===d.key));
   all('[data-to]',p).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===d.key)));
+  if(cell&&cell!==d)cell.done();cell=d.cell?d:null;
   if(HUES[d.name])p.style.setProperty('--hue','var(--'+HUES[d.name]+')');else p.style.removeProperty('--hue');
-  say(q('h2',p),d.name);const body=q('.tc-body',p);body.replaceChildren();
+  say(q('h2',p),d.name);p.classList.toggle('tc-cell',!!d.cell);const body=q('.tc-body',p);body.replaceChildren();
   const jobs=[],undo=[];
   const reset=button('Reset',()=>{undo.forEach(f=>f());refresh()},'tc-reset');
   if(d.sw){
@@ -189,7 +192,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
    ex.append(make('span','',ratio?'Exact ratio (1 to '+n.max+'×)':'Exact value ('+n.min+' to '+n.max+')'),n);body.append(ex);
    n.addEventListener('change',()=>{const v=n.valueAsNumber;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');n.reportValidity?.();return}n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):v);refresh()});
    jobs.push(()=>{if(!s.matches(':active'))s.value=r.value;const f=x=>100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);if(document.activeElement!==n){n.value=round(show(v));n.removeAttribute('aria-invalid')}});
-   undo.push(()=>{if(r.value!==was)setRange(r,was)});
+   undo.push(()=>{if(d.cell){d.undo();setTimeout(()=>close(),0)}else if(r.value!==was)setRange(r,was)});
   }
   if(d.radios.length||d.presets.length){
    const g=make('div','tc-choices'+(d.presets.length?' tc-presets':''));g.setAttribute('role','radiogroup');g.setAttribute('aria-label',d.name);
@@ -202,6 +205,8 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   const foot=make('div','tc-foot');foot.append(reset,button('Done',()=>close(),'tc-done'));body.append(foot);
   p.paintControl=()=>jobs.forEach(f=>f());p.sync();
  }
+ /* A number in a chart opens in the same panel. Tapping another number while it is open moves the panel to it. */
+ document.addEventListener('tb-cell',e=>{const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
  addEventListener('resize',()=>{if(panel?.open)place(panel)},{passive:true});
  refresh();
  return {refresh,close:()=>close(false),openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VWI+6KPnS04EF/47kmzHWu2D4zu/P3OkvmfpBuyi/78=' 'sha256-xCikQzTHv4woI75Km6/rdYMNDEGFjo8hnSkkK9QPyz8=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-hQ3DdJu/r/xFJSR5bd1GpVfz79UbmnuJbgAsvqTAEQs=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-ImLZp7j/JZi+B+9FdsYn0j/2lBu/YhxzQ4804jzMYOA=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-dAe+l49FirsXObdop0gueCAvj95HGixNhD1PZPKCixI=' 'sha256-ZtC8Yv0sANLafJngBHwxip3fpA1qSlQf+neW0S9SFHs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VWI+6KPnS04EF/47kmzHWu2D4zu/P3OkvmfpBuyi/78=' 'sha256-HPzu8A1SMIlEqtR7vYxrdYYJeGwZ9pEXCaEfulEeMgc=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-hQ3DdJu/r/xFJSR5bd1GpVfz79UbmnuJbgAsvqTAEQs=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-StM9rtWLAv4I0Xvl6uO4hSlwR2Tb1rqC/9mfh24I1cY=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-dAe+l49FirsXObdop0gueCAvj95HGixNhD1PZPKCixI=' 'sha256-ZtC8Yv0sANLafJngBHwxip3fpA1qSlQf+neW0S9SFHs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -484,7 +484,7 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
  .tb-search:focus-within{grid-column:1/-1;position:absolute;left:0;right:0;top:8px;width:auto;z-index:3}
  #tb-shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:1px;mask-image:linear-gradient(90deg,#000 88%,transparent)}#tb-shortcuts>button{flex:none;white-space:nowrap;min-height:44px!important;font-size:.82rem!important;padding:6px 10px!important}
  
- #oneArea>div{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>div i{height:28px!important}
+ #oneArea>.touch{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>.touch i{height:28px!important}
  
  body button.tc-tab.tc-tab.tc-tab.tc-tab{padding:8px 7px;gap:4px;min-height:60px}.tc-tab .tc-name{font-size:.75rem;letter-spacing:-.015em}.tc-tab small{font-size:.76rem}
  body button.tc-act.tc-act.tc-act.tc-act{padding:5px 6px;gap:5px}.tc-act .tc-name{font-size:.71rem;letter-spacing:-.015em}.tc-glyph{width:15px;height:15px}
@@ -503,14 +503,14 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
 @media(prefers-reduced-motion:reduce){.tc-card{position:static;margin-bottom:14px}.tc-deck-head{position:static}.tc-wheel>span{transition:none}}
 @media(max-width:400px){:root{--tc-rail:86px;--tc-gap:6px}.tb-precision-active .figure{padding:10px 7px}.tb-precision-active #shape .cells{grid-template-columns:repeat(2,34px)!important;font-size:12px!important}.tb-precision-active #shape .cells i{height:34px!important}.tb-precision-active #shape .eq{gap:10px 3px}.tb-precision-active #tb-native .panel :is(th,td){font-size:12px;padding-inline:2px}}
 @media(max-width:740px){body .stepper button:not(.strip button):not(.eight button):not(.scene button),body button.primary.primary:not(.strip button):not(.eight button):not(.scene button),#tb-batch-open#tb-batch-open{min-height:44px}.nodeGraph button.cohort small{font-size:.68rem!important}}
-@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>div,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
+@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>.touch,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
 .hero button.primary.primary.primary.primary{background:var(--tb-onbar)!important;color:var(--tb-bar)!important;border-color:var(--tb-onbar)!important}
 .figure:has(#tb-lab:not([hidden])) #tb-batch-open{display:none!important}
 #tb-controls-jump{align-self:center}
 /* text over the dock fades out instead of colliding with it */
 body::after{content:"";position:fixed;inset:auto 0 0;height:104px;z-index:5;pointer-events:none;background:linear-gradient(transparent,var(--tb-bg) 62%);transition:opacity .3s ease}body:has(.dock.tc-away)::after{opacity:0}
 .nodeOrigin>p,.graphHint,#tb-lab>p.quiet,.map+p.quiet{display:none}
-@media(max-width:740px){#oneArea>div,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
+@media(max-width:740px){#oneArea>.touch,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
 /* intro */
 .sg-full{left:0;right:0;width:auto;background-image:radial-gradient(ellipse at 50% 60%,var(--tb-sg-glow),transparent 78%)}
 .sg-bands{inset:8% 4% 0}.sg-bands i{will-change:transform}
@@ -541,6 +541,23 @@ body button.tc-tile.tc-tile.tc-tile{position:relative;display:grid;grid-template
 @media(prefers-reduced-motion:reduce){.tc-card-in{height:auto}.tc-tiles{height:300px}}
 .tc-card-in{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)}@media(max-width:740px){.tc-card-in{grid-template-columns:minmax(0,1fr)}}
 .tc-tiles[data-n="2"]{grid-template-columns:minmax(0,1fr)}
+
+/* Numbers you can touch */
+.touch{touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline-offset:3px}
+.touch i{position:relative;cursor:pointer;transition:scale .18s var(--tc-out)}.touch i.fixed{cursor:default}
+.touch i.hand::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--tb-accent);box-shadow:0 0 0 1.5px var(--tb-card)}
+.touch i.sel{z-index:2;outline:2.5px solid var(--tb-accent);outline-offset:1px;scale:1.12;border-radius:4px}
+@media(hover:hover){.touch i:not(.fixed):hover{z-index:1;outline:1.5px solid var(--tb-accent);outline-offset:0}}
+.touch:not(:focus-visible){outline:none}
+canvas.tap{cursor:pointer}canvas.sideways{cursor:ew-resize;touch-action:pan-y}
+.handRead{margin-top:12px}
+.handReset{position:absolute;right:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font:600 .8rem/1 var(--tb-font);color:var(--tb-ink);background:var(--tb-surface,var(--tb-card));border:1px solid var(--tb-line);border-radius:99px;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .28s,translate .38s var(--tc-out),visibility 0s .3s}
+.handReset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.handReset.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .28s,translate .38s var(--tc-out)}
+.scene .panel,.scene .eq{position:relative}
+@media(prefers-reduced-motion:reduce){.touch i,.handReset{transition:opacity .15s;translate:0 0}.touch i.sel{scale:1}}
+@media(max-width:740px){.handReset{width:44px;height:44px;padding:0;justify-content:center}.handReset span{display:none}.handReset svg{width:19px;height:19px}}
+.panel .read{position:relative;width:100%;box-sizing:border-box}.read .handReset{right:0;bottom:auto;top:12px}
 </style>
 </head>
 <body>
@@ -850,6 +867,72 @@ class Grid {
   }
 }
 
+/* Numbers you can change by hand. A Hand holds the values someone typed over a symmetric matrix and hands the
+   matrix back with them in place. It never lets the matrix become impossible (a setting with negative variance). */
+class Hand {
+  constructor(n, at) { this.n = n; this.at = at; this.pins = new Map(); this.k = 1; this.goal = 1; this.turn = 0; this.base = this.live = null; }
+  get on() { return this.pins.size > 0 && this.goal === 1; }
+  get key() { return this.turn + ':' + this.k.toFixed(4); }
+  full(S) { return Array.from({ length: this.n }, (_, i) => Array.from({ length: this.n }, (_, j) => S[this.at(i, j)])); }
+  whole(S) { const n = this.n, A = this.full(S), top = Math.max(...A.map((r, i) => r[i])); for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let x = A[i][j]; for (let k = 0; k < j; k++) x -= A[i][k] * A[j][k]; if (i === j) { if (x <= 1e-7 * top) return false; A[i][i] = Math.sqrt(x); } else A[i][j] = x / A[j][j]; } return true; }
+  pairs(S) { for (let i = 0; i < this.n; i++) for (let j = 0; j < i; j++) if (S[this.at(i, j)] ** 2 > S[this.at(i, i)] * S[this.at(j, j)] * .9999) return false; return true; }
+  fits(S) { for (let i = 0; i < this.n; i++) if (S[this.at(i, i)] < .01) return false; return this.strict ? this.whole(S) : this.pairs(S); }
+  apply(base, dt = 0) {
+    this.base = base; if (!this.pins.size) return this.live = base;
+    this.k = ease(this.k, this.goal, dt, 170); if (!this.goal && this.k < .002) { this.pins.clear(); this.k = this.goal = 1; this.turn++; return this.live = base; }
+    this.strict = this.whole(base); const mixIn = t => { const S = Float64Array.from(base); for (const [p, v] of this.pins) S[p] = lerp(base[p], v, t); return S; };
+    let S = mixIn(this.k); if (!this.fits(S)) { let l = 0, h = this.k; for (let i = 0; i < 18; i++) { const c = (l + h) / 2; this.fits(mixIn(c)) ? l = c : h = c; } S = mixIn(l); }
+    return this.live = S;
+  }
+  // How far this one number can go while every other number stays where it is.
+  limits(i, j) {
+    const p = this.at(i, j), S = Float64Array.from(this.live), v0 = S[p], edge = far => { S[p] = far; if (this.fits(S)) return far; let l = v0, h = far; for (let k = 0; k < 24; k++) { S[p] = (l + h) / 2; this.fits(S) ? l = S[p] : h = S[p]; } return l; };
+    this.strict = this.whole(this.live); const big = Math.max(...this.full(this.live).map((r, k) => r[k])), lo = edge(i === j ? .02 : -2 * big); S[p] = v0; const hi = edge(i === j ? Math.max(4, 2 * v0) : 2 * big); return [Math.ceil(lo * 100) / 100 + (i === j ? 0 : .01), Math.floor(hi * 100) / 100 - (i === j ? 0 : .01)];
+  }
+  set(i, j, v) { if (!this.goal) { this.goal = this.k = 1; for (const p of this.pins.keys()) if (p !== this.at(i, j)) this.pins.delete(p); } this.pins.set(this.at(i, j), v); this.turn++; }
+  has(i, j) { return this.goal === 1 && this.pins.has(this.at(i, j)); }
+  drop(i, j) { this.pins.delete(this.at(i, j)); this.turn++; }
+  clear(now = false) { if (!this.pins.size) return; this.turn++; if (now) { this.pins.clear(); this.k = this.goal = 1; } else this.goal = 0; }
+}
+
+/* Any grid of numbers becomes touchable: tap one to open it in the control panel, drag it sideways with a mouse,
+   or use the arrow keys, + and −. `o` says what a cell is called, what it is worth, how far it goes and what to do. */
+const TOUCH = { list: [], open: null, answer(o) { return o.answer(); } }, heard = make('div', { className: 'visually-hidden', role: 'status' });
+document.body.append(heard);
+function touchable(box, cells, n, o) {
+  const free = (i, j) => !o.can || o.can(i, j), t = { box, cells, n, o, at: null, reset: null }; TOUCH.list.push(t);
+  box.classList.add('touch'); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', o.label + '. Arrow keys pick a number, plus and minus change it, Enter opens it.');
+  cells.forEach((c, k) => { if (!free(Math.floor(k / n), k % n)) c.classList.add('fixed'); });
+  const pickCell = (i, j) => { cells.forEach(c => c.classList.remove('sel')); t.at = [i, j]; cells[i * n + j].classList.add('sel'); for (const u of TOUCH.list) if (u !== t && u.at) { u.at = null; u.cells.forEach(c => c.classList.remove('sel')); } };
+  const put = (i, j, v) => { const [lo, hi] = o.limits(i, j); o.set(i, j, clamp(v, lo, hi)); t.mark(); };
+  t.mark = () => { let any = false; cells.forEach((c, k) => { const i = Math.floor(k / n), j = k % n, on = free(i, j) && o.has(i, j); any = any || on; c.classList.toggle('hand', on); }); if (t.reset) t.reset.classList.toggle('on', any); };
+  t.show = (i, j) => {
+    if (!free(i, j)) return false; pickCell(i, j); const [lo, hi] = o.limits(i, j), hold = make('div'), v0 = clamp(o.get(i, j), lo, hi), d = o.digits ?? 2, s = slider(hold, { name: o.name(i, j), min: lo, max: hi, step: 10 ** -d, value: v0, show: x => num(x, d), act: x => { o.set(i, j, x); t.mark(); } });
+    const here = t.at; TOUCH.open = t; document.dispatchEvent(new CustomEvent('tb-cell', { detail: { n: s.box, range: $('input', s.box), name: o.name(i, j), key: 'cell' + TOUCH.list.indexOf(t) + '-' + i + '-' + j, answer: () => ({ name: 'gain CV', value: o.answer() }), undo: () => { o.drop(i, j); t.mark(); }, done: () => { if (t.at !== here) return; cells.forEach(c => c.classList.remove('sel')); t.at = null; } } })); return true;
+  };
+  t.hit = (x, y) => { if (!box.getClientRects().length) return false; const k = cells.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); return k >= 0 && t.show(Math.floor(k / n), k % n); };
+  let drag = null, moved = 0; const cellOf = e => { const k = cells.indexOf(e.target.closest('i')); return k < 0 ? null : [Math.floor(k / n), k % n]; };
+  box.addEventListener('pointerdown', e => { moved = 0; const c = cellOf(e); if (e.pointerType !== 'mouse' || e.button || !c || !free(...c)) return; const [lo, hi] = o.limits(...c); drag = { id: e.pointerId, c, x: e.clientX, v: o.get(...c), step: (hi - lo) / 260, on: false }; });
+  box.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (!drag.on) { if (Math.abs(dx) < 4) return; drag.on = true; box.setPointerCapture(e.pointerId); pickCell(...drag.c); } moved = 1; put(...drag.c, drag.v + dx * drag.step); });
+  const stop = () => { if (drag?.on) { t.at = null; cells.forEach(c => c.classList.remove('sel')); } drag = null; }; box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+  box.addEventListener('click', e => { if (moved) { moved = 0; return; } const c = cellOf(e); if (c) t.show(...c); });
+  box.addEventListener('keydown', e => {
+    let [i, j] = t.at || [0, 0]; const go = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key], by = { '+': 1, '=': 1, '-': -1, '_': -1 }[e.key];
+    if (!t.at) { const k = cells.findIndex((_, q) => free(Math.floor(q / n), q % n)); i = Math.floor(k / n); j = k % n; if (go || by) pickCell(i, j); }
+    if (go) { let a = i, b = j; do { a += go[0]; b += go[1]; } while (a >= 0 && b >= 0 && a < n && b < n && !free(a, b)); if (a >= 0 && b >= 0 && a < n && b < n) pickCell(a, b); }
+    else if (by) put(i, j, o.get(i, j) + by * (o.digits === 1 ? .1 : .05)); else if (e.key === 'Enter' || e.key === ' ') t.show(i, j); else if (e.key === 'Backspace' || e.key === 'Delete') { o.drop(i, j); t.mark(); } else return;
+    e.preventDefault(); requestAnimationFrame(() => requestAnimationFrame(() => { const [a, b] = t.at || [i, j]; say(heard, `${o.name(a, b)}: ${num(o.get(a, b), o.digits ?? 2)}. Gain CV ${o.answer()}.`); }));
+  });
+  box.addEventListener('blur', () => { if (TOUCH.open !== t) { t.at = null; cells.forEach(c => c.classList.remove('sel')); } });
+  const holder = o.reset || box.closest('.panel, .eq'); t.reset = make('button', { type: 'button', className: 'handReset', 'aria-label': 'Undo my changes' }); t.reset.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg><span>Undo my changes</span>'; t.reset.addEventListener('click', () => { o.clear(); TOUCH.list.forEach(u => u.mark()); box.focus({ preventScroll: true }); }); if (!o.quiet) holder.append(t.reset); else t.reset = o.shared();
+  return t;
+}
+/* The answer under a matrix that had none. */
+function answerLine(host, text) { const r = host.appendChild(make('div', { className: 'read handRead' })); r.append(make('small', { textContent: text }), make('span', { className: 'big' })); return $('.big', r); }
+/* Tap the nearest drawn point. */
+function tapPoint(plot, act) { let x0 = 0, y0 = 0; plot.c.classList.add('tap'); plot.c.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); plot.c.addEventListener('click', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) return; const b = plot.c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, d = 38; plot.points.forEach((p, k) => { const q = Math.hypot(p[0] - x, p[1] - y); if (q < d) { d = q; best = k; } }); if (best >= 0) act(best); }); }
+const sideways = plot => plot.c.classList.add('sideways');
+
 /* A canvas with a coordinate system. */
 class Plot {
   constructor(host, { height, label, grab = false }) {
@@ -915,7 +998,7 @@ const AREAS = { min: Math.log(30), max: Math.log(1000), step: 'any' }, areas = x
 
 /* Only what is on screen runs. */
 const scenes = [];
-function scene(id, frame) { const s = { at: $('#' + id), seen: false, frame }; new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; }, { rootMargin: '60px' }).observe(s.at); scenes.push(s); return s; }
+function scene(id, frame) { const s = { at: $('#' + id), seen: false, frame }; new IntersectionObserver(es => { s.seen = es.at(-1).isIntersecting; }, { rootMargin: '60px' }).observe(s.at); scenes.push(s); return s; }
 let shown = performance.now(), redraw = 0; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); redraw++; }); document.addEventListener('tb-theme', () => { readTheme(); redraw++; });
 function loop(now) { const dt = Math.min(60, now - shown); shown = now; for (let j = 0; j < 3; j++) T[j] = ease(T[j], W.on[j], dt, 300); for (const s of scenes) if (s.seen) s.frame(dt, now); requestAnimationFrame(loop); }
 
@@ -937,7 +1020,7 @@ function sources(host, [a, b]) {
   });
   sets.push(set);
 }
-function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on) W.on = o.on; W.turn++; document.activeElement?.blur?.(); sets.forEach(s => s.forEach(p => p())); }
+function setWorld(o) { document.dispatchEvent(new Event('tb-world'));  for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on) W.on = o.on; W.turn++; document.activeElement?.blur?.(); sets.forEach(s => s.forEach(p => p())); }
 
 /* ---------- 1. two groups: the matrix as a shape ---------- */
 {
@@ -952,14 +1035,23 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
     return { e, M, s, x: (s[0] - s[3]) / 2 / Math.SQRT2, y: s[1] / Math.SQRT2 };
   }
   const Z = (() => { const g = E.makeRng(4), z = []; while (z.length < 260) { const a = g.normal(), b = g.normal(); if (Math.hypot(a, b) < 2.6) z.push([a, b]); } for (const i of [0, 1]) { const m = z.reduce((s, q) => s + q[i], 0) / 260; z.forEach(q => q[i] -= m); if (i) { const k = z.reduce((s, q) => s + q[0] * q[1], 0) / z.reduce((s, q) => s + q[0] ** 2, 0); z.forEach(q => q[1] -= k * q[0]); } const v = Math.sqrt(z.reduce((s, q) => s + q[i] ** 2, 0) / 260); z.forEach(q => q[i] /= v); } return z; })();
-  const tall = w => clamp(w * .92, 270, 350), cloud = new Plot($('#cloud'), { height: tall, label: 'Cloud of the two group means, with its shadow along one setting', grab: true }), sweep = new Plot($('#sweep'), { height: tall, label: 'Variance at every setting', grab: true }), push = new Plot($('#push'), { height: tall, label: 'Arrow from round to the current matrix; its length is gain CV' });
+  const tall = w => clamp(w * .92, 270, 350), cloud = new Plot($('#cloud'), { height: tall, label: 'Cloud of the two group means, with its shadow along one setting', grab: true }), sweep = new Plot($('#sweep'), { height: tall, label: 'Variance at every setting', grab: true }), push = new Plot($('#push'), { height: tall, label: 'Arrow from round to the current matrix; its length is gain CV. Drag its tip.', grab: true });
+  const HE = new Hand(2, (i, j) => i === j ? i : 2), HM = new Hand(2, (i, j) => i === j ? i : 2); let held = null;
+  function twoNow(dt) { const q = two(...T), E1 = HE.apply(Float64Array.of(q.e[0], q.e[1], 0), dt), M1 = HM.apply(Float64Array.of(q.M[0], q.M[3], q.M[1]), dt), e = [E1[0], E1[1]], M = [M1[0], M1[2], M1[2], M1[1]], c = Math.sqrt(e[0] * e[1]) * M1[2], s = [e[0] * M[0], c, c, e[1] * M[3]], k = (s[0] + s[3]) / 2, u = s.map(x => x / k); return held = { e, M, s, k, u, x: (u[0] - u[3]) / 2 / Math.SQRT2, y: u[1] / Math.SQRT2 }; }
+  twoNow(0); const cvNow = () => { const q = twoNow(0); return num(Math.hypot(q.x, q.y), 3); }, wipe = now => { HE.clear(now); HM.clear(now); TOUCH.list.forEach(t => t.mark()); }, AB = ['A', 'B'], pairName = (i, j) => i === j ? 'group ' + AB[i] : 'A with B', eqBox = $('.eq', at);
+  document.addEventListener('tb-world', () => wipe(false)); let sharedReset = null;
+  { const box = g => g.cells[0].parentElement, all2 = { answer: cvNow, clear: () => wipe(false), reset: eqBox }, e1 = { ...all2, can: (i, j) => i === j, name: i => 'Noise ÷ √count, group ' + AB[i], get: i => Math.sqrt(held.e[i]), limits: () => [.1, 2.5], set: (i, j, v) => HE.set(i, i, v * v), has: i => HE.has(i, i), drop: i => HE.drop(i, i) };
+    const tE = touchable(box(gE), gE.cells, 2, { ...e1, label: 'E to the one half' }); sharedReset = tE.reset; const rest = { quiet: true, shared: () => sharedReset };
+    touchable(box(gM), gM.cells, 2, { ...all2, ...rest, label: 'M', name: (i, j) => 'M, ' + pairName(i, j), get: (i, j) => held.M[2 * i + j], limits: (i, j) => HM.limits(i, j), set: (i, j, v) => HM.set(i, j, v), has: (i, j) => HM.has(i, j), drop: (i, j) => HM.drop(i, j) });
+    touchable(box(gF), gF.cells, 2, { ...e1, ...rest, label: 'E to the one half, again' });
+    const f = (i, j) => Math.sqrt(held.e[i] * held.e[j]); touchable(box(gS), gS.cells, 2, { ...all2, ...rest, label: 'S', name: (i, j) => 'S, ' + pairName(i, j), get: (i, j) => held.s[2 * i + j], limits: (i, j) => HM.limits(i, j).map(x => x * f(i, j)), set: (i, j, v) => HM.set(i, j, v / f(i, j)), has: (i, j) => HM.has(i, j), drop: (i, j) => HM.drop(i, j) }); }
   const line = (id, n) => { const r = $(id).appendChild(make('div', { className: 'f row' })); return Array.from({ length: n }, () => r.appendChild(make('span'))); }, wNow = line('#cloud', 2), vNow = line('#sweep', 2), pNow = line('#push', 2);
   let angle = .5, spin = !calm, zoom = .42, last = '', prev = null; const glow = [0, 0, 0, 0];
   const play = button(acts, spin ? 'Stop turning' : 'Turn', () => { spin = !spin; say(play, spin ? 'Stop turning' : 'Turn'); }), hold = () => { spin = false; say(play, 'Turn'); };
-  dragOn(cloud, (x, y) => { hold(); angle = Math.atan2(cloud.h / 2 - y, x - cloud.w / 2); }); dragOn(sweep, x => { hold(); angle = clamp(sweep.ix(x), 0, 180) * Math.PI / 180; });
+  dragOn(cloud, (x, y) => { hold(); angle = Math.atan2(cloud.h / 2 - y, x - cloud.w / 2); }); dragOn(push, (x, y) => { let a = push.ix(x), b = push.iy(y); const r = Math.hypot(a, b), k = r > .69 ? .69 / r : 1; a *= k; b *= k; const q = twoNow(0), S = [1 + Math.SQRT2 * a, Math.SQRT2 * b, 1 - Math.SQRT2 * a].map(v => v * q.k); HM.set(0, 0, S[0] / q.e[0]); HM.set(1, 1, S[2] / q.e[1]); HM.set(0, 1, S[1] / Math.sqrt(q.e[0] * q.e[1])); TOUCH.list.forEach(t => t.mark()); }); dragOn(sweep, x => { hold(); angle = clamp(sweep.ix(x), 0, 180) * Math.PI / 180; });
 
   scene('shape', dt => {
-    if (spin) angle += dt * .0004; const q = two(...T), [a, b, , d] = q.s, cv = Math.hypot(q.x, q.y);
+    if (spin) angle += dt * .0004; const q = twoNow(dt), [a, b, , d] = q.u, cv = Math.hypot(q.x, q.y);
     if (prev) for (let k = 0; k < 4; k++) glow[k] = Math.max(glow[k] * Math.exp(-dt / 420), Math.min(1, Math.abs(q.s[k] - prev[k]) * 60)); prev = q.s;
     const key = [...q.s, angle, zoom, redraw, cloud.fresh, sweep.fresh, push.fresh, Math.max(...glow) > .02 ? glow[0] + glow[1] + glow[3] : 0].join(); if (key === last) return; last = key;
     const lit = (i, j) => glow[2 * i + j], hue = color[KEY[W.last]], diag = (i, j) => i === j ? Math.sqrt(q.e[i]) : 0;
@@ -974,20 +1066,20 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
       p.area([to(tx, ty), ends[0], ends[1], to(-tx, -ty)], fade(color.ink, .07)); const el = []; for (let i = 0; i <= 72; i++) { const f = i * TAU / 72, x = 2 * Math.cos(f), y = 2 * Math.sin(f); el.push(to(h[0] * x + h[1] * y, h[1] * x + h[2] * y)); } p.area(el, color.surface); p.area(el, fade(color.ink, .035)); p.line(el, color.ink, 1.5);
       p.g.fillStyle = fade(color.ink, .42); for (const [zx, zy] of Z) { const [x, y] = to(h[0] * zx + h[1] * zy, h[1] * zx + h[2] * zy); p.g.beginPath(); p.g.arc(x, y, 1.8, 0, TAU); p.g.fill(); }
       p.line([to(tx, ty), ends[0]], color.ink3, 1); p.line([to(-tx, -ty), ends[1]], color.ink3, 1); p.line(ends, color.ink, 5); p.arrow(X, Y, X + c * u * 1.5, Y - s * u * 1.5, color.ink, 2.5); }
-    say(wNow[0], `w = (${num(c)}, ${num(s)})`); say(wNow[1], `v = w′Sw = ${num(v)}`);
+    say(wNow[0], `w = (${num(c)}, ${num(s)})`); say(wNow[1], `v = w′Sw = ${num(v * q.k)}`);
 
     /* variance at every setting */
     { const p = sweep; p.clear(); p.axes(0, 180, 0, 2.05, [10, 14, 24, 26]); p.yTicks([[0, '0'], [1, '1'], [2, '2']]); const [l, , r] = p.box; p.g.fillStyle = fade(color.ink, .08); p.g.fillRect(l, p.y(1 + cv), r - l, 2 * cv * p.ky);
       p.line([[l, p.y(1)], [r, p.y(1)]], color.ink2, 1.5, [6, 4]); const pts = []; for (let i = 0; i <= 90; i++) { const t = i * Math.PI / 90, x = Math.cos(t), y = Math.sin(t); pts.push([p.x(2 * i), p.y(a * x * x + 2 * b * x * y + d * y * y)]); } p.line(pts, color.ink, 2);
       const deg = ((angle * 180 / Math.PI) % 180 + 180) % 180; p.line([[p.x(deg), p.y(0)], [p.x(deg), p.y(v)]], color.ink3, 1); p.dot(p.x(deg), p.y(v), 6, color.ink, 2); p.xTicks([[0, 'A'], [45, 'A + B'], [90, 'B'], [135, 'B − A'], [180, 'A']]); }
-    say(vNow[0], `average v = ${num(m)}`); say(vNow[1], `spread of v = ${num(swept * m, 3)}`);
+    say(vNow[0], `average v = ${num(m * q.k)}`); say(vNow[1], `spread of v = ${num(swept * m * q.k, 3)}`);
 
     /* the push of each source */
-    const stops = [[0, 0, 0], [T[0], 0, 0], [T[0], T[1], 0], [T[0], T[1], T[2]]].map(t => two(...t)), far = Math.max(...stops.map(k => Math.max(Math.abs(k.x), k.y / 1.15, k.y * push.w / (1.68 * (push.h - 26))))); zoom = ease(zoom, [.42, .56, .76, 1.05, 1.4].find(z => z > far * 1.07) || 1.4, dt, 200);
+    const stops = [[0, 0, 0], [T[0], 0, 0], [T[0], T[1], 0], [T[0], T[1], T[2]]].map(t => two(...t)), far = Math.max(...[...stops, q].map(k => Math.max(Math.abs(k.x), k.y / 1.15, k.y * push.w / (1.68 * (push.h - 26))))); zoom = ease(zoom, [.42, .56, .76, 1.05, 1.4].find(z => z > far * 1.07) || 1.4, dt, 200);
     { const p = push; p.clear(); const wide = zoom, high = 2 * wide * (p.h - 26) / p.w; p.axes(-wide, wide, -high * .16, high * .84, [4, 0, 22, 0]); const step = zoom > .6 ? .2 : .1;
       p.clip(() => { rings(p, step, 1.1); p.line([[p.x(-1), p.y(0)], [p.x(1), p.y(0)]], color.line2, 1); p.line([[p.x(0), p.y(-1)], [p.x(0), p.y(1)]], color.line2, 1); ringNames(p, step, 1.1, Math.PI * .83);
         const to = stops.map(k => [p.x(k.x), p.y(k.y)]);
-        for (let j = 0; j < 3; j++) { const [p0, p1] = [to[j], to[j + 1]], lift = j < 2 ? 5 * (j ? 1 : -1) : 0; p.arrow(p0[0], p0[1] - lift, p1[0], p1[1] - lift, color[KEY[j]], 4, 11); } p.arrow(p.x(0), p.y(0), p.x(q.x), p.y(q.y), color.ink, 2); });
+        for (let j = 0; j < 3; j++) { const [p0, p1] = [to[j], to[j + 1]], lift = j < 2 ? 5 * (j ? 1 : -1) : 0; p.arrow(p0[0], p0[1] - lift, p1[0], p1[1] - lift, color[KEY[j]], 4, 11); } if (HE.on || HM.on) p.line([to[3], [p.x(q.x), p.y(q.y)]], color.ink3, 1.5, [4, 4]); p.arrow(p.x(0), p.y(0), p.x(q.x), p.y(q.y), color.ink, 2); p.dot(p.x(q.x), p.y(q.y), 6, color.surface, 0, color.ink); });
       const [l, , r, B] = p.box; p.text('← B less certain', l, B + 13); p.text('A less certain →', r, B + 13, { at: 'right' }); p.text('↑ move together', p.x(0) + 7, 12); }
     say(pNow[0], `arrow = (${num(q.x)}, ${num(q.y)})`); say(pNow[1], `length = ${num(cv, 3)}`);
   });
@@ -1007,9 +1099,11 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   const flat = unit(E.arrow(cells((i, j) => i === j ? 1 + .02 * (3.5 - i) : 0))), up = (() => { const a = E.arrow(cells((i, j) => (i === j ? 1 : 0) + .05)), k = dot(a, flat); return unit(a.map((x, i) => x - k * flat[i])); })();
   function place(S) { const a = E.arrow(S), x = dot(a, flat), y = dot(a, up), len = Math.sqrt(dot(a, a)), k = len > 1e-9 ? len / Math.max(Math.hypot(x, y), 1e-9) : 0; return { a, len, x: x * k, y: y * k }; }
   const NAME = ['none', 'dependence', 'noise', 'noise + dependence', 'counts', 'counts + dependence', 'counts + noise', 'all three'], TAG = ['none', 'D', 'N', 'ND', 'C', 'CD', 'CN', 'all'], ORDER = [0, 4, 2, 1, 6, 5, 3, 7];
-  const tiles = ORDER.map(q => { const c = make('canvas', { width: 8, height: 8, 'aria-hidden': 'true' }), b = make('b'), pips = make('div', { className: 'pips', 'aria-hidden': 'true' }, ...KEY.map((k, j) => { const i = make('i'); if (q >> (2 - j) & 1) i.style.background = `var(--${k})`; return i; })), t = make('button', { type: 'button' }, c, pips, b, make('span', { textContent: NAME[q] })); t.addEventListener('click', () => { W.on = [q >> 2 & 1, q >> 1 & 1, q & 1]; W.turn++; sets.forEach(s => s.forEach(p => p())); }); $('.eight', at).append(t); return { q, c: c.getContext('2d'), b, t }; });
+  const tiles = ORDER.map(q => { const c = make('canvas', { width: 8, height: 8, 'aria-hidden': 'true' }), b = make('b'), pips = make('div', { className: 'pips', 'aria-hidden': 'true' }, ...KEY.map((k, j) => { const i = make('i'); if (q >> (2 - j) & 1) i.style.background = `var(--${k})`; return i; })), t = make('button', { type: 'button' }, c, pips, b, make('span', { textContent: NAME[q] })); t.addEventListener('click', () => { document.dispatchEvent(new Event('tb-world')); W.on = [q >> 2 & 1, q >> 1 & 1, q & 1]; W.turn++; sets.forEach(s => s.forEach(p => p())); }); $('.eight', at).append(t); return { q, c: c.getContext('2d'), b, t }; });
   const grid = new Grid($('#big8'), 8, { size: 36, font: 12, bare: true }), read = $('#big8').appendChild(make('div', { className: 'read', style: 'margin-top:12px' })); read.innerHTML = '<small>gain CV of these switches</small><span class="big"></span><small style="margin-top:8px">With all three on, dependence is one constant added to every cell.</small>';
-  const map = new Plot($('#map8'), { height: w => clamp(w * 1.02, 320, 440), label: 'The eight versions as arrows from the round matrix' }), ladder = new Plot($('#ladder'), { height: 228, label: 'Gain CV by number of sources switched on' }); hoverable(map); hoverable(ladder);
+  const H8 = new Hand(8, (i, j) => E.at[i][j]), wipe8 = now => { H8.clear(now); TOUCH.list.forEach(t => t.mark()); }, small8 = read.children[0];
+  touchable(grid.cells[0].parentElement, grid.cells, 8, { label: 'S, 8 by 8', name: (i, j) => i === j ? 'Group ' + (i + 1) : `Group ${i + 1} with ${j + 1}`, get: (i, j) => H8.live[E.at[i][j]], limits: (i, j) => H8.limits(i, j), set: (i, j, v) => H8.set(i, j, v), has: (i, j) => H8.has(i, j), drop: (i, j) => H8.drop(i, j), clear: () => wipe8(false), reset: read, answer: () => num(place(H8.apply(H8.base)).len, 3) }); document.addEventListener('tb-world', () => wipe8(false));
+  const map = new Plot($('#map8'), { height: w => clamp(w * 1.02, 320, 440), label: 'The eight versions as arrows from the round matrix' }), ladder = new Plot($('#ladder'), { height: 228, label: 'Gain CV by number of sources switched on' }); hoverable(map); hoverable(ladder); tapPoint(map, k => tiles.find(t => t.q === [1, 2, 3, 4, 5, 6, 7, 0][k])?.t.click()); tapPoint(ladder, q => tiles.find(t => t.q === q)?.t.click());
   let power = 1, goal = 1, focus = 0, nodes = [], w, seenTurn = -1, last = '', prev = null, top = .5, zoom = .46; const glow = new Float64Array(P);
   const bar = make('div', { style: 'margin:8px 0 2px' }); $('#ladder').append(bar); pick(bar, 'Scale', [[1, 'gain CV'], [2, 'squared']], 1, v => { goal = v; });
   const table = make('table'); table.innerHTML = '<thead><tr><th></th><th>first in</th><th>last out</th></tr></thead>'; const body = table.appendChild(make('tbody')); $('#ladder').append(table);
@@ -1018,10 +1112,10 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
 
   scene('eight', dt => {
     if (seenTurn !== W.turn) { if (seenTurn >= 0) focus = W.last; seenTurn = W.turn; w = planted(); nodes = [...Array(8).keys()].map(q => { const S = E.build(w.n, w.s2, w.M, q >> 2 & 1, q >> 1 & 1, q & 1); return { S, ...place(S) }; }); }
-    power = ease(power, goal, dt, 160); const S = part(w, ...T), now = place(S), size = q => { let s = 0; for (let g = 0; g < 8; g++) s += q[E.at[g][g]]; return s / 8; }, k = size(S), cell = Float64Array.from(S, x => x / k);
+    power = ease(power, goal, dt, 160); const S0 = part(w, ...T), size = q => { let s = 0; for (let g = 0; g < 8; g++) s += q[E.at[g][g]]; return s / 8; }, k = size(S0), cell = H8.apply(Float64Array.from(S0, x => x / k), dt), S = cell, now = place(S); say(small8, H8.on ? 'gain CV with your numbers' : 'gain CV of these switches');
     if (prev) for (let p = 0; p < P; p++) glow[p] = Math.max(glow[p] * Math.exp(-dt / 420), Math.min(1, Math.abs(cell[p] - prev[p]) * 70)); prev = cell;
     const big = Math.max(...nodes.map(n => n.len)); top = ease(top, 1.14 * big ** power, dt, 200); const need = Math.max(...nodes.map(n => Math.max(Math.abs(n.x) * 1.22, n.y * .66, n.y * 1.12 * map.w / (1.8 * (map.h - 24))))); zoom = ease(zoom, [.2, .29, .38, .5, .65, .85, 1.1, 1.5].find(z => z > need) || 2, dt, 200);
-    const key = [W.turn, focus, power, top, zoom, redraw, map.fresh, ladder.fresh, now.len, Math.max(...glow) > .02 ? glow.reduce((a, b) => a + b) : 0].join(); if (key === last) return; last = key;
+    const key = [W.turn, H8.key, focus, power, top, zoom, redraw, map.fresh, ladder.fresh, now.len, Math.max(...glow) > .02 ? glow.reduce((a, b) => a + b) : 0].join(); if (key === last) return; last = key;
 
     grid.set((i, j) => cell[E.at[i][j]], toneSize, (i, j) => glow[E.at[i][j]], color[KEY[W.last]]); say($('.big', read), num(now.len, 3));
     for (const { q, c, b, t } of tiles) { const n = nodes[q], m = size(n.S); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = css(toneSize(n.S[E.at[i][j]] / m)); c.fillRect(j, i, 1, 1); } say(b, num(n.len, 3)); t.setAttribute('aria-pressed', String(q === (W.on[0] << 2 | W.on[1] << 1 | W.on[2]))); }
@@ -1060,7 +1154,7 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
 
   // Running sums, so M for the first K areas is available for any K at once.
   function fresh() {
-    const w = E.world(0, 0, tau), t = E.truth(w); a = E.gainCV(E.build(t.n, t.s2, t.M, 0, 0, 1)); data = E.draw(rng, w, KMAX); data.rho = t.M[1]; const s = new Float64Array(160); sums = new Float64Array((KMAX + 1) * 160);
+    const w = E.world(0, 0, tau), t = E.truth(w); a = E.gainCV(E.build(t.n, t.s2, t.M, 0, 0, 1)); data = E.draw(rng, w, KMAX); document.dispatchEvent(new Event('tb-newdata')); data.rho = t.M[1]; const s = new Float64Array(160); sums = new Float64Array((KMAX + 1) * 160);
     for (let c = 0; c < KMAX; c++) { for (let g = 0; g < G; g++) { const q = c * G + g, n = data.nck[q], y = data.sy[q]; s[g] += n; s[8 + g] += y; s[16 + g] += data.syy[q]; for (let h = 0; h < G; h++) s[60 + g * 8 + h] += n * data.sy[c * G + h]; } for (let p = 0; p < P; p++) { s[24 + p] += data.sy[c * G + I[p]] * data.sy[c * G + J[p]]; s[124 + p] += data.nck[c * G + I[p]] * data.nck[c * G + J[p]]; } sums.set(s, (c + 1) * 160); }
     line = []; for (let K = 4; K <= KMAX; K += K < 60 ? 1 : Math.ceil(K / 60)) line.push([K, reported(K)]); last = '';
   }
@@ -1075,16 +1169,25 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   const tableBox = $('#oneArea').appendChild(make('div', { style: 'display:grid;grid-template-columns:repeat(9,30px);gap:2px;font-size:10.5px;font-variant-numeric:tabular-nums;margin-top:6px' })), cells = Array.from({ length: 81 }, () => { const c = tableBox.appendChild(document.createElement('i')); c.style.cssText = 'height:30px;display:grid;place-items:center;font-style:normal;border-radius:2px'; return c; });
   const grid = new Grid($('#soFar'), 8, { size: 36, font: 12, bare: true }), chart = new Plot($('#trace'), { height: 300, label: 'Gain CV reported by the matrix as areas are added' });
 
+  const HM = new Hand(8, (i, j) => ix[i][j]), mine = new Map(); let areaOf = 0, zs = [], live = { M: null, now: 0 }; const halt = () => { going = false; stopAt = 0; paint(); }, redo = () => { last = ''; }, wipeM = now => { HM.clear(now); mine.clear(); redo(); TOUCH.list.forEach(t => t.mark()); };
+  const cvArea = answerLine($('#oneArea'), 'gain CV with this area in'), cvFar = answerLine($('#soFar'), 'gain CV of M so far');
+  const settle = () => { const f = first(clamp(Math.round(k), 4, KMAX)); return num(E.gainCV(HM.apply(mixArea(f.M, clamp(Math.round(k), 4, KMAX)))), 3); };
+  function mixArea(M, K) { if (!mine.size) return M; const y = zs.map((v, g) => mine.get(g) ?? v), out = Float64Array.from(M); for (let p = 0; p < P; p++) out[p] += (y[I[p]] * y[J[p]] - zs[I[p]] * zs[J[p]]) / (K - 1); return out; }
+  const grp = (r, c) => r ? r - 1 : c - 1; touchable(tableBox, cells, 9, { label: 'One area: eight numbers and their products', digits: 1, can: (r, c) => r + c > 0, name: (r, c) => `Group ${grp(r, c) + 1} in this area`, get: (r, c) => mine.get(grp(r, c)) ?? zs[grp(r, c)], limits: (r, c) => { const z = Math.max(4, Math.ceil(Math.abs(zs[grp(r, c)]))); return [-z, z]; }, set: (r, c, v) => { halt(); mine.set(grp(r, c), v); redo(); }, has: (r, c) => (!r || !c) && mine.has(grp(r, c)), drop: (r, c) => { mine.delete(grp(r, c)); redo(); }, reset: cvArea.parentElement, clear: () => wipeM(false), answer: settle });
+  touchable(grid.cells[0].parentElement, grid.cells, 8, { label: 'M so far, 8 by 8', name: (i, j) => i === j ? 'Group ' + (i + 1) : `Group ${i + 1} with ${j + 1}`, get: (i, j) => HM.live[ix[i][j]], limits: (i, j) => HM.limits(i, j), set: (i, j, v) => { halt(); HM.set(i, j, v); redo(); }, has: (i, j) => HM.has(i, j), drop: (i, j) => { HM.drop(i, j); redo(); }, reset: cvFar.parentElement, clear: () => wipeM(false), answer: settle });
+  document.addEventListener('tb-newdata', () => wipeM(true)); dragOn(chart, x => { halt(); k = clamp(Math.exp(chart.ix(x)), 4, KMAX); slide.set(Math.log(k)); }); sideways(chart);
+
   scene('build', dt => {
     if (going) { k = Math.min(KMAX, k + dt / 1000 * Math.max(5, k * .42)); if (stopAt && k >= stopAt) { k = stopAt; going = false; stopAt = 0; } if (k >= KMAX) going = false; paint(); if (document.activeElement !== $('input', slide.box)) slide.set(Math.log(k)); }
-    const K = clamp(Math.round(k), 4, KMAX), key = [K, tau, redraw, chart.fresh, last === ''].join(); if (key === last) return; last = key;
-    const { M, m, e, n } = first(K), y = m.map((x, g) => Math.sqrt(K) * (data.sy[(K - 1) * G + g] - x * data.nck[(K - 1) * G + g]) / (n[g] * e[g]));
+    const K = clamp(Math.round(k), 4, KMAX), key = [K, tau, redraw, chart.fresh, HM.key, last === ''].join(); if (key === last) return; last = key;
+    if (areaOf !== K + ':' + tau) { areaOf = K + ':' + tau; if (mine.size) { mine.clear(); TOUCH.list.forEach(t => t.mark()); } }
+    const { M: M0, m, e, n } = first(K); zs = m.map((x, g) => Math.sqrt(K) * (data.sy[(K - 1) * G + g] - x * data.nck[(K - 1) * G + g]) / (n[g] * e[g])); const y = zs.map((v, g) => mine.get(g) ?? v), M = HM.apply(mixArea(M0, K), dt);
     say($('#areaName'), `Area ${K.toLocaleString('en-US')}`); say($('#soFarOf'), `is the average of ${K.toLocaleString('en-US')} of them`);
     for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const el = cells[r * 9 + c], x = !r && !c ? 0 : !r ? y[c - 1] : !c ? y[r - 1] : y[r - 1] * y[c - 1], edge = !r || !c, bg = edge ? rgb(color.surface) : toneError(x, 3); say(el, !r && !c ? '×' : num(x, 1)); el.style.background = css(bg); el.style.color = edge ? color.ink : over(bg); el.style.fontWeight = edge ? 600 : 400; }
     grid.set((i, j) => M[ix[i][j]], (x, i, j) => toneError(x - (i === j ? 1 : 0), .6));
     let s1 = 0, s2 = 0; for (let p = 0; p < P; p++) if (I[p] !== J[p]) { const d = M[p] - data.rho; s1 += d / 28; s2 += d * d / 28; } say($('#errMean'), num(s1, 3)); say($('#errSq'), num(s2, 4)); say($('#errPred'), num(1 / (K - 1), 4));
 
-    const p = chart, now = E.gainCV(M); p.clear(); p.axes(Math.log(4), Math.log(1000), 0, .9, [10, 16, 42, 34]); p.yTicks([0, .2, .4, .6, .8].map(v => [v, num(v, 1)])); const curve = []; for (let i = 0; i <= 80; i++) { const q = 4 * 250 ** (i / 80); curve.push([p.x(Math.log(q)), p.y(Math.min(.9, Math.sqrt(a * a + floorAt(q))))]); }
+    const p = chart, now = E.gainCV(M); say(cvArea, num(now, 3)); say(cvFar, num(now, 3)); p.clear(); p.axes(Math.log(4), Math.log(1000), 0, .9, [10, 16, 42, 34]); p.yTicks([0, .2, .4, .6, .8].map(v => [v, num(v, 1)])); const curve = []; for (let i = 0; i <= 80; i++) { const q = 4 * 250 ** (i / 80); curve.push([p.x(Math.log(q)), p.y(Math.min(.9, Math.sqrt(a * a + floorAt(q))))]); }
     p.area([...curve, [p.x(Math.log(1000)), p.y(a)], [p.x(Math.log(4)), p.y(a)]], fade(color.ink, .07)); p.line(curve, color.ink2, 1.5, [6, 4]); p.line([[p.x(Math.log(4)), p.y(a)], [p.x(Math.log(1000)), p.y(a)]], color.dep, 3);
     p.clip(() => { p.line(line.filter(([q]) => q <= K).map(([q, v]) => [p.x(Math.log(q)), p.y(v)]), color.ink, 2); p.dot(p.x(Math.log(K)), p.y(now), 6, color.ink, 2); });
     p.xTicks([4, 10, 30, 100, 300, 1000].map(v => [Math.log(v), v.toLocaleString('en-US')]), 'areas so far'); const far = p.x(Math.log(1000)); if (a > .001) p.text(`true ${num(a, 2)}`, p.x(Math.log(4)) + 6, p.y(a) + 13, { ink: color.ink, halo: true }); else p.text('no true effect', far, p.y(0) - 11, { at: 'right', ink: color.ink, halo: true }); p.text('what K areas must add: √(true² + 1.75/(K − 1))', p.x(Math.log(13)), p.y(.71), { ink: color.ink2 }); p.line([[p.x(Math.log(13)) - 6, p.y(.71)], [p.x(Math.log(5.9)), p.y(Math.sqrt(a * a + floorAt(5.9))) - 5]], color.line2, 1);
@@ -1097,7 +1200,8 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   const box = $('#floorBar'), rng = E.makeRng(777), dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
   let K = 30, ratio = 2.2, fix = false, going = !calm, t = 0, w, u, a, job = null, wait = 0, past = [], sum, newest = null;
   const play = button(box, going ? 'Pause' : 'Keep sampling', () => { going = !going; say(play, going ? 'Pause' : 'Keep sampling'); }, true);
-  slider(box, { name: 'Areas', ...AREAS, value: Math.log(30), show: x => areas(x).toLocaleString('en-US'), act: x => { K = areas(x); reset(); } }); slider(box, { name: 'True noise', min: 1, max: 3, step: .05, value: 2.2, cls: 'noise', show: x => `noisiest group ${x.toFixed(1)}×`, act: x => { ratio = x; reset(); } }); toggle(box, 'Subtract blanks', false, on => { fix = on; });
+  slider(box, { name: 'Areas', ...AREAS, value: Math.log(30), show: x => areas(x).toLocaleString('en-US'), act: x => { K = areas(x); reset(); } }); const noiseSlide = slider(box, { name: 'True noise', min: 1, max: 3, step: .05, value: 2.2, cls: 'noise', show: x => `noisiest group ${x.toFixed(1)}×`, act: x => { ratio = x; reset(); } });
+  const pull = plot => { dragOn(plot, x => { const goal = clamp(plot.ix(x), 0, 1), of = r => { const w = E.world(0, -Math.log(r), 0), S = new Float64Array(E.P); w.sd.forEach((v, g) => { S[E.at[g][g]] = v * v; }); return E.gainCV(S); }; let l = 1, h = 3; for (let i = 0; i < 18; i++) { const c = (l + h) / 2; of(c) < goal ? l = c : h = c; } const next = Math.round(l * 20) / 20; if (next !== ratio) { ratio = next; reset(); noiseSlide.set(next); } }); sideways(plot); }; toggle(box, 'Subtract blanks', false, on => { fix = on; });
   // Split an arrow into the part along the planted direction and the part at right angles to it.
   const split = q => { const x = dot(q, u); return [x, Math.sqrt(Math.max(dot(q, q) - x * x, 0))]; };
   function reset() { w = E.world(0, -Math.log(ratio), 0); const S = new Float64Array(E.P); w.sd.forEach((x, g) => { S[E.at[g][g]] = x * x; }); u = E.arrow(S); a = Math.sqrt(dot(u, u)); u = a > 1e-6 ? u.map(x => x / a) : u.map((_, i) => i ? 0 : 1); past = []; newest = null; job = null; sum = { n: 0, plain: 0, fixed: 0, plain2: 0, fixed2: 0, on: 0, off: 0, on2: 0, off2: 0, x1: 0, y1: 0, x3: 0, y3: 0 }; }
@@ -1109,7 +1213,7 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   // Where a point is drawn once a share t of the twins' excess has been taken off: exact length, sideways part taken off first.
   const drop = ([x, y], extra) => { const r = E.root(x * x + y * y - t * extra), h = E.root(y * y - t * extra), l = Math.hypot(x, h) || 1; return [x / l * r, h / l * r]; };
   reset();
-  const map = new Plot($('#lift'), { height: w => clamp(w * .66, 300, 450), label: 'Noise on and noise off, lifted by the same false floor' }), dots = new Plot($('#answers'), { height: 176, label: 'The noise effect in each sample, plain and with the blanks subtracted' });
+  const map = new Plot($('#lift'), { height: w => clamp(w * .66, 300, 450), label: 'Noise on and noise off, lifted by the same false floor' }), dots = new Plot($('#answers'), { height: 176, label: 'The noise effect in each sample, plain and with the blanks subtracted' }); pull(map); pull(dots);
   const table = $('#answers').appendChild(make('table')); table.innerHTML = '<thead><tr><th>average so far</th><th>gain CV</th><th>squared</th></tr></thead><tbody><tr><th>true</th><td></td><td></td></tr><tr><th>plain</th><td></td><td></td></tr><tr><th>blanks subtracted</th><td></td><td></td></tr></tbody>'; [...table.tBodies[0].rows].forEach(r => r.style.cursor = 'default'); const td = [...table.querySelectorAll('td')], count = $('#answers').appendChild(make('p', { style: 'color:var(--ink2);font-size:13px;margin-top:8px' }));
 
   scene('floor', dt => {
@@ -1221,7 +1325,9 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   const plane = new Plot($('#plane'), { height: q => clamp(q * .95, 320, 430), label: 'Coverage by centre error and claimed width', grab: true }), stream = new Plot($('#stream'), { height: q => clamp(q * 1.06, 320, 430), label: 'A running list of 95% intervals against the truth' }), host = $('#fixes');
   const note = host.appendChild(make('div', {}, make('h3', { textContent: 'Fix one at a time', style: 'margin:0;font-size:14px' }))), t = note.appendChild(make('table')); t.innerHTML = '<thead><tr><th>coverage</th><th>width as claimed</th><th>width right</th></tr></thead><tbody><tr><th>centre as it is</th><td></td><td></td></tr><tr><th>centre right</th><td></td><td></td></tr></tbody>'; [...t.tBodies[0].rows].forEach(r => r.style.cursor = 'default'); const td = [...t.querySelectorAll('td')];
   const lower = host.appendChild(make('div')); lower.append(make('h3', { style: 'margin:0 0 4px;font-size:14px' }, 'Both shrink as areas are added ', make('span', { textContent: 'logged', style: 'font-weight:400;color:var(--ink2)' }))); const shrink = new Plot(lower, { height: 176, label: 'Centre error and spread against the number of areas, for the chosen method' }), says = lower.appendChild(make('p', { style: 'font-size:13px;color:var(--ink2);margin-top:4px' })); hoverable(shrink);
-  dragOn(plane, (x, y) => { who = 'free'; $('input[type=radio]', who2.lastChild).checked = true; fixB = fixW = false; swB.set(false); swW.set(false); free = [clamp(plane.ix(x), -4, 4), clamp(plane.iy(y), .05, 2.3)]; if (Math.abs(free[0]) < .07) free[0] = 0; if (Math.abs(free[1] - 1) < .025) free[1] = 1; b = free[0]; w = free[1]; });
+  const letGo = () => { who = 'free'; $('input[type=radio]', who2.lastChild).checked = true; fixB = fixW = false; swB.set(false); swW.set(false); }; dragOn(stream, x => { const w1 = w; letGo(); free = [clamp(stream.ix(x), -4, 4), w1]; if (Math.abs(free[0]) < .1) free[0] = 0; b = free[0]; }); sideways(stream);
+  shrink.c.classList.add('tap'); shrink.c.addEventListener('click', e => { const v = shrink.ix(e.clientX - shrink.c.getBoundingClientRect().left); let i = 0; KS.forEach((q, k) => { if (Math.abs(Math.log(q) - v) < Math.abs(Math.log(KS[i]) - v)) i = k; }); many.querySelectorAll('input')[i].click(); });
+  dragOn(plane, (x, y) => { letGo(); free = [clamp(plane.ix(x), -4, 4), clamp(plane.iy(y), .05, 2.3)]; if (Math.abs(free[0]) < .07) free[0] = 0; if (Math.abs(free[1] - 1) < .025) free[1] = 1; b = free[0]; w = free[1]; });
   const LEVEL = [.5, .8, .9, .95, .99], lines = LEVEL.map(c => { const pts = []; for (let i = -42; i <= 42; i++) pts.push([i / 10, widthFor(c, Math.abs(i / 10))]); return pts; });
 
   scene('two', dt => {
@@ -1265,10 +1371,18 @@ function setWorld(o) { for (const k in o) if (k !== 'on') W[k] = o[k]; if (o.on)
   function finish(d) {
     const r = E.judge(d, 2), t = tally; t.n++; [r.rooted, r.squared, r.ranked].forEach((v, i) => { if (v) t.found[i]++; }); t.sum += r.raw; t.sum2 += r.raw ** 2; t.boot += r.bootSpread; t.twin += r.twinSpread; t.lift += r.twins.reduce((a, b) => a + b, 0) / r.twins.length; t.lift2 += r.boots.reduce((a, b) => a + b, 0) / r.boots.length; return { ...r, floor: r.raw - r.est2 };
   }
+  const HR = new Hand(8, (i, j) => ix[i][j]); let raw0 = null; const cvRun = answerLine($('#oneStudy'), 'gain CV of this study'), wipeR = now => { HR.clear(now); TOUCH.list.forEach(t => t.mark()); };
+  $('#oneStudy').insertBefore(cvRun.parentElement, small);
+  const halt = () => { if (going) { going = false; say(play, 'Run'); } if (job) { let r; do r = job.next(); while (!r.done); job = null; now = r.value; done = finish(now); raw0 = null; } if (!raw0) raw0 = { now, done }; };
+  const edit = dt => { if (!raw0) return; if (going) { raw0 = null; wipeR(true); return; } const e = raw0.now.e, M = HR.apply(e.M, dt); if (raw0.key === HR.key) return; raw0.key = HR.key; const c = E.versions(e.n, e.s2, M); now = { ...raw0.now, e: { ...e, M }, c }; if (raw0.done) { const r = E.judge(now, 2); done = { ...raw0.done, ...r, floor: r.raw - r.est2 }; } };
+  touchable(grid.cells[0].parentElement, grid.cells, 8, { label: 'M from this study, 8 by 8', name: (i, j) => i === j ? 'Group ' + (i + 1) : `Group ${i + 1} with ${j + 1}`, get: (i, j) => now.e.M[ix[i][j]], limits: (i, j) => { halt(); HR.apply(raw0.now.e.M); return HR.limits(i, j); }, set: (i, j, v) => { halt(); HR.set(i, j, v); }, has: (i, j) => HR.has(i, j), drop: (i, j) => HR.drop(i, j), reset: cvRun.parentElement, clear: () => wipeR(false), answer: () => { edit(0); return num(E.gainCV(now.e.M), 3); } });
+  dragOn(judge, x => { halt(); const M = raw0.now.e.M, goal = Math.max(0, judge.ix(x)), at2 = t => Float64Array.from(M, (v, p) => E.I[p] === E.J[p] ? v : v * t), of = t => { const c = E.versions(raw0.now.e.n, raw0.now.e.s2, at2(t)); return first(c); }; let l = 0, h = 3; for (let i = 0; i < 16; i++) { const c = (l + h) / 2; of(c) < goal ? l = c : h = c; } const S = at2(l); for (let i = 0; i < 8; i++) for (let j = 0; j < i; j++) HR.set(i, j, S[ix[i][j]]); TOUCH.list.forEach(t => t.mark()); }); sideways(judge);
+
   scene('run', dt => {
+    edit(dt);
     if (going) { if (hold > 0) hold -= dt; else { const end = performance.now() + (fast ? 11 : 3); do { if (!job) { job = E.study(rng, E.world(0, 0, shocks[si]), KS[ki]); if (!fast) { done = null; } } const r = job.next(); if (!fast) now = r.value; if (r.done) { job = null; now = r.value; done = finish(now); if (!fast) { hold = tally.n < 4 ? 2600 : 1500; break; } } } while (fast && performance.now() < end); } }
     else if (!now) { job = E.study(rng, E.world(0, 0, shocks[si]), KS[ki]); let r; do r = job.next(); while (!r.done); job = null; now = r.value; done = finish(now); }   // paused: still show one whole study
-    if (!now) return; const top = clamp(2.6 / Math.sqrt(KS[ki]) + .12, .12, .6), M = now.e.M; grid.set((i, j) => M[ix[i][j]], (x, i, j) => toneError(x - (i === j ? 1 : 0), top)); const nb = now.cb.length, nt = now.ct.length; if (nb && !nt) paint(boot, now.latest.M); if (nt) paint(twin, now.latest.M); say(boot.n, `bootstrap ${nb} of 100: areas drawn again`); say(twin.n, `blank ${nt} of 199: independent records`); say($('#oneOf'), `${KS[ki].toLocaleString('en-US')} areas`);
+    if (!now) return; const top = clamp(2.6 / Math.sqrt(KS[ki]) + .12, .12, .6), M = now.e.M; grid.set((i, j) => M[ix[i][j]], (x, i, j) => toneError(x - (i === j ? 1 : 0), top)); const nb = now.cb.length, nt = now.ct.length; if (nb && !nt) paint(boot, now.latest.M); if (nt) paint(twin, now.latest.M); say(boot.n, `bootstrap ${nb} of 100: areas drawn again`); say(twin.n, `blank ${nt} of 199: independent records`); say($('#oneOf'), `${KS[ki].toLocaleString('en-US')} areas`); say(cvRun, num(E.gainCV(M), 3));
 
     const raw = first(now.c), bs = now.cb.map(first), ts = now.ct.map(first), floor = done ? done.floor : ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : NaN;
     { const p = judge, most = Math.max(raw, ...bs, ...ts, 1e-4), least = Math.min(raw, ...bs, ...ts, 0), reach = done ? raw + 1.96 * done.se2 : 0, need = [done ? Math.min(0, raw - 1.96 * done.se2) : 0, Math.max(most, reach) * 1.04]; view[0] = ease(view[0], Math.min(need[0], least), dt, fast ? 500 : 200); view[1] = ease(view[1], Math.max(need[1], view[1] * (fast ? .9 : .7)), dt, fast ? 500 : 200);
@@ -1621,7 +1735,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  if(!desk||!figure||!controls||typeof getSource!=='function')throw new Error('Control rail: missing workspace hosts');
  const rail=make('section','tc-rail');rail.hidden=true;rail.setAttribute('aria-label','Chart controls');
  q('.figurehead',figure)?.after(rail);
- let list=[],id='',panel=null,openKey=null,frame=0,seq=0;const keys=new WeakMap();
+ let list=[],id='',panel=null,openKey=null,cell=null,frame=0,seq=0;const keys=new WeakMap();
  const keyOf=e=>{if(!keys.has(e))keys.set(e,String(++seq));return keys.get(e)};
  const visible=e=>!e.hidden&&!e.parentElement?.closest('[hidden]');
  function enumerate(){
@@ -1700,6 +1814,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  const compact=()=>matchMedia('(max-width: 740px)').matches;
  const tabOf=key=>q('[data-tb-control="'+key+'"]',rail);
  const readout=()=>{
+  if(cell)return cell.answer();
   if(id==='shape')return {name:'gain CV',value:q('#cv2')?.textContent};
   if(id==='eight'){const b=all('.eightPreset button',controls).find(x=>x.getAttribute('aria-pressed')==='true');return b&&{name:'gain CV',value:q('b',b)?.textContent}}
   return null;
@@ -1707,7 +1822,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  function close(refocus=true,animate=true){
   const d=panel;if(!d||d.leaving)return;
   if(document.body.style.paddingBottom){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight-innerHeight*.62),smooth=scrollY>max&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(smooth)window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>{if(!panel)document.body.style.paddingBottom=''},smooth?650:0)}
-  const done=()=>{if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
+  const done=()=>{if(cell){cell.done();cell=null;TOUCH.open=null}if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
   if(!animate||!refocus||!choreo){choreo?.stop('panel');done();return}
   d.leaving=true;choreo.panelOut(d,tabOf(d.key),compact(),done);
  }
@@ -1728,6 +1843,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   if(d.range?.disabled||d.sw?.disabled)return;
   if(panel&&!panel.leaving&&panel.open){swap(d);return}
   if(panel){choreo?.stop('panel');panel.remove();panel=null}
+  if(cell&&cell!==d)cell.done();cell=d.cell?d:null;
   const p=make('dialog','tc-panel');panel=p;
   const head=make('div','tc-head'),grab=make('i','tc-grab'),tabs=make('div','tc-switcher'),body=make('div','tc-body'),x=button('',()=>close(),'tc-close');
   grab.setAttribute('aria-hidden','true');x.setAttribute('aria-label','Close controls');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -1739,9 +1855,9 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   tabs.hidden=tabs.children.length<2;
   p.append(grab,head,body,tabs);document.body.append(p);
   const start=readout()?.value;
-  p.sync=()=>{const r=readout();if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
+  p.sync=()=>{const r=readout();live.hidden=!r;if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'');}p.paintControl?.()};
   p.addEventListener('cancel',e=>{e.preventDefault();close(true,false)});               // Escape is instant
-  p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+  p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const t=typeof TOUCH!=='undefined'&&TOUCH.list.some(t=>t.hit(e.clientX,e.clientY));if(!t)close()}}});
   drag(p,[grab,head]);
   fill(p,d);p.showModal();place(p);revealChart();
   choreo?.panelIn(p,tabOf(d.key),compact());
@@ -1766,8 +1882,9 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
  function fill(p,d){
   p.key=openKey=d.key;all('.tc-tab',rail).forEach(t=>t.classList.toggle('tc-open',t.dataset.tbControl===d.key));
   all('[data-to]',p).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.to===d.key)));
+  if(cell&&cell!==d)cell.done();cell=d.cell?d:null;
   if(HUES[d.name])p.style.setProperty('--hue','var(--'+HUES[d.name]+')');else p.style.removeProperty('--hue');
-  say(q('h2',p),d.name);const body=q('.tc-body',p);body.replaceChildren();
+  say(q('h2',p),d.name);p.classList.toggle('tc-cell',!!d.cell);const body=q('.tc-body',p);body.replaceChildren();
   const jobs=[],undo=[];
   const reset=button('Reset',()=>{undo.forEach(f=>f());refresh()},'tc-reset');
   if(d.sw){
@@ -1794,7 +1911,7 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
    ex.append(make('span','',ratio?'Exact ratio (1 to '+n.max+'×)':'Exact value ('+n.min+' to '+n.max+')'),n);body.append(ex);
    n.addEventListener('change',()=>{const v=n.valueAsNumber;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');n.reportValidity?.();return}n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):v);refresh()});
    jobs.push(()=>{if(!s.matches(':active'))s.value=r.value;const f=x=>100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);if(document.activeElement!==n){n.value=round(show(v));n.removeAttribute('aria-invalid')}});
-   undo.push(()=>{if(r.value!==was)setRange(r,was)});
+   undo.push(()=>{if(d.cell){d.undo();setTimeout(()=>close(),0)}else if(r.value!==was)setRange(r,was)});
   }
   if(d.radios.length||d.presets.length){
    const g=make('div','tc-choices'+(d.presets.length?' tc-presets':''));g.setAttribute('role','radiogroup');g.setAttribute('aria-label',d.name);
@@ -1807,6 +1924,8 @@ function mount({desk,figure,controls,getSource,isActive,choreo=window.TraceChore
   const foot=make('div','tc-foot');foot.append(reset,button('Done',()=>close(),'tc-done'));body.append(foot);
   p.paintControl=()=>jobs.forEach(f=>f());p.sync();
  }
+ /* A number in a chart opens in the same panel. Tapping another number while it is open moves the panel to it. */
+ document.addEventListener('tb-cell',e=>{const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
  addEventListener('resize',()=>{if(panel?.open)place(panel)},{passive:true});
  refresh();
  return {refresh,close:()=>close(false),openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};
