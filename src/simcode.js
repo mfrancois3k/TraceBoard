@@ -687,7 +687,7 @@ function python(sim) {
   const need = /scipy/.test(body) ? 'Needs NumPy and SciPy: pip install numpy scipy' : /numpy/.test(body) ? 'Needs NumPy: pip install numpy' : 'Needs only Python 3, nothing to install', a = sim.answer();
   if (/\bshow\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...SHOW.trimEnd().split('\n')); body = L.join('\n'); }
   const out = []; let top = ''; for (const l of body.trimEnd().split('\n')) { if (/^[^\s\])]/.test(l)) { if (out.at(-1) === '' && (/^def /.test(l) || /^def /.test(top))) { while (out.at(-1) === '') out.pop(); out.push('', ''); } top = l; } if (l || out.at(-1) || out.at(-2)) out.push(l); }
-  return `# ${flat(d.title)}, from Traceboard. ${need}\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
+  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
 }
 window.TraceCode = Object.freeze({ python, ids: Object.keys(PY), parse });
 })();
