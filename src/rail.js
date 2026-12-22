@@ -81,12 +81,14 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   list.forEach(paint);panel?.sync?.();align();
  }
  /* Drag a tab sideways and its value follows; a tap still opens the panel, and an up or down swipe still scrolls. */
+ /* A wide range whose small values matter most gets a track that opens up towards the low end. */
+ const spot=(r,v)=>((v-r.min)/(r.max-r.min))**(1/(r.dataset.curve||1)),valueAt=(r,u)=>+r.min+(r.max-r.min)*Math.min(1,Math.max(0,u))**(r.dataset.curve||1);
  function scrub(t,key){
   let from=null,moved=false;const d=()=>list.find(e=>e.key===key);
-  t.addEventListener('pointerdown',e=>{moved=false;const c=d();if(e.button||!e.isPrimary||!c||c.range.disabled||panel)return;from={id:e.pointerId,x:e.clientX,y:e.clientY,v:+c.range.value,w:Math.max(40,q('.tc-mini',t).clientWidth-10),on:false}});
+  t.addEventListener('pointerdown',e=>{moved=false;const c=d();if(e.button||!e.isPrimary||!c||c.range.disabled||panel)return;from={id:e.pointerId,x:e.clientX,y:e.clientY,v:spot(c.range,+c.range.value),w:Math.max(40,q('.tc-mini',t).clientWidth-10),on:false}});
   t.addEventListener('pointermove',e=>{if(!from||e.pointerId!==from.id)return;const dx=e.clientX-from.x,c=d();if(!c)return;
    if(!from.on){if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-from.y))return;from.on=moved=true;from.x=e.clientX;t.setPointerCapture(from.id);t.classList.add('tc-scrub');if(c.sw&&!isOn(c))c.sw.click();return}
-   const r=c.range,lo=+r.min,hi=+r.max;setRange(r,Math.min(hi,Math.max(lo,from.v+dx/from.w*(hi-lo))));refresh()});
+   setRange(c.range,valueAt(c.range,from.v+dx/from.w));refresh()});
   const end=()=>{from=null;t.classList.remove('tc-scrub')};t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
   t.addEventListener('click',e=>{if(moved&&e.detail){moved=false;e.stopImmediatePropagation()}},true);
  }
@@ -207,13 +209,14 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
    const r=d.range,was=r.value,lo=+r.min,hi=+r.max;
    const ratio=d.n.classList.contains('source')&&(d.name==='Counts'||d.name==='Noise'),log=!ratio&&/^Areas( so far)?$/.test(d.name);
    const say1=make('output','tc-value'),row=make('div','tc-slide'),s=make('input');
-   s.type='range';for(const a of ['min','max'])s.setAttribute(a,r[a]);s.step=stepOf(r);s.value=r.value;s.setAttribute('aria-label',d.name);
+   s.type='range';for(const a of ['min','max'])s.setAttribute(a,r[a]);s.step=stepOf(r);s.value=r.value;const curve='curve' in r.dataset;if(curve){s.min=0;s.max=1;s.step=.001;s.value=spot(r,+r.value)}s.setAttribute('aria-label',d.name);
    const show=v=>ratio?Math.exp(Math.abs(v)):log?Math.round(Math.exp(v)):v;
    const unit=ratio?.1:log?5:d.name==='Dependence'?.01:stepOf(r)!=='any'?+stepOf(r)*(d.name==='Planted gain CV'?5:1):(hi-lo)/60;
    const nudge=dir=>{let v=+r.value;if(ratio){const side=v<0?-1:1,m=Math.exp(Math.abs(v))+dir*side*unit*1;v=m<1?-side*Math.log(2-m):side*Math.log(m)}else if(log)v=Math.log(Math.max(1,Math.round(Math.exp(v))+dir*(Math.exp(v)>=300?50:unit)));else v+=dir*unit;setRange(r,Math.min(hi,Math.max(lo,v)));refresh()};
    const less=button('−',()=>nudge(-1),'tc-nudge'),more=button('+',()=>nudge(1),'tc-nudge');less.setAttribute('aria-label',d.name+', a little less');more.setAttribute('aria-label',d.name+', a little more');
    row.append(less,s,more);body.append(say1,row);
-   s.addEventListener('input',()=>{setRange(r,s.value);refresh()});
+   s.addEventListener('input',()=>{setRange(r,curve?valueAt(r,+s.value):s.value);refresh()});
+   if(curve)s.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(k){e.preventDefault();nudge(k)}});
    const [a,b]=id!=='shape'?['Group 1','Group 8']:['Group A','Group B'];
    if(ratio){const ends=make('div','tc-ends');ends.setAttribute('aria-hidden','true');ends.append(make('span','','‹ '+a),make('span','','equal'),make('span','',b+' ›'));body.append(ends)}
    /* The exact field speaks the unit on screen: 80 for 80%, 400 for 400 mg. */
@@ -224,7 +227,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
    const commit=()=>{const typed=n.valueAsNumber,v=count&&Number.isFinite(typed)?Math.round(typed):typed;if(!Number.isFinite(v)||v<+n.min||v>+n.max){n.setAttribute('aria-invalid','true');say(note,'Enter '+read(n.min)+' to '+read(n.max)+'.');return false}
     n.removeAttribute('aria-invalid');setRange(r,ratio?(+r.value<0?-1:1)*Math.log(v):log?Math.log(v):+(v/k).toPrecision(15),true);refresh();n.value=round(v);say(note,v!==typed?'Whole numbers only: '+read(typed)+' became '+read(v)+'.':'');return true};
    n.addEventListener('change',commit);p.check=()=>{if(!n.hasAttribute('aria-invalid'))return true;n.focus();n.select();return false};
-   jobs.push(()=>{if(!s.matches(':active'))s.value=r.value;const f=x=>100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);const u=unit1();say(cap,ratio?'Exact ratio (1 to '+read(n.max)+'×)':'Exact value'+(u&&!/^[%°×]/.test(u)?', '+u:'')+' ('+read(n.min)+' to '+read(n.max)+')');if(document.activeElement!==n&&n.value!==round(show(v)*k)){n.value=round(show(v)*k);n.removeAttribute('aria-invalid');say(note,'')}});
+   jobs.push(()=>{if(!s.matches(':active'))s.value=curve?spot(r,+r.value):r.value;const f=x=>curve?100*spot(r,x):100*(x-lo)/(hi-lo),v=+r.value,zero=ratio?0:lo;s.style.setProperty('--a',f(Math.min(v,zero))+'%');s.style.setProperty('--b',f(Math.max(v,zero))+'%');const t=q('output',d.n)?.textContent.trim()||r.value;say(say1,t);s.setAttribute('aria-valuetext',t);const u=unit1();say(cap,ratio?'Exact ratio (1 to '+read(n.max)+'×)':'Exact value'+(u&&!/^[%°×]/.test(u)?', '+u:'')+' ('+read(n.min)+' to '+read(n.max)+')');if(document.activeElement!==n&&n.value!==round(show(v)*k)){n.value=round(show(v)*k);n.removeAttribute('aria-invalid');say(note,'')}});
    undo.push(()=>{if(d.cell){d.undo();setTimeout(()=>close(),0)}else if(r.value!==was)setRange(r,was,true)});
   }
   if(d.radios.length||d.presets.length){
