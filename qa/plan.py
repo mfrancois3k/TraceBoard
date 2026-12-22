@@ -21,9 +21,10 @@ def power(q,L,K):
     if A<{'between':3.5,'within':2.5,'dep':1.5}[k]: return 0,A
     if k=='dep': v=A*(M-1);return stats.f.sf(stats.f.ppf(.95,A-1,v)/(1+(M-(Q/M-M)/(A-1))*r/(1-r)),A-1,v),A
     v=A-s;nc=q['d']/math.sqrt((r+(1-r)*H)*2/n if s==2 else (q['tau']**2+(1-r)*H)/A);c=stats.t.ppf(.975,v);return stats.nct.sf(c,v,nc)+stats.nct.cdf(-c,v,nc),A
-out=[]
-for x in SETS:
-    q={**BASE,**x};L=sizes(q);s=K=2 if q['kind']=='between' else 1
-    while power(q,L,K)[0]<q['goal']: K+=s
-    p,A=power(q,L,K);out.append([q,K,round(float(A),6),round(float(p),6)])
-print('[\n'+',\n'.join(json.dumps(o) for o in out)+'\n]')
+if __name__=='__main__':
+    out=[]
+    for x in SETS:
+        q={**BASE,**x};L=sizes(q);s=K=2 if q['kind']=='between' else 1
+        while power(q,L,K)[0]<q['goal']: K+=s
+        p,A=power(q,L,K);out.append([q,K,round(float(A),6),round(float(p),6)])
+    print('[\n'+',\n'.join(json.dumps(o) for o in out)+'\n]')
