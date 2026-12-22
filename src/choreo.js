@@ -170,11 +170,11 @@ function ink(host){
 }
 /* Pattern: shared element. The thumbnail that was pressed becomes the chart. */
 let flight=null;
-function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.currentSrc||img.src,b,at:performance.now()}}
-function land(target){
+function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.toDataURL?img.toDataURL():img.currentSrc||img.src,b,at:performance.now()}}
+function land(target,fit=false){
  const f=flight;flight=null;if(!f||performance.now()-f.at>400||!allowed()||!shown(target))return false;
  /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
- const b=target.getBoundingClientRect(),h=b.width*f.b.height/f.b.width,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
+ const o=target.getBoundingClientRect(),k=fit?Math.min(o.width/f.b.width,o.height/f.b.height):o.width/f.b.width,b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(fit?(o.height-k*f.b.height)/2:0),width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
  const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.35,ease:'power1.in'},.42).call(()=>g.remove(),[],.78)});
  if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
@@ -279,11 +279,24 @@ function theme(apply,from){
 reduce.addEventListener('change',()=>{if(reduce.matches)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop(...[...live.keys()].filter(k=>k!=='deck'&&k!=='reveal'))});
 /* The Lab: the title climbs, the panel opens from the side you came from, the answer and the controls follow. */
-function lab(host,dir,first){
- const p=all('.labPanel',host).find(shown);if(!p)return;
- run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
-  const at=first?.3:.06;tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?1.1:.7,ease:MOVE},at);
-  rise(tl,[...p.children].slice(0,8),at+.24,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
+/* The figure's own width moves, so the chart redraws at every step instead of being stretched. */
+function grow(el,a){
+ if(!el)return;const b=el.getBoundingClientRect();if(Math.abs(a.width-b.width)<2)return;
+ if(!run('grow',tl=>tl.fromTo(el,{width:a.width,x:a.left-b.left,zIndex:3,position:'relative'},{width:b.width,x:0,duration:.5,ease:MOVE,clearProps:'width,transform,zIndex,position'},0)))soft(el);
 }
-window.TraceChoreo=Object.freeze({T,lab,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
+/* The old panel stays as a still and fades while the new one is drawn across it, so the box is never empty. */
+function hold(host){
+ all('.tc-hold',host).forEach(e=>e.remove());const p=all('.labPanel',host).find(shown);if(!p||!allowed())return;
+ if(getComputedStyle(host).position==='static')host.style.position='relative';const h=host.getBoundingClientRect(),b=p.getBoundingClientRect(),g=p.cloneNode(true),from=all('canvas',p);
+ all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id');
+ g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(g);
+ g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>g.remove(),()=>g.remove());
+}
+function lab(host,dir,first){
+ const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart,true);
+ run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
+  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.4);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
+  rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
+}
+window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
 })();

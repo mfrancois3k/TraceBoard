@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-BG68rlxPLgS5yRQ8+znfHl2zXJvzxWqv4zhOscE4tLE=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-hQ3DdJu/r/xFJSR5bd1GpVfz79UbmnuJbgAsvqTAEQs=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-cxaPucowsocJy051FNo0pzctqG9kGI4SKWBVgZLxn9g=' 'sha256-/hI2cQIU05JLGhqZyYmNk0v3VBxSOLqz2UO6Fiyp/dI=' 'sha256-edyHx7kSv5zloyjq9YmVoUiSosMOvBMhu/4ym3ibcUc=' 'sha256-tUUufg7HtY8PSfXhVoTarj0ua7WQHwnK2+vIxLHpi20='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-XMZvjCFAppjKXi+53deBW2o6+YqdNAIP0GJU05rfZtI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-H/DsECXmOwN0JlnliJaXbzwvIaddZkJE5G8WijnVMoY=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-q66ox/SBn4q5TSd8jAhDnzzWUWBe/vTx7GQtRrUjRgc=' 'sha256-FlixLF7lQaKphSgnQ5Y82fRXDIIP/XTL71/IoEJrOts=' 'sha256-j1JRoElhKubu9trcyXUCbrN+XDGgXN5c+Yb75Th6zYE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
+<style>
+html:not(.tb-on) body{animation:tb-wait 0s 5s forwards;visibility:hidden}
+@keyframes tb-wait{to{visibility:visible}}
+</style>
 <style>
 :root {
   color-scheme: light;
@@ -618,6 +622,9 @@ body button.simCard.simCard.simCard{grid-template-rows:138px minmax(0,1fr)!impor
 .labCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.labCols[hidden]{display:none}.labCols label{display:grid;gap:4px;font:600 .82rem/1.2 var(--tb-font);color:var(--tb-quiet)}.labCols select{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid var(--tb-line);border-radius:10px;background:var(--surface);color:var(--tb-ink);font:600 .95rem/1.2 var(--tb-font)}.labFound{margin:8px 0 0;font-size:.9rem;color:var(--tb-quiet)}
 .labList,.labRun,.labRunHead,.labRunFoot,.labRuns{min-width:0}.labRunHead,.labRunFoot{flex-wrap:wrap}.labRunHead .labName{flex:1 1 130px;min-width:0;width:auto}.labRunFoot small{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.labRunHead b{white-space:nowrap}
 @media(max-width:740px){.labRunHead .labName{flex-basis:100%}.simScreen .labTabs.shorts::after,.libraryScreen .filters.shorts::after{content:'';flex:0 0 34px}}
+.labPanel.tc-hold{position:absolute!important;margin:0!important;z-index:2;pointer-events:none;overflow:hidden;box-sizing:border-box}
+@media(max-width:740px){#tb-controls-jump{display:none!important}}
+@media(max-width:740px){.figurehead .figActions{flex-wrap:nowrap!important}.desk.full .figurehead .figActions .tc-icon,.full .figurehead .figActions .tc-icon{flex:0 1 40px;min-width:36px}}
 </style>
 </head>
 <body>
@@ -1008,7 +1015,7 @@ class Plot {
     const s = getComputedStyle(this.host), w = Math.max(120, this.host.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), h = typeof this.height === 'function' ? this.height(w) : this.height, d = Math.min(3, devicePixelRatio || 1);
     if (w === this.w && h === this.h && d === this.d) return; Object.assign(this, { w, h, d, fresh: true }); this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.c.style.height = h + 'px';
   }
-  clear() { this.fresh = false; this.g.setTransform(this.d, 0, 0, this.d, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.points.length = 0; }
+  clear() { this.fresh = false; this.bold = (this.tags || []).filter(q => q[4]); this.tags = []; this.g.setTransform(this.d, 0, 0, this.d, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.points.length = 0; }
   axes(x0, x1, y0, y1, [t, r, b, l]) {
     const { w, h } = this, kx = (w - l - r) / (x1 - x0), ky = (h - t - b) / (y1 - y0); Object.assign(this, { x0, x1, y0, y1, box: [l, t, w - r, h - b], kx, ky, x: v => l + (v - x0) * kx, y: v => h - b - (v - y0) * ky, ix: p => x0 + (p - l) / kx, iy: p => y0 + (h - b - p) / ky });
   }
@@ -1022,7 +1029,7 @@ class Plot {
   text(t, x, y, { at = 'left', base = 'middle', ink = color.ink2, size = 12.5, weight = 400, halo = false } = {}) {
     const g = this.g; g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;
     const wide = g.measureText(t).width, room = this.w - 4; if (wide > room && t.includes(' ')) { const w = t.split(' '); let cut = 1, best = 1e9; for (let i = 1; i < w.length; i++) { const m = Math.max(g.measureText(w.slice(0, i).join(' ')).width, g.measureText(w.slice(i).join(' ')).width); if (m < best) { best = m; cut = i; } } this.text(w.slice(0, cut).join(' '), x, y, { at, base, ink, size, weight, halo }); this.text(w.slice(cut).join(' '), x, y + size * 1.25, { at, base, ink, size, weight, halo }); return; }
-    const from = at === 'right' ? x - wide : at === 'center' ? x - wide / 2 : x; if (from >= -60 && from + wide <= this.w + room) x += from < 2 ? 2 - from : from + wide > this.w - 2 ? this.w - 2 - from - wide : 0;
+    const mine = () => { const l = at === 'right' ? x - wide : at === 'center' ? x - wide / 2 : x, t0 = base === 'top' ? y : base === 'bottom' ? y - size : y - size / 2; return [l, t0 + size * .1, l + wide, t0 + size * .9, weight >= 600]; }, hits = (a, b) => a[0] < b[2] + 5 && b[0] < a[2] + 5 && a[1] < b[3] && b[1] < a[3]; let from = at === 'right' ? x - wide : at === 'center' ? x - wide / 2 : x; if (from >= -60 && from + wide <= this.w + room) x += from < 2 ? 2 - from : from + wide > this.w - 2 ? this.w - 2 - from - wide : 0; { const m = mine(), now = this.tags ||= []; if (!m[4] && (now.some(q => hits(m, q)) || this.bold?.some(q => hits(m, q)))) return; if (m[4] && now.some(q => !q[4] && hits(m, q))) this.fresh = true; now.push(m); }
     if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeText(t, x, y); } g.fillStyle = ink; g.fillText(t, x, y);
   }
   clip(draw) { const [l, t, r, b] = this.box, g = this.g; g.save(); g.beginPath(); g.rect(l, t, r - l, b - t); g.clip(); draw(); g.restore(); }
@@ -1625,8 +1632,8 @@ function play({manual=false,prepareRoute=null,settleRoute=null,settleHome=null,p
     .fromTo(cols,{scaleY:0},{scaleY:1,duration:.72,ease:'power3.inOut',stagger:{amount:.2,from:'center'}},2.24);
   if(fly)tl.set(fly,{opacity:0,x:x0,y:y0,scale:s0},0).to(fly,{opacity:1,duration:.16,ease:'none'},2.12).set(markEl,{opacity:0},2.28).to(fly,{x:0,y:0,scale:1,duration:1.05,ease:'power3.inOut'},2.42);
   // 4. the columns drop away from the top, header first, while the page's own text is climbing in
-  tl.set([panel,bands,body],{opacity:0},3.16).to(sk,{opacity:0,duration:.2},2.9).call(stage,[],3.1)
-    .to(cols,{scaleY:0,duration:.85,ease:'power3.inOut',stagger:{amount:.32,from:'center'}},2.96);
+  tl.set([panel,bands,body],{opacity:0},3.1).to(sk,{opacity:0,duration:.2},2.85).call(stage,[],2.95)
+    .to(cols,{scaleY:0,duration:.95,ease:'power2.inOut',stagger:{amount:.3,from:'center'}},2.9);
  },layer);
  return true;
 }
@@ -2331,11 +2338,11 @@ function ink(host){
 }
 /* Pattern: shared element. The thumbnail that was pressed becomes the chart. */
 let flight=null;
-function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.currentSrc||img.src,b,at:performance.now()}}
-function land(target){
+function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.toDataURL?img.toDataURL():img.currentSrc||img.src,b,at:performance.now()}}
+function land(target,fit=false){
  const f=flight;flight=null;if(!f||performance.now()-f.at>400||!allowed()||!shown(target))return false;
  /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
- const b=target.getBoundingClientRect(),h=b.width*f.b.height/f.b.width,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
+ const o=target.getBoundingClientRect(),k=fit?Math.min(o.width/f.b.width,o.height/f.b.height):o.width/f.b.width,b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(fit?(o.height-k*f.b.height)/2:0),width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
  const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.35,ease:'power1.in'},.42).call(()=>g.remove(),[],.78)});
  if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
@@ -2440,13 +2447,26 @@ function theme(apply,from){
 reduce.addEventListener('change',()=>{if(reduce.matches)stop()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop(...[...live.keys()].filter(k=>k!=='deck'&&k!=='reveal'))});
 /* The Lab: the title climbs, the panel opens from the side you came from, the answer and the controls follow. */
-function lab(host,dir,first){
- const p=all('.labPanel',host).find(shown);if(!p)return;
- run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
-  const at=first?.3:.06;tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?1.1:.7,ease:MOVE},at);
-  rise(tl,[...p.children].slice(0,8),at+.24,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
+/* The figure's own width moves, so the chart redraws at every step instead of being stretched. */
+function grow(el,a){
+ if(!el)return;const b=el.getBoundingClientRect();if(Math.abs(a.width-b.width)<2)return;
+ if(!run('grow',tl=>tl.fromTo(el,{width:a.width,x:a.left-b.left,zIndex:3,position:'relative'},{width:b.width,x:0,duration:.5,ease:MOVE,clearProps:'width,transform,zIndex,position'},0)))soft(el);
 }
-window.TraceChoreo=Object.freeze({T,lab,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
+/* The old panel stays as a still and fades while the new one is drawn across it, so the box is never empty. */
+function hold(host){
+ all('.tc-hold',host).forEach(e=>e.remove());const p=all('.labPanel',host).find(shown);if(!p||!allowed())return;
+ if(getComputedStyle(host).position==='static')host.style.position='relative';const h=host.getBoundingClientRect(),b=p.getBoundingClientRect(),g=p.cloneNode(true),from=all('canvas',p);
+ all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id');
+ g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(g);
+ g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>g.remove(),()=>g.remove());
+}
+function lab(host,dir,first){
+ const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart,true);
+ run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
+  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.4);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
+  rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
+}
+window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
 })();
 
 </script>
@@ -2725,7 +2745,7 @@ function mount(host, { choreo, open }) {
   let rail = null; rail = window.TracePrecision.mount({ choreo, desk: host, figure: fig, controls: ctrl, native, readout: () => tools[tab]?.readout?.() || null, getSource: () => 'lab-' + tab, isActive: () => on });
   ctrl.addEventListener('tb-controls', () => rail?.refresh());
   function show(k, first = false) {
-    const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
+    const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; if (!first) choreo?.hold(host); rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
   }
   function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 60); last = now; try { tools[tab].frame(dt); } catch (e) { console.error(e); } }
   return { enter() { if (on) return; on = true; show(tab, true); last = performance.now(); requestAnimationFrame(tick); }, leave() { on = false; rail.close(); }, show: k => show(k), load(k, q) { show(k); const t = tools[k]; k === 'data' ? t.open(q) : t.load(q); rail.refresh(); }, tools, get tab() { return tab; } };
@@ -2991,7 +3011,7 @@ function mount(host, { choreo, back, onOpen }) {
   }
   let rail = null; rail = window.TracePrecision.mount({ choreo, desk: host, figure: fig, controls: ctrl, native, readout: () => cur()?.readout() || null, getSource: () => 'sim-' + id, isActive: () => on });
   function show(k, first) {
-    const d = LIB.find(q => q.id === k) || LIB[0], mates = LIB.filter(q => q.cat === d.cat), dir = mates.findIndex(q => q.id === d.id) < mates.findIndex(q => q.id === id) ? -1 : 1; if (!first && d.id === id) return; rail.close(); choreo?.stop('lab'); id = d.id; const c = all[id] ||= build(d); for (const q of Object.values(all)) q.page.hidden = q.side.hidden = q !== c;
+    const d = LIB.find(q => q.id === k) || LIB[0], mates = LIB.filter(q => q.cat === d.cat), dir = mates.findIndex(q => q.id === d.id) < mates.findIndex(q => q.id === id) ? -1 : 1; if (!first && d.id === id) return; if (!first) choreo?.hold(host); rail.close(); choreo?.stop('lab'); id = d.id; const c = all[id] ||= build(d); for (const q of Object.values(all)) q.page.hidden = q.side.hidden = q !== c;
     if (chips.dataset.cat !== d.cat) { chips.dataset.cat = d.cat; chips.setAttribute('aria-label', CATS.find(q => q[0] === d.cat)[1]); chips.replaceChildren(...mates.map(q => { const b = el('button', '', q.title); b.type = 'button'; b.dataset.tab = q.id; b.addEventListener('click', () => { show(q.id); onOpen(q.id); }); return b; })); }
     [...chips.children].forEach(b => { const w = b.dataset.tab === id; b.setAttribute('aria-pressed', String(w)); if (w) chips.scrollTo({ left: b.offsetLeft - chips.offsetLeft - 40, behavior: first || calm ? 'instant' : 'smooth' }); }); h.textContent = d.title; c.sim.dirty = true; c.frame(16, performance.now()); rail.refresh(); choreo?.lab(host, dir, first);
   }
@@ -3179,7 +3199,8 @@ function open(k,key=null,target=null){
  if(scrollY===0&&target)motion?.reset('workspace-entry');
  if(target)requestAnimationFrame(()=>{if(precision?.openControl(target))return;if(!target.matches('button,input,select,a[href]'))target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})});
 }
-function setExpand(v){expanded=v;desk.classList.toggle('full',v);q('#tb-expand').setAttribute('aria-pressed',String(v));q('#tb-expand').setAttribute('aria-label',v?'Restore figure':'Expand figure');q('#tb-expand').title=v?'Restore figure':'Expand figure';precision?.refresh();}
+const chartBox=()=>all('.scene:not([hidden]) :is(.panel,.eq)',nbody).find(e=>e.checkVisibility());
+function setExpand(v){const wasBox=expanded!==v&&chartBox()?.getBoundingClientRect();expanded=v;desk.classList.toggle('full',v);q('#tb-expand').setAttribute('aria-pressed',String(v));q('#tb-expand').setAttribute('aria-label',v?'Restore figure':'Expand figure');q('#tb-expand').title=v?'Restore figure':'Expand figure';precision?.refresh();if(wasBox)choreo?.grow(chartBox(),wasBox);}
 q('#tb-expand').onclick=()=>{setExpand(!expanded);motion?.reveal('workspace-frame',[title],{y:2,duration:.18})};
 q('#tb-controls-jump').onclick=()=>{if(expanded)setExpand(false);collapsed=false;updateControls();q('#tb-collapse').focus({preventScroll:true});q('#tb-inspector').scrollIntoView({block:'start',behavior:'instant'});};
 q('#tb-collapse').onclick=()=>{collapsed=!collapsed;updateControls();if(!collapsed)settleControls('inspector-tabs')};
@@ -3311,7 +3332,7 @@ const libraryCards=new Map(), liveThumbs=new Set();let thumbTurn=0;
 const thumbSeen=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){if(!c.pic)c.pic=window.TraceSims.thumb(q('.simPic',c),c.sim);liveThumbs.add(c)}else liveThumbs.delete(c)}),{rootMargin:'120px'});
 /* One small picture moves on each frame, so a page of simulations costs the same as one. */
 (function turn(){requestAnimationFrame(turn);if(document.hidden||!liveThumbs.size)return;const list=[...liveThumbs].filter(c=>c.isConnected&&c.pic);if(!list.length)return;const c=list[thumbTurn++%list.length],now=performance.now(),dt=Math.min(60,now-(c.at||now-16));c.at=now;if(!matchMedia('(prefers-reduced-motion: reduce)').matches||c.pic.sim.dirty||!c.once){c.once=1;c.pic.frame(dt)}})();
-function simCard(d){let c=libraryCards.get(d.id);if(c)return c;c=button('',()=>openSim(d.id),'galleryRow simCard');c.dataset.sim=d.id;c.sim=d;c.append(node('span','simPic'),node('strong','',d.title));thumbSeen.observe(c);libraryCards.set(d.id,c);return c}
+function simCard(d){let c=libraryCards.get(d.id);if(c)return c;c=button('',()=>{choreo?.carry(q('canvas',c));openSim(d.id)},'galleryRow simCard');c.dataset.sim=d.id;c.sim=d;c.append(node('span','simPic'),node('strong','',d.title));thumbSeen.observe(c);libraryCards.set(d.id,c);return c}
 function toolCard([k,t]){const b=button('',()=>{route('lab');lab2.show(k)},'galleryRow simCard');b.dataset.tool=k;const p=node('span','simPic simIcon');p.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS[k]+'</svg>';b.append(p,node('strong','',t));return b}
 function figCard(f){const b=button('',()=>{choreo?.carry(q('img',b));open(f.id,f.key)},'galleryRow simCard');b.dataset.fig=f.key;const p=node('span','simPic'),pic=node('picture'),d=node('source'),im=new Image();d.srcset='assets/t-'+f.key+'-dark.webp';d.media='(prefers-color-scheme: dark)';im.src='assets/t-'+f.key+'-light.webp';im.alt='';im.loading='lazy';im.decoding='async';pic.append(d,im);p.append(pic);b.append(p,node('strong','',f.title));return b}
 function libraryItems(cat){return cat==='gain'?shapes.map(f=>({text:f.title+' '+f.type+' '+names[f.id],card:()=>figCard(f)})):[...SIMS.filter(d=>d.cat===cat).map(d=>({text:d.title,card:()=>simCard(d)})),...(cat==='plan'?TOOLCARDS.map(t=>({text:t[1],card:()=>toolCard(t)})):[])]}
@@ -3751,7 +3772,7 @@ lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab
 sims=window.TraceSims.mount(simHost,{choreo,back:()=>route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}
 if(anchor==='#charts')screen='charts';if(anchor==='#lab')screen='lab';
 if(anchor==='#batch-chart'||anchor==='#batch-nodes'){screen='workspace';current='run';usingBatch=true;mode=anchor==='#batch-nodes'?'nodes':'chart'}
-route(screen,false);storeRoute('replace');performance.mark?.('traceboard:ready');
+route(screen,false);storeRoute('replace');document.documentElement.classList.add('tb-on');performance.mark?.('traceboard:ready');
 if(anchor)addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'})),{once:true});
 function settleHome(handoff=false){
  if(screen!=='home')return;
