@@ -274,7 +274,7 @@ function mount(host, { choreo, open }) {
   function show(k, first = false) {
     const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
   }
-  function tick(now) { if (!on) return; const dt = Math.min(60, now - last); last = now; tools[tab].frame(dt); requestAnimationFrame(tick); }
+  function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 60); last = now; try { tools[tab].frame(dt); } catch (e) { console.error(e); } }
   return { enter() { if (on) return; on = true; show(tab, true); last = performance.now(); requestAnimationFrame(tick); }, leave() { on = false; rail.close(); }, show: k => show(k), load(k, q) { show(k); const t = tools[k]; k === 'data' ? t.open(q) : t.load(q); rail.refresh(); }, tools, get tab() { return tab; } };
 }
 window.TraceLab = Object.freeze({ mount, Study, Any, parse, example, code, exportSheet, keep, State, eightCv, runs: () => runs });

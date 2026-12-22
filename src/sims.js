@@ -259,7 +259,7 @@ function mount(host, { choreo, back, onOpen }) {
     if (chips.dataset.cat !== d.cat) { chips.dataset.cat = d.cat; chips.setAttribute('aria-label', CATS.find(q => q[0] === d.cat)[1]); chips.replaceChildren(...mates.map(q => { const b = el('button', '', q.title); b.type = 'button'; b.dataset.tab = q.id; b.addEventListener('click', () => { show(q.id); onOpen(q.id); }); return b; })); }
     [...chips.children].forEach(b => { const w = b.dataset.tab === id; b.setAttribute('aria-pressed', String(w)); if (w) chips.scrollTo({ left: b.offsetLeft - chips.offsetLeft - 40, behavior: first || calm ? 'instant' : 'smooth' }); }); h.textContent = d.title; c.sim.dirty = true; c.frame(16, performance.now()); rail.refresh(); choreo?.lab(host, dir, first);
   }
-  function tick(now) { if (!on) return; const dt = Math.min(50, now - last); last = now; cur().frame(dt, now); requestAnimationFrame(tick); }
+  function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 50); last = now; try { cur().frame(dt, now); } catch (e) { console.error(e); } }
   return { enter(k) { const was = on; on = true; show(k, !was); if (!was) { last = performance.now(); requestAnimationFrame(tick); } }, leave() { if (on) { on = false; rail.close(); } }, restore(k, state) { show(k, true); cur().sim.load(state); cur().sync(); }, get id() { return id; }, get sim() { return cur()?.sim; }, all };
 }
 window.TraceSims = Object.freeze({ LIB, CATS, mount, thumb, Sim, equation, fn: { ncpow, fcdf, fq, tpower, needed, tcdf, tq, ibeta, igam, lgam, ncdf } });

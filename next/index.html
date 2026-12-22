@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-BG68rlxPLgS5yRQ8+znfHl2zXJvzxWqv4zhOscE4tLE=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-hQ3DdJu/r/xFJSR5bd1GpVfz79UbmnuJbgAsvqTAEQs=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-cxaPucowsocJy051FNo0pzctqG9kGI4SKWBVgZLxn9g=' 'sha256-HJiDOesNlyOkE7qw3lu4IWOyJN7typq6PG+Pu+Wk2gA=' 'sha256-GBV50BhaYbT8ufEyYPl/qbfZWwAyxvZ+S+Kwt8uRfm4=' 'sha256-tUUufg7HtY8PSfXhVoTarj0ua7WQHwnK2+vIxLHpi20='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-BG68rlxPLgS5yRQ8+znfHl2zXJvzxWqv4zhOscE4tLE=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-hQ3DdJu/r/xFJSR5bd1GpVfz79UbmnuJbgAsvqTAEQs=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-cxaPucowsocJy051FNo0pzctqG9kGI4SKWBVgZLxn9g=' 'sha256-/hI2cQIU05JLGhqZyYmNk0v3VBxSOLqz2UO6Fiyp/dI=' 'sha256-edyHx7kSv5zloyjq9YmVoUiSosMOvBMhu/4ym3ibcUc=' 'sha256-tUUufg7HtY8PSfXhVoTarj0ua7WQHwnK2+vIxLHpi20='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -2727,7 +2727,7 @@ function mount(host, { choreo, open }) {
   function show(k, first = false) {
     const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
   }
-  function tick(now) { if (!on) return; const dt = Math.min(60, now - last); last = now; tools[tab].frame(dt); requestAnimationFrame(tick); }
+  function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 60); last = now; try { tools[tab].frame(dt); } catch (e) { console.error(e); } }
   return { enter() { if (on) return; on = true; show(tab, true); last = performance.now(); requestAnimationFrame(tick); }, leave() { on = false; rail.close(); }, show: k => show(k), load(k, q) { show(k); const t = tools[k]; k === 'data' ? t.open(q) : t.load(q); rail.refresh(); }, tools, get tab() { return tab; } };
 }
 window.TraceLab = Object.freeze({ mount, Study, Any, parse, example, code, exportSheet, keep, State, eightCv, runs: () => runs });
@@ -2995,7 +2995,7 @@ function mount(host, { choreo, back, onOpen }) {
     if (chips.dataset.cat !== d.cat) { chips.dataset.cat = d.cat; chips.setAttribute('aria-label', CATS.find(q => q[0] === d.cat)[1]); chips.replaceChildren(...mates.map(q => { const b = el('button', '', q.title); b.type = 'button'; b.dataset.tab = q.id; b.addEventListener('click', () => { show(q.id); onOpen(q.id); }); return b; })); }
     [...chips.children].forEach(b => { const w = b.dataset.tab === id; b.setAttribute('aria-pressed', String(w)); if (w) chips.scrollTo({ left: b.offsetLeft - chips.offsetLeft - 40, behavior: first || calm ? 'instant' : 'smooth' }); }); h.textContent = d.title; c.sim.dirty = true; c.frame(16, performance.now()); rail.refresh(); choreo?.lab(host, dir, first);
   }
-  function tick(now) { if (!on) return; const dt = Math.min(50, now - last); last = now; cur().frame(dt, now); requestAnimationFrame(tick); }
+  function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 50); last = now; try { cur().frame(dt, now); } catch (e) { console.error(e); } }
   return { enter(k) { const was = on; on = true; show(k, !was); if (!was) { last = performance.now(); requestAnimationFrame(tick); } }, leave() { if (on) { on = false; rail.close(); } }, restore(k, state) { show(k, true); cur().sim.load(state); cur().sync(); }, get id() { return id; }, get sim() { return cur()?.sim; }, all };
 }
 window.TraceSims = Object.freeze({ LIB, CATS, mount, thumb, Sim, equation, fn: { ncpow, fcdf, fq, tpower, needed, tcdf, tq, ibeta, igam, lgam, ncdf } });
