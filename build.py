@@ -234,6 +234,8 @@ sub("clear() { this.fresh = false;","clear() { this.fresh = false; this.bold = (
 # --- an address typed or followed lands at the top, not at the browser's own anchor; Back still returns to where you were
 sub("if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();return}","if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();newAddress=true;return}")
 sub("window.addEventListener('hashchange',()=>{if(history.state?.tbNav","let newAddress=false;const toTop=()=>window.scrollTo({top:0,behavior:'instant'});\nwindow.addEventListener('hashchange',()=>{if(newAddress){newAddress=false;toTop();requestAnimationFrame(toTop)}if(history.state?.tbNav")
+# --- files are saved the same way everywhere
+sub(" const url=URL.createObjectURL(new Blob([text],{type})), a=node('a');a.href=url;a.download=label;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);"," window.TraceLab.saveFile(label,new Blob([text],{type})).catch(()=>{});")
 # --- while the page is still loading, charts take a provisional size; the observer gives them the real one before the first paint
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library

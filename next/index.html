@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-uXmOcOCbu+OlgHT5IzjmnVx4G8jndqmszDMlwnG+oiI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-KuLonsq8CPx1RYIpU9g6POe8iNGOqa+LUTLQuXQEOqU=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-ZmlADSDdre1Ctz8OKHnhtYfkVFP/3mM1VMunMlc+zNg=' 'sha256-O2S852Nmb9geqkqpZuSyxdqpfctnj4jEB1pFHfmjqWo=' 'sha256-qP0YfcjXmEJNdLFIUtwXGAlf7YXM9KmdGAbvhY5Dow0=' 'sha256-m5GavjNDuiO2cXOfozqpNEpfUZJCIu4Frlotl/+Ih00='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-uXmOcOCbu+OlgHT5IzjmnVx4G8jndqmszDMlwnG+oiI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-KuLonsq8CPx1RYIpU9g6POe8iNGOqa+LUTLQuXQEOqU=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-GmcsHnRpx8AJC8F6iOSRd0ZmoWBQ3cMbnD4q9BGaeqc=' 'sha256-O2S852Nmb9geqkqpZuSyxdqpfctnj4jEB1pFHfmjqWo=' 'sha256-qP0YfcjXmEJNdLFIUtwXGAlf7YXM9KmdGAbvhY5Dow0=' 'sha256-63aUZVwXfU/0le/09D3oQDmtiopkh59T149q2+LbZCE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -691,6 +691,7 @@ html:has(dialog[open],.dock:focus-within,.tb-head:focus-within){scroll-padding:0
 .tc-sets:has(>:nth-child(7)){grid-auto-rows:auto;align-content:stretch}
 body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px;gap:2px;padding-block:4px}.tc-sets:has(>:nth-child(7)) .tc-mini{height:10px}
 .tc-acts:first-child{flex:1;grid-auto-rows:1fr}.labTable>:first-child>tr:first-child>*{border-top:0}
+.labPair{display:flex;gap:8px;flex-wrap:wrap}.labPair>button{flex:1 1 130px}
 </style>
 </head>
 <body>
@@ -2643,6 +2644,17 @@ function parse(text, map = null) {
 }
 function example() { const rng = E.makeRng(2024), out = ['clinic,treatment,score'], names = ['Control', 'Low', 'Medium', 'High'], sd = [1, 1.1, 1.3, 1.5], size = [9, 7, 6, 4]; for (let c = 1; c <= 24; c++) { const shift = .42 * rng.normal(); names.forEach((g, i) => { for (let k = 0; k < size[i] + rng.below(3) - 1; k++) out.push(['C' + String(c).padStart(2, '0'), g, (10 + .3 * i + shift + sd[i] * rng.normal()).toFixed(2)].join()); }); } return out.join('\n'); }
 
+/* ---------- saving a file: through the host when the page is shown inside one, else an ordinary download ---------- */
+const host_ = (async () => { try { return await window.claude?.use?.('downloads') || null; } catch { return null; } })();
+async function saveFile(filename, data) {
+  const via = await Promise.race([host_, new Promise(r => setTimeout(r, 1200, null))]);
+  if (via) { await via.save({ filename, data }); return true; }
+  const a = el('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true;
+}
+const fileName = (t, ext) => (String(t || 'traceboard').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'traceboard') + '.' + ext, EXT = { Python: ['py', 'text/x-python'], R: ['r', 'text/plain'], LaTeX: ['tex', 'text/plain'], CSV: ['csv', 'text/csv'], Methods: ['txt', 'text/plain'] };
+function saveButton(name, get, cls = '') { const b = btn(name, async () => { try { await saveFile(...await get()); } catch { b.textContent = 'Not saved'; setTimeout(() => { b.textContent = name; }, 1600); } }, cls); return b; }
+const textFile = (title, k, text) => { const [ext, type] = EXT[k] || ['txt', 'text/plain']; return [fileName(title, ext), new Blob([text], { type })]; };
+
 /* ---------- a dialog, and copying that also works where the clipboard is locked ---------- */
 function sheet(title) { const d = el('dialog', 'sheet modal labDialog'), h = el('h2', '', title), back = document.activeElement; h.id = 'lab-cap'; d.setAttribute('aria-labelledby', h.id); const top = el('div', 'labTop'); top.append(h, btn('Close', () => d.close(), 'minor')); d.append(top); d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) d.close(); } }); document.body.append(d); return d; }
 async function copy(area, b) { let ok = false; try { await navigator.clipboard.writeText(area.value); ok = true; } catch { area.focus(); area.select(); try { ok = document.execCommand('copy'); } catch {} } const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = ok ? 'Copied' : 'Selected. Press copy.'; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
@@ -2758,7 +2770,7 @@ function editedCode(d, e, { M, extra, full }) { const rows = M.map(r => Array.fr
   R: `${head}\nM <- matrix(c(\n${rows.map(r => '  ' + r.join(', ')).join(',\n')}\n), nrow = ${d.G}, byrow = TRUE)\nn <- c(${list(e.n)})  # records\ns2 <- c(${list(e.s2)})  # noise\nblanks <- ${+extra.toPrecision(12)}  # squared gain CV that independent records show\n\nS <- M * sqrt(outer(s2 / n, s2 / n)); G <- nrow(S); t <- sum(diag(S))\ncat("gain CV, blanks removed", sprintf("%.3f", sqrt(max(0, 2 * G / (G + 2) * (sum(S^2) - t^2 / G) / t^2 - blanks))), "\\n")   # ${num(full, 3)}\n` }; }
 function exportSheet({ title, matrix, canvas, csv, texts = {} }) {
   const d = sheet('Export'), tabs = el('div', 'labSeg'), out = el('div', 'labOut'), kinds = [...(matrix || canvas ? ['Picture'] : []), ...new Set([...Object.keys(texts), ...(matrix ? ['Python', 'R', 'LaTeX', 'CSV'] : csv ? ['CSV'] : [])])]; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Format');
-  const pickKind = k => { [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === k))); out.replaceChildren(); if (k === 'Picture') { const im = new Image(); im.src = picture(matrix, canvas, title); im.alt = title; const a = el('a', 'primary labSave', 'Save picture'); a.href = im.src; a.download = 'traceboard.png'; out.append(im, a, el('p', 'quiet', 'Or press and hold the picture to save it.')); } else { const t = el('textarea'); t.readOnly = true; t.spellcheck = false; t.value = texts[k] ?? (matrix ? code(k, matrix) : csv); t.setAttribute('aria-label', k + ' code'); const b = btn('Copy ' + k, () => copy(t, b), 'primary'); out.append(t, b); } window.TraceChoreo?.list('lab-export', [...out.children]); };
+  const pickKind = k => { [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === k))); out.replaceChildren(); if (k === 'Picture') { const im = new Image(); im.src = picture(matrix, canvas, title); im.alt = title; const a = saveButton('Save picture', async () => { const raw = atob(im.src.split(',')[1]); return [fileName(title, 'png'), new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], { type: 'image/png' })]; }, 'primary labSave'); out.append(im, a, el('p', 'quiet', 'Or press and hold the picture to save it.')); } else { const t = el('textarea'); t.readOnly = true; t.spellcheck = false; t.value = texts[k] ?? (matrix ? code(k, matrix) : csv); t.setAttribute('aria-label', k + ' code'); const b = btn('Copy ' + k, () => copy(t, b), 'primary'), row = el('div', 'labPair'); row.append(b, saveButton('Save file', () => textFile(title, k, t.value))); out.append(t, row); } window.TraceChoreo?.list('lab-export', [...out.children]); };
   kinds.forEach(k => tabs.append(btn(k, () => pickKind(k)))); d.append(tabs, out); d.showModal(); pickKind(kinds[0]);
 }
 
@@ -2903,7 +2915,7 @@ const HUES = ['dep', 'counts', 'noise'], alike = r => r.kind === 'Plan' && r.sim
 function runsTool(page, ctrl, go) {
   const panel = page.appendChild(el('div', 'panel labPanel labRuns')), note = panel.appendChild(el('p', 'labSub labNote')), plans = panel.appendChild(el('section', 'labCompare')), box = plans.appendChild(el('div', 'labPlot')), plot = new Plot(box, { height: w => clamp(w * .6, 270, clamp(innerHeight - 480, 270, 380)), label: 'Power curves of the plans you ticked' }), key = plans.appendChild(el('ol', 'labKey')), sums = panel.appendChild(el('section', 'labCompare')), side = sums.appendChild(el('div', 'labSide')), list = panel.appendChild(el('div', 'labList')), ticks = new Set(); let was = null, lines = [], X = null, low = null, seen = '';
   note.setAttribute('role', 'status'); plans.setAttribute('aria-label', 'Plans compared'); sums.setAttribute('aria-label', 'Gain CV compared'); plans.hidden = sums.hidden = true;
-  button(ctrl, 'Copy as CSV', () => { const s = sheet('Runs as CSV'), t = el('textarea'), q = x => '"' + String(x ?? '').replace(/"/g, '""') + '"'; t.readOnly = true; t.value = 'saved,kind,name,result,detail,counts,noise,dependence,settings\n' + runs.map(r => [new Date(r.at).toISOString(), r.kind, r.title, r.value, r.detail, ...(r.state?.W ? [Math.exp(r.state.W.counts).toFixed(3), Math.exp(r.state.W.noise).toFixed(3), r.state.W.dep.toFixed(3)] : ['', '', '']), r.sim ? JSON.stringify({ ...r.sim, text: undefined }) : ''].map(q).join()).join('\n'); const b = btn('Copy CSV', () => copy(t, b), 'primary'); s.append(t, b); s.showModal(); }); button(ctrl, 'Clear all runs', () => { was = runs; runs = []; store.set('runs', runs); draw(); });
+  button(ctrl, 'Copy as CSV', () => { const s = sheet('Runs as CSV'), t = el('textarea'), q = x => '"' + String(x ?? '').replace(/"/g, '""') + '"'; t.readOnly = true; t.value = 'saved,kind,name,result,detail,counts,noise,dependence,settings\n' + runs.map(r => [new Date(r.at).toISOString(), r.kind, r.title, r.value, r.detail, ...(r.state?.W ? [Math.exp(r.state.W.counts).toFixed(3), Math.exp(r.state.W.noise).toFixed(3), r.state.W.dep.toFixed(3)] : ['', '', '']), r.sim ? JSON.stringify({ ...r.sim, text: undefined }) : ''].map(q).join()).join('\n'); const b = btn('Copy CSV', () => copy(t, b), 'primary'), row = el('div', 'labPair'); row.append(b, saveButton('Save file', () => textFile('traceboard runs', 'CSV', t.value))); s.append(t, row); s.showModal(); }); button(ctrl, 'Clear all runs', () => { was = runs; runs = []; store.set('runs', runs); draw(); });
   const ticked = k => runs.filter(r => ticks.has(r.id) && alike(r) === k).reverse();
   /* Plans share a chart and gain CVs a row. The two have no common scale, so each kind is compared with its own; three of a kind at most. */
   function compare(show = false) {
@@ -2949,7 +2961,7 @@ function mount(host, { choreo, open }) {
   function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 60); last = now; try { tools[tab].frame(dt); } catch (e) { console.error(e); } }
   return { enter() { if (on) return; on = true; show(tab, true); last = performance.now(); requestAnimationFrame(tick); }, leave() { on = false; rail.close(); }, show: k => show(k), load(k, q) { show(k); const t = tools[k]; k === 'data' ? t.open(q) : t.load(q); rail.refresh(); }, tools, get tab() { return tab; } };
 }
-window.TraceLab = Object.freeze({ mount, Study, Any, parse, example, code, exportSheet, keep, State, eightCv, runs: () => runs });
+window.TraceLab = Object.freeze({ saveFile, mount, Study, Any, parse, example, code, exportSheet, keep, State, eightCv, runs: () => runs });
 })();
 </script>
 <script>
@@ -4681,7 +4693,7 @@ async function runPairs(data){
  finally{running=null;if(usingBatch&&mode==='nodes')renderMap();}
 }
 function download(label,type,text){
- const url=URL.createObjectURL(new Blob([text],{type})), a=node('a');a.href=url;a.download=label;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ window.TraceLab.saveFile(label,new Blob([text],{type})).catch(()=>{});
 }
 function shareBranch(b){
  const d=dialog('Review export · '+b.id), old=lookup(b.parent);

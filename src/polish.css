@@ -319,3 +319,4 @@ html:has(dialog[open],.dock:focus-within,.tb-head:focus-within){scroll-padding:0
 .tc-sets:has(>:nth-child(7)){grid-auto-rows:auto;align-content:stretch}
 body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px;gap:2px;padding-block:4px}.tc-sets:has(>:nth-child(7)) .tc-mini{height:10px}
 .tc-acts:first-child{flex:1;grid-auto-rows:1fr}.labTable>:first-child>tr:first-child>*{border-top:0}
+.labPair{display:flex;gap:8px;flex-wrap:wrap}.labPair>button{flex:1 1 130px}
