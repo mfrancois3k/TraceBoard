@@ -239,6 +239,40 @@ function routeFromHash(){""")
 i=s.index("function renderGallery(){");j=s.index("function focusGalleryPreview(){");k=s.index("function drawGallery(){");e=s.index("const query=q('#tb-query'),results=q('#tb-results');")
 s=s[:i]+rd('library.js')+s[e:]
 sub(" rows.sort((a,b)=>Number("," SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
+# --- keyboard, names and contrast
+sub('<h2 id="tb-title" tabindex="-1">','<h2 id="tb-title" aria-level="1" tabindex="-1">')
+sub("(l + .05) / .0593 > 1.05 / (l + .05) ? '#191919' : '#ffffff'","(l + .05) / .05 > 1.05 / (l + .05) ? '#000000' : '#ffffff'")
+sub("min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--tb-line)","min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--tb-line)")
+# a chart remembers the words and the handles it drew, so it can be described and moved without a pointer
+sub("this.height = height; this.points = [];","this.height = height; this.points = []; this.said = []; this.spots = []; this.c.plot = this;")
+sub("this.points.length = 0; }","this.points.length = this.said.length = this.spots.length = 0; }")
+sub("dot(x, y, r, fill, ring = 0, stroke) { const g = this.g;","dot(x, y, r, fill, ring = 0, stroke) { const g = this.g; if (r >= 6) this.spots.push([x, y]);")
+sub("    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;","    if (/[a-z]{2}/i.test(t)) this.said.push(t);\n    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;")
+i=s.index("function hoverable(plot) {");s=s[:i]+r"""const cross = document.body.appendChild(make('div', { className: 'tc-cross', hidden: true }));
+/* Keys for a chart: arrows move its handle (Shift moves further), Enter takes the next handle. */
+function keysOn(plot, hint, { start, move, end = () => {} }) {
+  const c = plot.c; if (c.tabIndex === 0) return; let at = null, held = false; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-roledescription', 'chart'); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\.?$/, '. ') + hint);
+  const show = () => { const b = c.getBoundingClientRect(); cross.hidden = false; cross.style.translate = `${b.left + at[0]}px ${b.top + at[1]}px`; }, stop = () => { if (held) { held = false; end(); } };
+  c.addEventListener('focus', () => { at = null; }); c.addEventListener('pointerdown', () => { cross.hidden = true; }); c.addEventListener('blur', () => { stop(); cross.hidden = true; tip.style.opacity = 0; }); c.addEventListener('keyup', stop); addEventListener('scroll', () => { cross.hidden = true; }, { passive: true });
+  c.addEventListener('keydown', e => { const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], next = e.key === 'Enter' || e.key === ' '; if (e.ctrlKey || e.metaKey || e.altKey || !d && !next) return; e.preventDefault(); if (!held) at = start(at, next, d); if (!at || next) { if (at) show(); return; } at = move(at, d, e.shiftKey ? 30 : 6, !held); held = true; show(); });
+}
+"""+s[i:]
+sub("  plot.c.addEventListener('pointerleave', () => tip.style.opacity = 0);","""  plot.c.addEventListener('pointerleave', () => tip.style.opacity = 0);
+  let k = -1; if (!byKeys(plot)) keysOn(plot, 'Arrow keys read each point.', { start: at => at || [0, 0], move(at, d) { const l = [...plot.points].sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!l.length) return at; k = (k + (d[0] + d[1] > 0 ? 1 : k < 0 ? 0 : -1) + l.length) % l.length; const [x, y, t] = l[k], b = plot.c.getBoundingClientRect(); say(tip, t); tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = clamp(b.left + x - w / 2, 6, innerWidth - w - 6) + 'px'; tip.style.top = b.top + y - tip.offsetHeight - 14 + 'px'; return [x, y]; } });""")
+sub("function dragOn(plot, act) {","""/* Charts whose drag has no slider of its own. The rest are already reachable through their control. */
+const byKeys = plot => { const d = window.TraceSims?.LIB.find(q => q.title === plot.c.getAttribute('aria-label')); return d?.drag ? !/s\\.(set\\(|p\\.)/.test(d.drag) : !!plot.host.closest('#cloud,#sweep,#push,#plane,#stream,#judges'); };
+function dragOn(plot, act) {
+  if (byKeys(plot)) keysOn(plot, 'Arrow keys move it.', {
+    start(at, next) { const l = plot.spots; if (!l.length) return at || [plot.w / 2, plot.h / 2]; const from = at || l[0], k = l.reduce((m, p, i) => Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(l[m][0] - from[0], l[m][1] - from[1]) ? i : m, 0); return l[next && at ? (k + 1) % l.length : k].slice(); },
+    move(at, d, step, first) { if (first) act(...at); const p = [clamp(at[0] + d[0] * step, 0, plot.w), clamp(at[1] + d[1] * step, 0, plot.h)]; act(...p); return p; }, end() { plot.c.dispatchEvent(new Event('pointerup')); } });""")
+# a tap between two small cells takes the nearest one
+sub("const k = cells.indexOf(e.target.closest('i')); return k < 0 ? null","let k = cells.indexOf(e.target.closest('i')); if (k < 0) { let d = 24; cells.forEach((c, q) => { if (!free(Math.floor(q / n), q % n)) return; const r = c.getBoundingClientRect(), g = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (g < d) { d = g; k = q; } }); } return k < 0 ? null")
+# on a wide screen a chart ends above the dock; in the workspace it also leaves room for the row below it
+sub("h = typeof this.height === 'function' ? this.height(w) : this.height, d = Math.min(3","h = this.above(typeof this.height === 'function' ? this.height(w) : this.height), d = Math.min(3")
+sub("  clear() { this.fresh = false; this.g.setTransform","""  above(h) { const lab = this.host.closest('.labPanel'); if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
+  clear() { this.fresh = false; this.g.setTransform""")
+# Back lands at the top unless the reader had really scrolled away
+sub("window.scrollTo({top:Number.isFinite(state.scrollY)?state.scrollY:0,behavior:'instant'});","window.scrollTo({top:state.scrollY>160?state.scrollY:0,behavior:'instant'});")
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
