@@ -675,13 +675,19 @@ else:
 const whole = n => Math.round(n).toLocaleString('en-US'), UP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const parse = t => +t.replace(/−/g, '-').replace(/,/g, '').replace(/ × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (_, e) => 'e' + [...e].map(c => c === '⁻' ? '-' : UP.indexOf(c)).join(''));
 
+/* The same script for the kept setting: a stand-in with the same data, seed and answer. */
+function keptSim(sim) { const k = new window.TraceSims.Sim(sim.d, {}); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
+const isImport = l => /^(import|from) /.test(l);
 function python(sim) {
-  const { d, p } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
-  try { if (sim.err) throw new Error('The typed equation has a mistake in it'); body = PY[d.id](sim, p); } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
+  const { d } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
+  try {
+    if (sim.err) throw new Error('The typed equation has a mistake in it'); body = PY[d.id](sim, sim.p);
+    if (sim.kept) { const two = [body, PY[d.id](keptSim(sim), sim.kept.state.p)], tops = [...new Set(two.flatMap(b => b.split('\n').filter(isImport)))].sort((a, b) => /numpy|scipy/.test(a) - /numpy|scipy/.test(b)), inner = b => b.split('\n').filter(l => !isImport(l)).join('\n').trim().replace(/raise SystemExit/g, 'return').split('\n').map(l => l && '    ' + l).join('\n'); body = `${tops.join('\n')}\n\ndef now():\n${inner(two[0])}\n\ndef kept():\n${inner(two[1])}\n\nnow()\nprint("\\nThe kept setting")\nkept()\n`; }
+  } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
   const need = /scipy/.test(body) ? 'Needs NumPy and SciPy: pip install numpy scipy' : /numpy/.test(body) ? 'Needs NumPy: pip install numpy' : 'Needs only Python 3, nothing to install', a = sim.answer();
   if (/\b(show|whole|sig)\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...(SHOW + (/\bwhole\(/.test(body) ? WHOLE : '') + (/\bsig\(/.test(body) ? SIG : '')).trimEnd().split('\n')); body = L.join('\n'); }
   const out = []; let top = ''; for (const l of body.trimEnd().split('\n')) { if (/^[^\s\])]/.test(l)) { if (out.at(-1) === '' && (/^def /.test(l) || /^def /.test(top))) { while (out.at(-1) === '') out.pop(); out.push('', ''); } top = l; } if (l || out.at(-1) || out.at(-2)) out.push(l); }
-  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
+  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}${sim.kept ? '; kept: ' + flat(sim.kept.ans.slice(0, 2).filter(Boolean).join(' ')) : ''}\n${out.join('\n')}\n`;
 }
 window.TraceCode = Object.freeze({ python, ids: Object.keys(PY), parse });
 })();
