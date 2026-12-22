@@ -1,7 +1,10 @@
 /* One library for everything: subjects first, then live pictures you can open. */
 const catName=k=>window.TraceSims.CATS.find(c=>c[0]===k)[1], TOOLCARDS=[['plan','How many areas do I need?'],['sensitivity','What matters most?'],['data','Is my data dependent?']];
 const libraryCards=new Map(), liveThumbs=new Set();let thumbTurn=0;
-const thumbSeen=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){if(!c.pic)c.pic=window.TraceSims.thumb(q('.simPic',c),c.sim);liveThumbs.add(c)}else liveThumbs.delete(c)}),{rootMargin:'120px'});
+/* Pictures are built one per frame, so a screen full of them never holds up the screen change that shows them. */
+const thumbQueue=new Set();let thumbBusy=false;
+function thumbNext(){const t=performance.now();for(const c of thumbQueue){thumbQueue.delete(c);if(!c.isConnected||!c.checkVisibility()){thumbSeen.unobserve(c);thumbSeen.observe(c);continue}c.pic=window.TraceSims.thumb(q('.simPic',c),c.sim);liveThumbs.add(c);if(performance.now()-t>4)break}thumbBusy=thumbQueue.size>0;if(thumbBusy)requestAnimationFrame(thumbNext)}
+const thumbSeen=new IntersectionObserver(es=>{es.forEach(e=>{const c=e.target;if(!e.isIntersecting){liveThumbs.delete(c);thumbQueue.delete(c)}else if(c.pic)liveThumbs.add(c);else thumbQueue.add(c)});if(thumbQueue.size&&!thumbBusy){thumbBusy=true;requestAnimationFrame(thumbNext)}},{rootMargin:'120px'});
 /* One small picture moves on each frame, so a page of simulations costs the same as one. */
 (function turn(){requestAnimationFrame(turn);if(document.hidden||!liveThumbs.size)return;const list=[...liveThumbs].filter(c=>c.isConnected&&c.pic);if(!list.length)return;const c=list[thumbTurn++%list.length],now=performance.now(),dt=Math.min(60,now-(c.at||now-16));c.at=now;if(!matchMedia('(prefers-reduced-motion: reduce)').matches||c.pic.sim.dirty||!c.once){c.once=1;c.pic.frame(dt)}})();
 function simCard(d){let c=libraryCards.get(d.id);if(c)return c;c=button('',()=>{choreo?.carry(q('canvas',c));openSim(d.id)},'galleryRow simCard');c.dataset.sim=d.id;c.sim=d;c.append(node('span','simPic'),node('strong','',d.title));thumbSeen.observe(c);libraryCards.set(d.id,c);return c}

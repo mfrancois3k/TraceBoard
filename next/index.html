@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-XMZvjCFAppjKXi+53deBW2o6+YqdNAIP0GJU05rfZtI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-H/DsECXmOwN0JlnliJaXbzwvIaddZkJE5G8WijnVMoY=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-SQGhhmSPrenzbHMYdQ+DIIl4pmSV3w0/Igz5SkNn5fY=' 'sha256-IBNOtev2+ra8dwvbvTKhetikUHJj3nEO+OjzUepJr+s=' 'sha256-v4XUmtB3Wyea1YyultAhXouJhqlNrR5imdCoFFSiazM=' 'sha256-j1JRoElhKubu9trcyXUCbrN+XDGgXN5c+Yb75Th6zYE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-XMZvjCFAppjKXi+53deBW2o6+YqdNAIP0GJU05rfZtI=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-icozEji04v+yHWGpdPeEabPKGWIBbs6xn8MUyzIxRIo=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-3x7kxj4ajAICY/8RuQ5fq4kqjw/ch3+blowlJG0p6O4=' 'sha256-SQGhhmSPrenzbHMYdQ+DIIl4pmSV3w0/Igz5SkNn5fY=' 'sha256-IBNOtev2+ra8dwvbvTKhetikUHJj3nEO+OjzUepJr+s=' 'sha256-v4XUmtB3Wyea1YyultAhXouJhqlNrR5imdCoFFSiazM=' 'sha256-BpyimdTnpU4aAo0x3Ugww1qxpXezBe8RPQyAwhypYHE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -1645,7 +1645,7 @@ function play({manual=false,prepareRoute=null,settleRoute=null,settleHome=null,p
   if(fly)tl.set(fly,{opacity:0,x:x0,y:y0,scale:s0},0).to(fly,{opacity:1,duration:.16,ease:'none'},2.12).set(markEl,{opacity:0},2.28).to(fly,{x:0,y:0,scale:1,duration:1.05,ease:'power3.inOut'},2.42);
   // 4. the columns drop away from the top, header first, while the page's own text is climbing in
   tl.set([panel,bands,body],{opacity:0},3.1).to(sk,{opacity:0,duration:.2},2.85).call(stage,[],2.95)
-    .to(cols,{scaleY:0,duration:.95,ease:'power2.inOut',stagger:{amount:.3,from:'center'}},2.9);
+    .to(cols,{scaleY:0,duration:.9,ease:'power2.inOut',stagger:{amount:.26,from:'center'}},2.85);
  },layer);
  return true;
 }
@@ -4121,7 +4121,10 @@ function renderHome(){
 /* One library for everything: subjects first, then live pictures you can open. */
 const catName=k=>window.TraceSims.CATS.find(c=>c[0]===k)[1], TOOLCARDS=[['plan','How many areas do I need?'],['sensitivity','What matters most?'],['data','Is my data dependent?']];
 const libraryCards=new Map(), liveThumbs=new Set();let thumbTurn=0;
-const thumbSeen=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){if(!c.pic)c.pic=window.TraceSims.thumb(q('.simPic',c),c.sim);liveThumbs.add(c)}else liveThumbs.delete(c)}),{rootMargin:'120px'});
+/* Pictures are built one per frame, so a screen full of them never holds up the screen change that shows them. */
+const thumbQueue=new Set();let thumbBusy=false;
+function thumbNext(){const t=performance.now();for(const c of thumbQueue){thumbQueue.delete(c);if(!c.isConnected||!c.checkVisibility()){thumbSeen.unobserve(c);thumbSeen.observe(c);continue}c.pic=window.TraceSims.thumb(q('.simPic',c),c.sim);liveThumbs.add(c);if(performance.now()-t>4)break}thumbBusy=thumbQueue.size>0;if(thumbBusy)requestAnimationFrame(thumbNext)}
+const thumbSeen=new IntersectionObserver(es=>{es.forEach(e=>{const c=e.target;if(!e.isIntersecting){liveThumbs.delete(c);thumbQueue.delete(c)}else if(c.pic)liveThumbs.add(c);else thumbQueue.add(c)});if(thumbQueue.size&&!thumbBusy){thumbBusy=true;requestAnimationFrame(thumbNext)}},{rootMargin:'120px'});
 /* One small picture moves on each frame, so a page of simulations costs the same as one. */
 (function turn(){requestAnimationFrame(turn);if(document.hidden||!liveThumbs.size)return;const list=[...liveThumbs].filter(c=>c.isConnected&&c.pic);if(!list.length)return;const c=list[thumbTurn++%list.length],now=performance.now(),dt=Math.min(60,now-(c.at||now-16));c.at=now;if(!matchMedia('(prefers-reduced-motion: reduce)').matches||c.pic.sim.dirty||!c.once){c.once=1;c.pic.frame(dt)}})();
 function simCard(d){let c=libraryCards.get(d.id);if(c)return c;c=button('',()=>{choreo?.carry(q('canvas',c));openSim(d.id)},'galleryRow simCard');c.dataset.sim=d.id;c.sim=d;c.append(node('span','simPic'),node('strong','',d.title));thumbSeen.observe(c);libraryCards.set(d.id,c);return c}
