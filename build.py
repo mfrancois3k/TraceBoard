@@ -215,6 +215,22 @@ sub("const d = 2 * (v[r] - m) / ((R - 1) * m * m)","const d = 2 * (v[r] - m) / (
 sub("8 groups, 100 settings</span>","8 groups</span>")
 sub("compares this page with both.","compares the original page with both; this page now covers every setting exactly, so its answers differ slightly.")
 sub("${done.above + 1} from the top of 200: found in the first 5 or last 5","rank ${done.above + 1} of 200 · found in first or last 5")
+# --- nothing of the old page shows before the new one is ready
+sub("<style>\n:root {\n  color-scheme: light;","""<style>
+html:not(.tb-on) body{animation:tb-wait 0s 5s forwards;visibility:hidden}
+@keyframes tb-wait{to{visibility:visible}}
+</style>
+<style>
+:root {
+  color-scheme: light;""")
+sub("route(screen,false);storeRoute('replace');performance.mark?.('traceboard:ready');","route(screen,false);storeRoute('replace');document.documentElement.classList.add('tb-on');performance.mark?.('traceboard:ready');")
+# --- Expand grows the figure from its old edges to its new ones
+sub("function setExpand(v){expanded=v;","const chartBox=()=>all('.scene:not([hidden]) :is(.panel,.eq)',nbody).find(e=>e.checkVisibility());\nfunction setExpand(v){const wasBox=expanded!==v&&chartBox()?.getBoundingClientRect();expanded=v;")
+sub("'Restore figure':'Expand figure';precision?.refresh();}","'Restore figure':'Expand figure';precision?.refresh();if(wasBox)choreo?.grow(chartBox(),wasBox);}")
+# --- labels never print on top of each other: a lighter label gives way to one already there, or to a bold one from the last frame
+sub("    const from = at === 'right' ? x - wide :","    const mine = () => { const l = at === 'right' ? x - wide : at === 'center' ? x - wide / 2 : x, t0 = base === 'top' ? y : base === 'bottom' ? y - size : y - size / 2; return [l, t0 + size * .1, l + wide, t0 + size * .9, weight >= 600]; }, hits = (a, b) => a[0] < b[2] + 5 && b[0] < a[2] + 5 && a[1] < b[3] && b[1] < a[3]; let from = at === 'right' ? x - wide :")
+sub("from + wide > this.w - 2 ? this.w - 2 - from - wide : 0;","from + wide > this.w - 2 ? this.w - 2 - from - wide : 0; { const m = mine(), now = this.tags ||= []; if (!m[4] && (now.some(q => hits(m, q)) || this.bold?.some(q => hits(m, q)))) return; if (m[4] && now.some(q => !q[4] && hits(m, q))) this.fresh = true; now.push(m); }")
+sub("clear() { this.fresh = false;","clear() { this.fresh = false; this.bold = (this.tags || []).filter(q => q[4]); this.tags = [];")
 # --- while the page is still loading, charts take a provisional size; the observer gives them the real one before the first paint
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
