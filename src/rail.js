@@ -94,7 +94,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
     it only grows while a view is open, so nothing jumps during a drag. */
  const native=nativeHost||q('#tb-native',figure),charts=all('.scene .eq,.scene .panel,.labPanel',native);let need=0,needFor='';
  function align(){
-  if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>e.getClientRects().length);if(!c)return;
+  if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
   rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
