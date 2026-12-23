@@ -171,5 +171,5 @@ document.addEventListener('keydown', e => {
 });
 const pairs = () => { const s = window.TraceLab.State; past('world', () => s.get(), q => s.set(q)); }; after('shape', pairs); after('eight', pairs); /* While the matrix is playing nothing is remembered; where it was when someone took over is what Undo goes back to. */
 let ran = null; after('build', () => { const B = MATRIX.build.exact, id = 'build' + draws, put = q => B.move(q.k); if (B.busy()) { ran = { k: B.at(), id }; return; } if (ran?.id === id) { const from = { k: ran.k }; past(id, () => from, put); const h = PAST.get(id); h.moved = false; mind(h, JSON.stringify(from)); h.was = JSON.stringify(from); h.since = performance.now(); h.next = 0; } ran = null; past(id, () => ({ k: B.at() }), put); });
-window.TraceGoal = Object.freeze({ past, world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
+window.TraceGoal = Object.freeze({ past, undo: () => turn(true), world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
 })();
