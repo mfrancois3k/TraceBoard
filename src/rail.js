@@ -103,6 +103,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   rail.classList.remove('tc-tight','tc-roll');rail.style.height='auto';let own=rail.offsetHeight;
   /* A short screen: close the controls up, and if they still do not fit above the dock, let the rail scroll. */
   if(lean){const room=Math.max(176,traceRoom(c));if(own>room){rail.classList.add('tc-tight');own=rail.offsetHeight;if(own>room){rail.classList.add('tc-roll');own=room}}}
+  else if(q('.tc-sets>:nth-child(11)',rail)&&own>traceRoom(c)){rail.classList.add('tc-tight');own=rail.offsetHeight}
   need=lean?own:Math.max(need,own);native.style.setProperty('--tc-pair',need+'px');
   rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';if(lean){const more=rail.scrollHeight-rail.clientHeight;rail.classList.toggle('tc-roll',more>1);if(at)rail.scrollTop=at;edge()}
  }
