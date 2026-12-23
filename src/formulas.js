@@ -85,7 +85,7 @@ add('risk', 'number-needed-to-treat', 'Number needed to treat', `p_c = 20% ± 2%
   ['BMJ Best Practice, Understanding statistics: risk', 'https://bestpractice.bmj.com/info/us/evidence/learn-ebm/understanding-statistics-risk'], 'NNT absolute risk reduction ARR benefit', { usual: 'Only when treatment lowers the risk' });
 add('risk', 'herd-immunity', 'Herd immunity threshold', `R0 = 3 ± 20%
   H = 1 - 1 / R0`, '', { R0: ['People infected by one case', 'people', 1.1, 20] }, .666667,
-  ['JAMA 2020, Herd immunity', 'https://jamanetwork.com/journals/jama/fullarticle/2772167'], 'vaccination epidemic basic reproduction number R0 share immune', { approx: true, usual: 'Even mixing, lasting immunity' });
+  ['JAMA 2020, Herd immunity', 'https://jamanetwork.com/journals/jama/fullarticle/2772167'], 'vaccination epidemic basic reproduction number R0 share immune', { approx: true, usual: 'Simplest model: people mix evenly' });
 add('risk', 'doubling-time', 'Doubling time', `r = 0.1 ± 20%
   T_d = ln(2) / r`, 'days', { r: ['Growth rate', 'per day', .01, 1] }, 6.93147,
   ['CDC, Emerging Infectious Diseases', 'https://wwwnc.cdc.gov/eid/article/26/8/20-0219_article'], 'epidemic outbreak exponential growth cases', { usual: 'While growth is steady' });
@@ -110,7 +110,7 @@ add('drug', 'steady-level', 'Average steady level', `Dose = 500
   F = 80% ± 8%
   CL = 5 ± 30%
   tau = 12
-  C_ss = F * Dose / (CL * tau)`, 'mg/L', { Dose: dose, F: Fa, CL, tau }, 6.66667, UF, 'steady state concentration repeated dosing maintenance dose PK Css', { usual: 'After about five half-lives' });
+  C_ss = F * Dose / (CL * tau)`, 'mg/L', { Dose: dose, F: Fa, CL, tau }, 6.66667, UF, 'steady state concentration repeated dosing maintenance dose PK Css', { usual: 'Once levels have settled' });
 add('drug', 'accumulation', 'Accumulation ratio', `CL = 5 ± 30%
   V = 40 ± 30%
   tau = 12
@@ -121,7 +121,7 @@ add('drug', 'cockcroft-gault', 'Kidney clearance, Cockcroft-Gault', `age = 60
   SCr = 1 ± 8%
   sex = 1
   CrCl = (140 - age) * kg / (72 * SCr) * sex`, 'mL/min', { age: ['Age', 'years', 18, 100], kg: ['Weight', 'kg', 35, 150], SCr: ['Creatinine in blood', 'mg/dL', .3, 8], sex: ['1 for men, 0.85 for women', '', .85, 1] }, 80,
-  ['StatPearls, Creatinine clearance', 'https://ncbi.nlm.nih.gov/books/NBK544228/'], 'creatinine renal function GFR dose adjustment CrCl', { approx: true, usual: 'Adults with stable creatinine' });
+  ['StatPearls, Creatinine clearance', 'https://ncbi.nlm.nih.gov/books/NBK544228/'], 'creatinine renal function GFR dose adjustment CrCl', { approx: true, usual: 'Adults; reads 10 to 20% above true GFR' });
 add('drug', 'dose-response', 'Dose response, Hill', `E_max = 100 ± 5%
   EC50 = 20 ± 20%
   h = 1.5 ± 10%
@@ -138,7 +138,7 @@ add('drug', 'cheng-prusoff', 'Inhibition constant, Cheng-Prusoff', `IC50 = 100 �
 add('chem', 'henderson-hasselbalch', 'pH of a buffer, Henderson-Hasselbalch', `pK_a = 4.76 ± 0.02
   base = 0.2 ± 3%
   acid = 0.1 ± 3%
-  pH = pK_a + log10(base / acid)`, 'pH', { pK_a: ['Acid strength, pKa', '', 0, 14], base: ['Base', 'mol/L', .01, 1], acid: ['Acid', 'mol/L', .01, 1] }, 5.06103,
+  pH = pK_a + log10(base / acid)`, '', { pK_a: ['Acid strength, pKa', '', 0, 14], base: ['Base', 'mol/L', .01, 1], acid: ['Acid', 'mol/L', .01, 1] }, 5.06103,
   ['OpenStax, Chemistry 2e, 14.6', OS + 'chemistry-2e/pages/14-6-buffers'], 'pKa acid base acetate', { approx: true, usual: 'Base to acid from 0.1 to 10' });
 add('chem', 'beer-lambert', 'Concentration from absorbance, Beer-Lambert', `A = 0.5 ± 0.01
   eps = 5000 ± 3%
@@ -155,7 +155,7 @@ add('chem', 'arrhenius', 'Reaction rate, Arrhenius', `A = 1e13 ± 30%
   R = 8.314462618
   T = 298.15 ± 0.5
   k = A * exp(-E_a * 1000 / (R * T))`, 'per second', { A: ['Pre-exponential factor', 'per second', 1e11, 1e15], E_a: ['Activation energy', 'kJ/mol', 20, 200], R, T: ['Temperature', 'K', 250, 400] }, 0.0965176,
-  ['IUPAC Gold Book, Arrhenius equation', 'https://goldbook.iupac.org/terms/view/A00446.html'], 'activation energy kinetics temperature rate constant', { usual: 'Modest range of temperature', show: 'A * exp(-E_a / (R * T))' });
+  ['IUPAC Gold Book, Arrhenius equation', 'https://goldbook.iupac.org/terms/view/A00446.html'], 'activation energy kinetics temperature rate constant', { usual: 'A and Ea taken as constant', show: 'A * exp(-E_a / (R * T))' });
 add('chem', 'nernst', 'Membrane potential of one ion, Nernst', `R = 8.314462618
   T = 310.15 ± 0.5
   F = 96485.33212
