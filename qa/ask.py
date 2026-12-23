@@ -1,0 +1,43 @@
+"""Writes qa/ask.json: 12 intricate questions for the Assistant, with answers worked out here by formula and checked by a simulation of its own.
+None of it comes from the page. python3 qa/ask.py"""
+import json, math, pathlib
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(20261); N = 4_000_000; sg = lambda c: math.sqrt(math.log1p(c * c)); ln = lambda m, c: m * np.exp(sg(c) * rng.standard_normal(N)); Q = []
+def ask(recipe, question, answer, numbers, sim, trap=None, tol=.01):
+    """numbers: exact values; sim: the same from draws, which must agree."""
+    for k, v in sim.items():
+        assert abs(v - numbers[k]) <= tol * max(abs(numbers[k]), .05), (question, k, v, numbers[k])
+    Q.append(dict(id=len(Q) + 1, recipe=recipe, question=question, answer=answer, **({'wrong_premise': trap} if trap else {}), numbers={k: float(f'{v:.5g}') for k, v in numbers.items()}))
+def seen(y): return dict(median=np.median(y), mean=y.mean(), sd=y.std(), lo=np.percentile(y, 2.5), hi=np.percentile(y, 97.5))
+half = 'CL = 5 ± 30%\nV = 40 ± 30%\nhalf_life = ln(2) * V / CL'; m = math.log(2) * 8
+def lognormal(med, s): return dict(median=med, mean=med * math.exp(s * s / 2), sd=med * math.exp(s * s / 2) * math.sqrt(math.expm1(s * s)), lo=med * math.exp(-1.959964 * s), hi=med * math.exp(1.959964 * s))
+s = math.sqrt(2) * sg(.3)
+ask(half, 'Derive the distribution of the half-life exactly. Why is its mean above its median, and by which factor?', 'A quotient of independent lognormals is lognormal: ln(half_life) is normal with variance s^2 = 2 ln(1 + 0.3^2). The median is ln(2) V / CL at the medians; the mean is the median times exp(s^2 / 2); the 95% range is the median times exp(-1.96 s) to exp(1.96 s).', {**lognormal(m, s), 's': s, 'factor': math.exp(s * s / 2)}, seen(math.log(2) * ln(40, .3) / ln(5, .3)))
+v, k = ln(100, .1), ln(5, .3); y = v * 500 / (k + 500)
+ask('Vmax = 100 ± 10%\nKm = 5 ± 30%\nS = 500\nv = Vmax * S / (Km + S)', 'What happens to the influence of Km when S grows without bound, and how much does Km matter here?', 'v tends to Vmax and the influence of Km vanishes. The elasticity of v to Km is -Km / (Km + S), to Vmax it is 1. With S = 500 almost all of the spread comes from Vmax.', dict(value=100 * 500 / 505, elasticity_Km=-5 / 505, elasticity_Vmax=1.), dict(value=np.median(y)))
+ask(half, 'The slope to CL is much steeper than the slope to V. So clearance matters more for the spread, right?', 'No. A slope has units and does not include how uncertain the input is. The slopes are -m / CL and m / V, but the elasticities are -1 and 1, and both inputs have the same relative spread, so each drives half of it.', dict(slope_CL=-m / 5, slope_V=m / 40, elasticity_CL=-1., elasticity_V=1., share=.5), {}, trap='A steeper slope does not mean a larger share of the spread.')
+z = rng.standard_normal(N); w = .8 * z + .6 * rng.standard_normal(N); a = sg(.3); r = a * math.sqrt(2 * (1 - .8))
+ask('CL = 5 ± 30%\nV = 40 ± 30%, moves with CL 0.8\nhalf_life = ln(2) * V / CL', 'V now moves with CL at 0.8. Does that make the range of the half-life wider or narrower? Derive it.', 'Narrower. The variance of ln V - ln CL is 2 sigma^2 (1 - 0.8), with sigma^2 = ln(1 + 0.3^2): what the two share cancels in the quotient. The median stays. In a product it would add up and the range would be wider.', {**lognormal(m, r), 's': r}, seen(m * np.exp(a * w - a * z)))
+A, B = 10 + rng.standard_normal(N), 5 + .5 * rng.standard_normal(N); y = A * B; sd = math.sqrt(50.25)
+ask('a = 10 ± 1\nb = 5 ± 0.5\ny = a * b', 'Compare first-order error propagation with the exact variance of this product. Is y normal?', 'First order gives a^2 s_b^2 + b^2 s_a^2 = 50. The exact variance has one more term, s_a^2 s_b^2 = 0.25, so 50.25. y is not normal: its third central moment is 6 a b s_a^2 s_b^2 = 75, a skewness of about 0.21, but it is close.', dict(mean=50., sd=sd, sd_first_order=math.sqrt(50), skewness=75 / sd ** 3), dict(mean=y.mean(), sd=y.std(), skewness=stats.skew(y)), tol=.03)
+B = 5 + .5 * (.8 * (A - 10) + .6 * rng.standard_normal(N)); y = A * B; var = 25 + 25 + 40 + .25 * (1 + .64)
+ask('a = 10 ± 1\nb = 5 ± 0.5, moves with a 0.8\ny = a * b', 'With this correlation, is the mean of the product still the product of the means? What is the variance?', 'No. E[ab] = E[a] E[b] + cov(a, b) = 50 + 0.8 * 1 * 0.5 = 50.4. Var = b^2 s_a^2 + a^2 s_b^2 + 2 a b cov + s_a^2 s_b^2 (1 + rho^2) = 90.41.', dict(mean=50.4, variance=var, sd=math.sqrt(var)), dict(mean=y.mean(), variance=y.var()))
+ask('X = 100 ± 20\ny = sum(X, 12)', 'Why is the SD of this sum not 12 times 20, as it would be for 12 * X?', 'sum(X, 12) takes twelve fresh, independent draws, so variances add: SD = 20 sqrt(12). 12 * X uses one draw twelve times, so the SD is multiplied by 12: 240. High and low draws cancel in the sum.', dict(mean=1200., sd=20 * math.sqrt(12), sd_same_draw=240.), (lambda t: dict(mean=t.mean(), sd=t.std()))(sum(100 + 20 * rng.standard_normal(N) for _ in range(12))))
+y = (1 + rng.standard_normal(N)) / rng.standard_normal(N); from scipy.integrate import quad
+F = lambda x: quad(lambda b: stats.norm.pdf(b) * (stats.norm.cdf(x * b - 1) if b > 0 else 1 - stats.norm.cdf(x * b - 1)), -12, 12, points=[0], limit=400)[0]
+from scipy.optimize import brentq
+hi = brentq(lambda x: F(x) - .975, .1, 1000)
+ask('a = 1 ± 1\nb = 0 ± 1\ny = a / b', 'How many runs do I need until the mean of y settles?', 'No number is enough: the mean does not exist. Near b = 0 the density of b is positive, so the tails of y fall like 1 / y^2 and E|y| diverges. y is symmetric around 0, because b has that symmetry, so the median is 0. Quote the median and quantiles.', dict(median=0., lo=-hi, hi=hi), dict(median=np.median(y), lo=np.percentile(y, 2.5), hi=np.percentile(y, 97.5)), trap='The mean does not settle, because it does not exist.', tol=.1)
+a = 1 + rng.standard_normal(N); y = np.log(a[a > 0]); p0 = stats.norm.cdf(-1); q = lambda p: math.log(1 + stats.norm.ppf(p0 + p * (1 - p0)))
+ask('a = 1 ± 1\ny = ln(a)', 'Which share of the runs is impossible, and what does the median describe then?', 'Those with a <= 0: the normal curve below -1, 15.9%. The median and range describe only the other runs, so ln(a) given a > 0. That is another question than ln of the median of a, which is 0. A positive input would better be lognormal, a = 1 ± 100%.', dict(impossible=p0, median=q(.5), lo=q(.025), hi=q(.975)), dict(impossible=1 - len(y) / N, median=np.median(y), lo=np.percentile(y, 2.5), hi=np.percentile(y, 97.5)))
+y = 1 / ln(5, .3); e = lognormal(.2, sg(.3))
+ask('b = 5 ± 30%\ny = 1 / b', 'Is the mean of 1 / b equal to 1 over the mean of b? How good is the first-order SD here?', 'No, by the inequality of Jensen, as 1 / b is convex. The median is 0.2; the mean is 0.2 exp(sigma^2 / 2) with sigma^2 = ln(1.09); 1 over the mean of b is 0.2 exp(-sigma^2 / 2). First order gives an SD of 0.2 * 0.3 = 0.06, a little too small.', {**e, 'one_over_mean': .2 * math.exp(-sg(.3) ** 2 / 2), 'sd_first_order': .06}, seen(y))
+p, h, g = .2, 500., 50.; mh, mg = h * math.exp(sg(.15) ** 2 / 2), g * math.exp(sg(.1) ** 2 / 2); sh, sm = mh * .15, mg * .1; E2 = lambda mu, sd: mu * mu + sd * sd
+mean = p * mh + (1 - p) * mg; var = E2(p, .04) * E2(mh, sh) + E2(1 - p, .04) * E2(mg, sm) + 2 * (p - E2(p, .04)) * mh * mg - mean ** 2
+n = p * (1 - p) / .04 ** 2 - 1; P = rng.beta(p * n, (1 - p) * n, N); y = P * ln(h, .15) + (1 - P) * ln(g, .1)
+ask('p = 20% ± 4 points\nhit = 500 ± 15%\nmiss = 50 ± 10%\nEV = p * hit + (1 - p) * miss', 'The miss happens in 80% of the cases, so its cost must drive most of the uncertainty. Show me.', 'It does not. First-order contributions to the variance are (hit - miss)^2 s_p^2 = 18^2, p^2 s_hit^2 = 15^2 and (1 - p)^2 s_miss^2 = 4^2. The miss gives about 3%; p gives most, then hit.', dict(value=140., slope_p=450., first_order_p=324 / 565, first_order_hit=225 / 565, first_order_miss=16 / 565, mean=mean, sd=math.sqrt(var)), dict(mean=y.mean(), sd=y.std()), trap='How often a case happens is not how much of the spread it drives.')
+y = np.maximum(rng.random(N), rng.random(N))
+ask('a = 0 to 1\nb = 0 to 1\ny = max(a, b)', 'Derive the density of y. Why is it a straight line that rises?', 'P(y <= x) = P(a <= x) P(b <= x) = x^2, so the density is 2 x on 0 to 1. The larger of two values is rarely small, because both would have to be. Median sqrt(1/2), mean 2/3.', dict(median=math.sqrt(.5), mean=2 / 3, sd=math.sqrt(1 / 18), lo=math.sqrt(.025), hi=math.sqrt(.975)), seen(y))
+assert len(Q) == 12
+pathlib.Path(__file__).with_name('ask.json').write_text(json.dumps(Q, ensure_ascii=False, indent=1) + '\n'); print(len(Q), 'questions')
