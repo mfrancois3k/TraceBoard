@@ -92,13 +92,9 @@ body .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab
  #tb-lab .nodeGraph.bare:not(.bandsGraph) button.cohort strong{display:none}#tb-lab .nodeGraph button.cohort :is(strong,small){line-height:1.2}
  #tb-lab .mapPanel.panel{padding-block:4px 2px!important}#tb-lab button.cohort.cohort.cohort{padding-block:0!important}
 }
-/* A title row with one more tool than usual: the title takes less, and on the narrowest phones a tool the dock or the page already offers steps out. */
+/* A title row with one more tool than usual: the title takes less, and room for Undo is kept in polish.css. */
 @media(max-width:740px) and (max-height:840px) and (orientation:portrait){
- .labScreen .figurehead:has(.figActions>:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])) h1{font-size:.84rem;line-height:1.08;letter-spacing:-.02em}
-}
-@media(max-width:345px){
- .simScreen .figActions:has(>:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden]))>:first-child{display:none!important}
- .figActions:has(#tb-mode):has(>:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)) #tb-expand{display:none!important}
+ .labScreen .figurehead:not(:has(.undoLast)):has(.figActions>:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])) h1{font-size:.84rem;line-height:1.08;letter-spacing:-.02em}
 }
 @media(max-height:480px) and (orientation:landscape){
  .simScreen .figure:has(.figActions>:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden]))>.labTabs{--acts:min(272px,250px + max(0px,100vw - 740px))}
