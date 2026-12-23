@@ -206,7 +206,7 @@ add('bio', 'q10', 'Speed-up per 10 °C, Q10', `R1 = 5 ± 5%
   T1 = 20
   T2 = 30
   Q10 = (R2 / R1) ^ (10 / (T2 - T1))`, 'times', { R1: ['Rate when cool', 'per minute', .1, 100], R2: ['Rate when warm', 'per minute', .1, 200], T1: ['Cool temperature', '°C', 0, 24], T2: ['Warm temperature', '°C', 25, 45] }, 2,
-  ['Current Biology, Q10', 'https://www.cell.com/current-biology/fulltext/S0960-9822(13)00275-3'], 'temperature coefficient metabolism', { usual: 'Often 2 to 3 in living things' });
+  ['Current Biology, Q10', 'https://www.cell.com/current-biology/fulltext/S0960-9822(13)00275-3'], 'temperature coefficient metabolism', { usual: 'Under 4 is ordinary, over 7 very heat-sensitive' });
 add('bio', 'kleiber', 'Resting energy of a mammal, Kleiber', `M = 70 ± 10%
   a = 70
   b = 0.75
