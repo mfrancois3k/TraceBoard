@@ -414,3 +414,4 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 /* Room for pasted data grows with the data. */
 .labDialog textarea{display:block;height:auto;field-sizing:content;min-height:112px;max-height:min(300px,38dvh)}
 .labDialog :is(.labFound,.labErr):empty{margin:0;min-height:0}
+.drawAhead{position:fixed!important;left:-4000px;top:0;width:min(1180px,100vw);visibility:hidden;pointer-events:none;contain:strict;height:400px}
