@@ -312,12 +312,15 @@ const el = (tag, ...kids) => { const n = document.createElementNS(NS, tag); n.ap
 /* Brackets grow with what they hold. This is done here because most devices have no font with growing brackets. */
 const held = (...kids) => { const big = kids.pop(), n = el('mrow', op('('), ...kids, op(')')); if (big) for (const b of [n.firstChild, n.lastChild]) { b.setAttribute('stretchy', 'false'); b.setAttribute('class', 'tall'); } return n; };
 const word = t => { const n = el('mi', t); if (t.length > 1) n.setAttribute('mathvariant', 'normal'); return n; };
-/* rho_s is ρ with a small s; EC50 and C0 carry their digits below the line; dH is ΔH. */
+/* rho_s is ρ with a small s; EC50 and C0 carry their digits below the line; dH is ΔH; half_life is two words. */
 function letters(name) {
   let [base, ...low] = name.split('_'); const m = /^(\p{L}+?)(\d+)$/u.exec(base); if (m && !low.length) { base = m[1]; low = [m[2]]; }
   const deltas = /^d+(?=\p{Lu})/u.exec(base)?.[0].length || 0; base = 'Δ'.repeat(deltas) + (GREEK[base] || base.slice(deltas));
-    return low.length ? el('msub', word(base), /^\d+$/.test(low[0]) ? el('mn', low[0]) : word(low.join(' '))) : word(base);
+    if (low.length && base.length > 3 && !/^\d+$/.test(low[0])) return word([base, ...low].join('\u00a0'));
+  return low.length ? el('msub', word(base), /^\d+$/.test(low[0]) ? el('mn', low[0]) : word(low.join(' '))) : word(base);
 }
+/* A name of several letters next to another factor needs a visible times sign, or the two read as words. */
+const wordy = t => t.op === 'name' && !/^(d+\p{Lu}\p{L}?|\p{L}|[a-z]+(?<=^(?:alpha|beta|gamma|delta|eps|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega)))\d*(_.*)?$/u.test(t.v);
 const TIGHT = { '+': 1, '-': 1, neg: 1, '*': 2, '/': 5, '^': 3, num: 5, name: 5, call: 4 };
 /* A minus in front of a product or a quotient belongs to all of it. */
 const pull = t => { if (t.op !== '*' && t.op !== '/') return t; const a = pull(t.a[0]); return a.op === 'neg' ? { op: 'neg', a: [{ op: t.op, a: [a.a[0], t.a[1]] }] } : t; };
@@ -329,7 +332,7 @@ function draw(t) {
   if (t.op === 'neg') return el('mrow', op('−'), wrap(a, 2));
   if (t.op === '+') return el('mrow', draw(a), op('+'), draw(b));
   if (t.op === '-') return el('mrow', draw(a), op('−'), wrap(b, 2));
-  if (t.op === '*') { const end = n => n.op === '*' ? end(n.a[1]) : n, start = n => n.op === '*' || n.op === '^' ? start(n.a[0]) : n, gap = el('mspace'); gap.setAttribute('width', '.18em'); const tie = start(b).op === 'num' || (end(a).op === '/' && b.op === '/') ? op('·') : gap; return el('mrow', wrap(a, 2), tie, wrap(b, 2)); }
+  if (t.op === '*') { const end = n => n.op === '*' ? end(n.a[1]) : n, start = n => n.op === '*' || n.op === '^' ? start(n.a[0]) : n, gap = el('mspace'); gap.setAttribute('width', '.18em'); const tie = start(b).op === 'num' || wordy(end(a)) || wordy(start(b)) || (end(a).op === '/' && b.op === '/') ? op('·') : gap; return el('mrow', wrap(a, 2), tie, wrap(b, 2)); }
   if (t.op === '/') return el('mfrac', draw(a), draw(b));
   if (t.op === '^') return el('msup', a.op === '/' || a.op === '^' ? held(draw(a), tall(a)) : wrap(a, 5), draw(b));
   if (t.v === 'sqrt') return el('msqrt', draw(a)); if (t.v === 'exp') return el('msup', el('mi', 'e'), draw(a));
