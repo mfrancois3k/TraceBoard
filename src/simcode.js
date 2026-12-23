@@ -674,13 +674,55 @@ else:
 const whole = n => Math.round(n).toLocaleString('en-US'), UP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const parse = t => +t.replace(/−/g, '-').replace(/,/g, '').replace(/ × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (_, e) => 'e' + [...e].map(c => c === '⁻' ? '-' : UP.indexOf(c)).join(''));
 
+/* ---------- a simulation fitted to data: the same least squares, by SciPy ---------- */
+const abc = D => D.names.filter(k => 'abc'.includes(k)), erfUse = (...F) => F.some(f => /\berf\(/.test(typed(f))) ? 'from scipy.special import erf\n' : '', FITTED = {
+  enzyme: () => ['x, km, top_speed', '    return top_speed * x / (km + x)'],
+  dose: D => ['t, half_life, volume, absorb', `    clear = np.log(2) / half_life
+    level = np.zeros_like(t)
+    for given in ${D.opts.every ? `np.arange(0, t.max() + 1e-9, ${D.opts.every})` : '[0]'}:  # hours at which a dose is taken
+        since = np.maximum(t - given, 0)
+        level += absorb / (absorb - clear) * (np.exp(-clear * since) - np.exp(-absorb * since))
+    return ${D.opts.D} / volume * level  # the dose is ${D.opts.D} mg`],
+  epidemic: D => ['day, caught, days, start', `    people = ${D.opts.N}
+    def rates(t, y):
+        can_catch, infected = y
+        new = caught / days * can_catch * infected / people
+        return [-new, new - infected / days]
+    run = solve_ivp(rates, (day[0], day[-1]), [people - start, start], dense_output=True, rtol=1e-10, atol=1e-10 * people)
+    return run.sol(day)[1]`, 'from scipy.integrate import solve_ivp\n'],
+  equation: D => [['x', ...D.names].join(', '), `    return ${typed(D.F)}${D.names.length && !/\bx\b/.test(typed(D.F)) ? ' + 0 * x' : ''}`, erfUse(D.F)],
+  model: D => { const both = D.names.includes('y'); return [['time', ...abc(D), 'x_start', ...(both ? ['y_start'] : [])].join(', '), `    def rates(t, state):
+        x${both ? ', y' : ''}${both ? '' : ','} = state
+        return [${typed(D.F)}${both ? `,\n                ${typed(D.G)}` : ''}]
+    run = solve_ivp(rates, (time[0], time[-1]), [x_start${both ? ', y_start' : ''}], method="DOP853", dense_output=True, rtol=1e-10, atol=1e-11 * abs(y).max())
+    return ${D.two ? 'run.sol(time)[:2].ravel()' : 'run.sol(time)[0]'}`, 'from scipy.integrate import solve_ivp\n' + erfUse(D.F, D.G)]; }
+};
+function fitted(s) {
+  const { data: D } = s, { r } = D, T = window.TraceFit, M = T.FITS[s.d.id], P = M.pars(D), low = t => t.length > 2 ? t[0].toLowerCase() + t.slice(1) : t, says = (x, v) => digits(x, v, 4), moved = r.best && !T.atBest(D), miss = T.missOf(M, D), three = (x, v) => digits(x, v, 3), plainRows = `${wrap(D.rows.map(q => list(q.map(v => v ?? NaN)).replace(/NaN/g, 'np.nan')), D.two ? 2 : 3)}`;
+  if (!r.best) throw new Error(r.fail || 'There is no fit to these data');
+  const table = `# ${D.cols.map(c => c.replace(/[\r\n]+/g, ' ')).join(', ')}\n${D.two ? 'x, *y' : 'x, y'} = np.array([\n${plainRows}\n]).T\n${D.two ? 'y = np.concatenate(y)\nkeep = np.isfinite(y)  # leaves out gaps in either column\n' : ''}`, Y = D.two ? 'y[keep]' : 'y', N = D.two ? 'keep.sum()' : 'len(x)', at = q => D.two ? `curve(x, *${q})[keep]` : `curve(x, *${q})`, lines = [];
+  const others = P.slice(1).map(([, name], j) => { const i = j + 1; return r.loose[i] ? `print("${low(name)} not pinned down")` : `print("${low(name)}", ${says(`best[${i}]`, r.best[i])}, "from", ${says(`best[${i}] - half[${i}]`, r.best[i] - r.half[i])}, "to", ${says(`best[${i}] + half[${i}]`, r.best[i] + r.half[i])})`; }), error = `print("residual error", ${three('error', r.rse)})`, main = `print("95% interval", ${says('best[0] - half[0]', r.best[0] - r.half[0])}, "to", ${says('best[0] + half[0]', r.best[0] + r.half[0])})`;
+  if (moved) lines.push(`settings = ${list(D.q)}  # as set on the page`, `print(${says('settings[0]', D.q[0])}, "${low(P[0][1])}, as set")`, `print("residual error", ${three(`np.sqrt(np.sum((${Y} - ${M.line ? '(settings[0] * x + settings[1])' : at('settings')}) ** 2) / (${N} - ${P.length}))`, miss)}, "as set")`, '');
+  if (M.line) return `import numpy as np\nfrom scipy import stats\n\n${table}\n${lines.join('\n')}\nfit = stats.linregress(x, y)\nbest = [fit.slope, fit.intercept]\nhalf = stats.t.ppf(0.975, len(x) - 2) * np.array([fit.stderr, fit.intercept_stderr])\nerror = np.sqrt(np.sum((y - y.mean() - fit.slope * (x - x.mean())) ** 2) / (len(x) - 2))\nprint(${says('best[0]', r.best[0])}, "slope${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\nprint("p", ${r.p < .001 ? 'f"{fit.pvalue:.2g}"' : 'show(fit.pvalue, 3)'})\n${error}\n`;
+  const [args, body, more = ''] = FITTED[s.d.id](D), head = `${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'import warnings\n\n' : ''}import numpy as np\nfrom scipy import stats\nfrom scipy.optimize import curve_fit\n${more}\n${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'warnings.filterwarnings("ignore")  # a trial value may give nan on the way\n' : ''}${table}\ndef curve(${args}):\n${body}\n\n`;
+  if (r.fail || r.loose[0]) return `${head}${lines.join('\n')}\nbest = ${list(r.best)}  # the closest the page came\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - ${P.length}))\nprint("${r.fail ? 'No fit' : 'Not pinned down'}")\nprint("${r.fail || 'many values fit equally well'}")\n${error}\nprint("spread of the data", ${three(`np.std(${Y}, ddof=1)`, r.sd)})\n`;
+  const start = r.best.map(v => +v.toPrecision(3)), two = (f, a, b) => D.two ? `lambda x, *q: curve(x, *q)[keep]` : 'curve';
+  return `${head}start = ${list(start)}  # near the answer; least squares finds the rest\n${lines.join('\n')}\nbest, cov = curve_fit(${two()}, x, ${Y}, p0=start, ${/solve_ivp/.test(body) ? 'method="trf", jac="3-point", diff_step=1e-4, x_scale="jac"' : 'maxfev=5000'}, ftol=1e-12, xtol=1e-12)${r.loose.some(Boolean) ? '\n# One value is not pinned down, so these intervals can differ a little between programs' : ''}\nhalf = stats.t.ppf(0.975, ${N} - len(best)) * np.sqrt(np.diag(cov))\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - len(best)))\nprint(${says('best[0]', r.best[0])}, "${low(P[0][1])}${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\n${error}\n`;
+}
+
+/* The same script for the kept setting: a stand-in with the same data, seed and answer. */
+function keptSim(sim) { const k = new window.TraceSims.Sim(sim.d, {}); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
+const isImport = l => /^(import|from) /.test(l);
 function python(sim) {
-  const { d, p } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
-  try { if (sim.err) throw new Error('The typed equation has a mistake in it'); body = PY[d.id](sim, p); } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
+  const { d } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
+  try {
+    if (sim.err) throw new Error('The typed equation has a mistake in it'); const make = q => q.data ? fitted(q) : PY[d.id](q, q.p); body = make(sim);
+    if (sim.kept) { const two = [body, make(keptSim(sim))], tops = [...new Set(two.flatMap(b => b.split('\n').filter(isImport)))].sort((a, b) => /numpy|scipy/.test(a) - /numpy|scipy/.test(b)), inner = b => b.split('\n').filter(l => !isImport(l)).join('\n').trim().replace(/raise SystemExit/g, 'return').split('\n').map(l => l && '    ' + l).join('\n'); body = `${tops.join('\n')}\n\ndef now():\n${inner(two[0])}\n\ndef kept():\n${inner(two[1])}\n\nnow()\nprint("\\nThe kept setting")\nkept()\n`; }
+  } catch (e) { return `# ${flat(d.title)}: no script. ${flat(e.message)}.\nraise SystemExit("${flat(e.message).replace(/["\\]/g, '')}")\n`; }
   const need = /scipy/.test(body) ? 'Needs NumPy and SciPy: pip install numpy scipy' : /numpy/.test(body) ? 'Needs NumPy: pip install numpy' : 'Needs only Python 3, nothing to install', a = sim.answer();
   if (/\b(show|whole|sig)\(/.test(body)) { if (!/^from decimal/m.test(body)) body = body.replace(/^(?=(?:import|from) (numpy|scipy)?)/m, (_, lib) => 'from decimal import Decimal, ROUND_HALF_UP\n' + (lib ? '\n' : '')); if (!/^from decimal/m.test(body)) body = 'from decimal import Decimal, ROUND_HALF_UP\n\n' + body; const L = body.split('\n'); let k = L.findLastIndex(l => /^(import|from) /.test(l)) + 1; L.splice(k, 0, '', ...(SHOW + (/\bwhole\(/.test(body) ? WHOLE : '') + (/\bsig\(/.test(body) ? SIG : '')).trimEnd().split('\n')); body = L.join('\n'); }
   const out = []; let top = ''; for (const l of body.trimEnd().split('\n')) { if (/^[^\s\])]/.test(l)) { if (out.at(-1) === '' && (/^def /.test(l) || /^def /.test(top))) { while (out.at(-1) === '') out.pop(); out.push('', ''); } top = l; } if (l || out.at(-1) || out.at(-2)) out.push(l); }
-  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}\n${out.join('\n')}\n`;
+  return `# ${need}\n# ${flat(d.title)}, from Traceboard\n# On the page: ${flat([a[0], a[1]].filter(Boolean).join(' '))}${sim.kept ? '; kept: ' + flat(sim.kept.ans.slice(0, 2).filter(Boolean).join(' ')) : ''}\n${out.join('\n')}\n`;
 }
 window.TraceCode = Object.freeze({ python, ids: Object.keys(PY), parse });
 })();
