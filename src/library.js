@@ -12,6 +12,15 @@ function simCard(d){let c=libraryCards.get(d.id);if(c)return c;c=button('',()=>{
 function toolCard([k,t]){let b=libraryCards.get('tool-'+k);if(b)return b;b=button('',()=>{route('lab');lab2.show(k)},'galleryRow simCard');b.dataset.tool=k;b.append(node('span','simPic'),node('strong','',t));thumbSeen.observe(b);libraryCards.set('tool-'+k,b);return b}
 function figCard(f){const b=button('',()=>{choreo?.carry(q('img',b));open(f.id,f.key)},'galleryRow simCard');b.dataset.fig=f.key;const p=node('span','simPic'),pic=node('picture'),d=node('source'),im=new Image();d.srcset='assets/t-'+f.key+'-dark.webp';d.media='(prefers-color-scheme: dark)';im.src='assets/t-'+f.key+'-light.webp';im.alt='';im.loading='lazy';im.decoding='async';pic.append(d,im);p.append(pic);b.append(p,node('strong','',f.title));return b}
 function gainCard(n){const f=shapes[0],b=figCard(f),c=b.cloneNode(true);delete c.dataset.fig;c.dataset.set='gain';q('strong',c).textContent=n+' gain CV charts';c.addEventListener('click',()=>{q('.filters [data-type=gain]',library).click();q('.filters [data-type=gain]',library).focus({preventScroll:true});scrollTo({top:0,behavior:'instant'})});return c}
+/* The other half of the Library: formulas, in chapters. A card shows the formula itself. */
+const FORMULAS=window.TraceFormulas,isChapter=k=>FORMULAS.CHAPTERS.some(c=>c[0]===k),chapterOf=e=>FORMULAS.CHAPTERS.find(c=>c[0]===e.ch)[1];
+const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'μ'),formulaText=e=>flat([e.name,e.also,e.unit,e.answer,...Object.entries(e.inputs).flatMap(([k,i])=>[k,i.label,i.unit])].join(' '));
+function openFormula(id){window.TraceFormula.open(id)}
+function formulaCard(e){let c=libraryCards.get('formula-'+e.id);if(c)return c;c=button('',()=>openFormula(e.id),'galleryRow simCard formulaCard');c.dataset.formula=e.id;const p=node('span','simPic');p.setAttribute('aria-hidden','true');p.append(FORMULAS.math(FORMULAS.face(e)));c.append(p,node('strong','',e.name));fitMath.observe(c);libraryCards.set('formula-'+e.id,c);return c}
+/* A long formula is set smaller, never cut. */
+const fitMath=new ResizeObserver(es=>{const todo=[];for(const {target:c,contentRect:r} of es){const m=c.querySelector('math');if(!r.width||c.wide===r.width||!m)continue;c.wide=r.width;m.style.fontSize='';todo.push([m,c.querySelector('.simPic')])}for(const t of todo){const b=t[0].getBoundingClientRect();t.push(Math.min((t[1].clientWidth-20)/b.width,(t[1].clientHeight-16)/b.height))}for(const [m,,k] of todo)if(k<1)m.style.fontSize=1.5*k*.98+'rem'});
+function formulaItems(ch){return FORMULAS.LIST.filter(e=>e.ch===ch).map(e=>({text:formulaText(e),card:()=>formulaCard(e)}))}
+let galSide='sims';
 function libraryItems(cat){return cat==='gain'?shapes.map(f=>({text:f.title+' '+f.type+' '+names[f.id],card:()=>figCard(f)})):[...SIMS.filter(d=>d.cat===cat).map(d=>({text:d.title,card:()=>simCard(d)})),...(cat==='plan'?TOOLCARDS.map(t=>({text:t[1],card:()=>toolCard(t)})):[])]}
 /* The first screenful of the Library is drawn while nothing else is happening, one card at a time, so it arrives with its pictures. */
 function drawAhead(){
@@ -20,15 +29,26 @@ function drawAhead(){
  setTimeout(()=>wait(next),2600);
 }
 drawAhead();
+const SIDES={sims:['Simulations',()=>window.TraceSims.CATS,libraryItems],formulas:['Formulas',()=>FORMULAS.CHAPTERS,formulaItems]};
+function showFormulas(){galSide='formulas';galType='All';galQuery='';route('charts')}
 function renderGallery(){
- library.innerHTML='<h1 tabindex="-1">Library</h1><label for="gal-query" class="visually-hidden">Find a simulation</label><input id="gal-query" type="search" placeholder="Find a simulation"><div class="filters shorts"></div><div id="gal-list"></div>';
+ galSide=isChapter(galType)?'formulas':galType==='All'?galSide:'sims';
+ library.innerHTML='<h1 tabindex="-1">Library</h1><div class="labTabs shorts galSides" role="group" aria-label="Library"></div><label for="gal-query" class="visually-hidden">Find a simulation or a formula</label><input id="gal-query" type="search" placeholder="Find a simulation or a formula"><div class="filters shorts"></div><div id="gal-list"></div>';
  const input=q('#gal-query');input.value=galQuery;input.oninput=()=>{galQuery=input.value;drawGallery()};
- for(const [k,t] of [['All','All'],...window.TraceSims.CATS]){const n=k==='All'?window.TraceSims.CATS.reduce((a,c)=>a+libraryItems(c[0]).length,0):libraryItems(k).length;const b=button('',()=>{if(galType===k)return;choreo?.stop('gallery');const redrawList=()=>{galType=k;drawGallery();choreo?.list('gallery-rows',all('.galleryRow',library).slice(0,14))};choreo?choreo.resize(q('#gal-list'),redrawList):redrawList()},'chartType');b.dataset.type=k;b.append(node('strong','',t),node('small','',String(n)));q('.filters').append(b)}
- drawGallery();
+ for(const [k,[t]] of Object.entries(SIDES)){const b=button(t,()=>{if(galSide!==k)changeList(()=>{galSide=k;galType='All';chips();drawGallery()})});b.dataset.side=k;q('.galSides',library).append(b)}
+ chips();drawGallery();
+}
+function changeList(fn){choreo?.stop('gallery');const go=()=>{fn();choreo?.list('gallery-rows',all('.galleryRow',library).slice(0,14))};choreo?choreo.resize(q('#gal-list'),go):go()}
+function chips(){
+ const [,cats,items]=SIDES[galSide],row=q('.filters',library);row.replaceChildren();row.scrollLeft=0;
+ for(const [k,t] of [['All','All'],...cats()]){const n=k==='All'?cats().reduce((a,c)=>a+items(c[0]).length,0):items(k).length;const b=button('',()=>{if(galType!==k)changeList(()=>{galType=k;drawGallery()})},'chartType');b.dataset.type=k;b.append(node('strong','',t),node('small','',String(n)));row.append(b)}
 }
 function drawGallery(){
  choreo?.stop('reveal'); /* cards are reused: one still waiting to scroll into view would stay invisible in the new list */
- all('[data-type]',library).forEach(b=>mark(b,b.dataset.type===galType));const list=q('#gal-list'),find=galQuery.trim().toLowerCase();list.replaceChildren();
- for(const [k,t] of window.TraceSims.CATS){if(galType!=='All'&&galType!==k)continue;let items=libraryItems(k).filter(i=>(i.text+' '+t).toLowerCase().includes(find));if(!items.length)continue;if(k==='gain'&&galType==='All'&&!find)items=[{card:()=>gainCard(shapes.length)}];const s=node('section','simGroup'),g=node('div','simGrid');s.append(node('h2','',t));g.append(...items.map(i=>i.card()));s.append(g);list.append(s)}
- if(!list.children.length)list.append(node('p','quiet','Nothing matches.'),button('Show all charts',()=>{galType='All';galQuery='';q('#gal-query').value='';drawGallery();q('#gal-query').focus()}));
+ all('[data-type]',library).forEach(b=>mark(b,b.dataset.type===galType));all('[data-side]',library).forEach(b=>mark(b,b.dataset.side===galSide));
+ const list=q('#gal-list'),find=flat(galQuery).split(/\s+/).filter(Boolean),other=galSide==='sims'?'formulas':'sims';list.replaceChildren();
+ /* A search looks on both sides: this one first, then the other. */
+ for(const side of find.length&&galType==='All'?[galSide,other]:[galSide]){const [,cats,itemsOf]=SIDES[side];
+  for(const [k,t] of cats()){if(galType!=='All'&&galType!==k)continue;const name=flat(t);let items=itemsOf(k).filter(i=>{const x=flat(i.text)+' '+name;return find.every(w=>x.includes(w))});if(!items.length)continue;if(k==='gain'&&galType==='All'&&!find.length)items=[{card:()=>gainCard(shapes.length)}];const s=node('section','simGroup'),g=node('div','simGrid');s.append(node('h2','',t));g.append(...items.map(i=>i.card()));s.append(g);list.append(s)}}
+ if(!list.children.length)list.append(node('p','quiet','Nothing matches.'),button('Show all',()=>{galType='All';galQuery='';q('#gal-query').value='';drawGallery();q('#gal-query').focus()}));
 }
