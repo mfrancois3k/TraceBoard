@@ -335,6 +335,8 @@ function draw(t) {
   if (t.op === '-') return el('mrow', draw(a), op('−'), wrap(b, 2));
   if (t.op === '*') { const end = n => n.op === '*' ? end(n.a[1]) : n, start = n => n.op === '*' || n.op === '^' ? start(n.a[0]) : n, gap = el('mspace'); gap.setAttribute('width', '.18em'); const tie = start(b).op === 'num' || wordy(end(a)) || wordy(start(b)) || (end(a).op === '/' && b.op === '/') ? op('·') : gap; return el('mrow', wrap(a, 2), tie, wrap(b, 2)); }
   if (t.op === '/') return el('mfrac', draw(a), draw(b));
+  /* the power of a name with small letters stands above them */
+  if (t.op === '^' && a.op === 'name') { const n = letters(a.v); if (n.localName === 'msub') return el('msubsup', ...n.childNodes, draw(b)); }
   if (t.op === '^') return el('msup', a.op === '/' || a.op === '^' ? held(draw(a), tall(a)) : wrap(a, 5), draw(b));
   if (t.v === 'sqrt') return el('msqrt', draw(a)); if (t.v === 'exp') return el('msup', el('mi', 'e'), draw(a));
   const m = /^(log)(\d+)$/.exec(t.v), f = m ? el('msub', word(m[1]), el('mn', m[2])) : word(t.v);
