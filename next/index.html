@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-PHlB5X6Q4iL+e2NAxO0hT4e6YwZKFVtj3rE7HEOvCRE=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-QOnstHwcP9AB96sDqk8t1CQx8akh4IKbTfXS4twB4XQ=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-jEPJvDGPijw44XRa0dT5wbJr8n5UAsFRHrFu4faEZUk=' 'sha256-7fep5n2EAyN8UG/a95YH/6zofbU5Oi0J9ytMxN4U83k=' 'sha256-GGrV5X5Mnc/wu4Hs4ft8ah8iUcPkiprtEmOxTmMnXx4=' 'sha256-ll8eaaW9b30BUlKA7tnlSHvIBDMKElgsXevvRdbNV4w=' 'sha256-HPJdDvvoFL19gQMzM6tazyensFdcnLLbfbNOtPt6+LE=' 'sha256-bIrEJFvJ34GgCSRQlqboYijcg18EEKvX3YbTvaKXxeY=' 'sha256-Kf9glAJwYXRlogBm51ywuc3fPiktA5vBQc4A9fPBeuM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-PHlB5X6Q4iL+e2NAxO0hT4e6YwZKFVtj3rE7HEOvCRE=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-QOnstHwcP9AB96sDqk8t1CQx8akh4IKbTfXS4twB4XQ=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-uwPYUbjvN4ulrMS7mpRm/ywj/m3c5ZLiLTZfw+qnVb4=' 'sha256-7fep5n2EAyN8UG/a95YH/6zofbU5Oi0J9ytMxN4U83k=' 'sha256-GGrV5X5Mnc/wu4Hs4ft8ah8iUcPkiprtEmOxTmMnXx4=' 'sha256-ll8eaaW9b30BUlKA7tnlSHvIBDMKElgsXevvRdbNV4w=' 'sha256-HPJdDvvoFL19gQMzM6tazyensFdcnLLbfbNOtPt6+LE=' 'sha256-bIrEJFvJ34GgCSRQlqboYijcg18EEKvX3YbTvaKXxeY=' 'sha256-Kf9glAJwYXRlogBm51ywuc3fPiktA5vBQc4A9fPBeuM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -2662,7 +2662,8 @@ function scrollDeck(s){
   const roll=n=>window.TraceMicro?window.TraceMicro.count(q('.tc-count b',s),n):q('.tc-count b',s).textContent=n;
   const cards=all('.tc-card',s),on=q('.tc-trace-on',s),headBottom=()=>Math.round(q('.tb-head').offsetHeight+q('.tc-deck-head',s).offsetHeight);
   gs.fromTo(on,{clipPath:'inset(-10% 100% -10% 0%)'},{clipPath:'inset(-10% 0% -10% 0%)',ease:'none',scrollTrigger:{trigger:q('ol',s),start:()=>'top '+(headBottom()+40),endTrigger:cards.at(-1),end:()=>'top '+(headBottom()+60),scrub:.7,invalidateOnRefresh:true}});
-  cards.forEach((c,i)=>{
+  /* One card is prepared per frame while the stack is still out of sight, so Home never pauses for it. */
+  const ready=(c,i)=>{
    const inner=q('.tc-card-in',c),art=q('.tc-tiles',c);
    if(i)gs.fromTo(art,{yPercent:9},{yPercent:0,ease:'none',scrollTrigger:{trigger:c,start:'top bottom',end:()=>'top '+headBottom(),scrub:.5}});
    /* the card's words and charts arrive in turn, and leave in reverse on the way back up */
@@ -2672,7 +2673,9 @@ function scrollDeck(s){
    const next=cards[i+1];if(!next)return;
    gs.to(inner,{scale:1-.022*Math.min(4,cards.length-1-i),ease:'none',scrollTrigger:{trigger:next,start:'top 92%',end:()=>'top '+(headBottom()+20),scrub:.5,invalidateOnRefresh:true}});
    S.create({trigger:next,start:'top 55%',onEnter:()=>roll(i+2),onLeaveBack:()=>roll(i+1)});
-  });
+  };
+  const near=()=>s.getBoundingClientRect().top<innerHeight*1.5;let at=0;
+  const step=()=>{if(live.get('deck')!==ctx||at>=cards.length)return;ctx.add(()=>{do{ready(cards[at],at);at++}while(at<cards.length&&near())});if(at<cards.length)requestAnimationFrame(step);else S.sort()};if(near())step();else{addEventListener('scroll',function on(){if(live.get('deck')!==ctx||at>=cards.length)return removeEventListener('scroll',on);if(near()){removeEventListener('scroll',on);step()}},{passive:true});requestAnimationFrame(step)}
  });
  document.fonts?.ready.then(()=>{if(live.get('deck')===ctx)S.refresh()});
 }

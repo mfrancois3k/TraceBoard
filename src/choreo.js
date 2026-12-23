@@ -138,7 +138,8 @@ function scrollDeck(s){
   const roll=n=>window.TraceMicro?window.TraceMicro.count(q('.tc-count b',s),n):q('.tc-count b',s).textContent=n;
   const cards=all('.tc-card',s),on=q('.tc-trace-on',s),headBottom=()=>Math.round(q('.tb-head').offsetHeight+q('.tc-deck-head',s).offsetHeight);
   gs.fromTo(on,{clipPath:'inset(-10% 100% -10% 0%)'},{clipPath:'inset(-10% 0% -10% 0%)',ease:'none',scrollTrigger:{trigger:q('ol',s),start:()=>'top '+(headBottom()+40),endTrigger:cards.at(-1),end:()=>'top '+(headBottom()+60),scrub:.7,invalidateOnRefresh:true}});
-  cards.forEach((c,i)=>{
+  /* One card is prepared per frame while the stack is still out of sight, so Home never pauses for it. */
+  const ready=(c,i)=>{
    const inner=q('.tc-card-in',c),art=q('.tc-tiles',c);
    if(i)gs.fromTo(art,{yPercent:9},{yPercent:0,ease:'none',scrollTrigger:{trigger:c,start:'top bottom',end:()=>'top '+headBottom(),scrub:.5}});
    /* the card's words and charts arrive in turn, and leave in reverse on the way back up */
@@ -148,7 +149,9 @@ function scrollDeck(s){
    const next=cards[i+1];if(!next)return;
    gs.to(inner,{scale:1-.022*Math.min(4,cards.length-1-i),ease:'none',scrollTrigger:{trigger:next,start:'top 92%',end:()=>'top '+(headBottom()+20),scrub:.5,invalidateOnRefresh:true}});
    S.create({trigger:next,start:'top 55%',onEnter:()=>roll(i+2),onLeaveBack:()=>roll(i+1)});
-  });
+  };
+  const near=()=>s.getBoundingClientRect().top<innerHeight*1.5;let at=0;
+  const step=()=>{if(live.get('deck')!==ctx||at>=cards.length)return;ctx.add(()=>{do{ready(cards[at],at);at++}while(at<cards.length&&near())});if(at<cards.length)requestAnimationFrame(step);else S.sort()};if(near())step();else{addEventListener('scroll',function on(){if(live.get('deck')!==ctx||at>=cards.length)return removeEventListener('scroll',on);if(near()){removeEventListener('scroll',on);step()}},{passive:true});requestAnimationFrame(step)}
  });
  document.fonts?.ready.then(()=>{if(live.get('deck')===ctx)S.refresh()});
 }
