@@ -618,24 +618,19 @@ ${rTail()}`;
 const powerAxes = (p, name) => { p.yTicks([0, .25, .5, .75, 1].map(v => [v, pct(v)])); p.xTicks([4, 10, 30, 100, 300, 1000, 3000, 1e4, 3e4, 1e5, 3e5].filter(v => Math.log(v) <= p.x1 && Math.log(v) >= p.x0).map(v => [Math.log(v), whole(v)]), name); };
 
 /* ---------- 2. sensitivity: what matters most? ---------- */
-/* Gain CV of eight groups over the page's own 100 settings, now and along the three curves, as scripts that print the numbers on the screen. */
-const settings = () => Array.from({ length: E.R }, (_, r) => Array.from(E.U.subarray(r * 8, r * 8 + 8), x => +x.toFixed(5)).join(' ')).join('\n');
+/* Gain CV of eight groups now and along the three curves, as scripts that print the numbers on the screen. */
 const sensPy = o => `import numpy as np
 
 counts, noise, dependence = np.log(${fix(Math.exp(o.counts))}), np.log(${fix(Math.exp(o.noise))}), ${fix(o.dep)}  # group 8 to group 1, and size
 on = ${o.on.map(x => x ? 'True' : 'False').join(', ')}  # counts, noise, dependence
-
-W = np.array("""
-${settings()}
-""".split(), float).reshape(-1, 8)  # the page's 100 settings: weights of the 8 groups
 
 def gain_cv(counts, noise, dependence):
     line = np.arange(8) / 7; p = np.exp(counts * line); n = 40 * p / p.sum(); s2 = np.exp(2 * noise * line)
     tau = dependence * np.sqrt(s2).mean(); se = np.sqrt(s2 / n)
     M = np.eye(8) + 39 / 40 * tau ** 2 / np.outer(se, se)
     scale = np.sqrt((s2 if on[1] else np.ones(8)) / (n if on[0] else np.ones(8)))
-    v = np.einsum("ri,ij,rj->r", W, np.outer(scale, scale) * (M if on[2] else np.eye(8)), W)
-    return v.std(ddof=1) / v.mean()
+    S = np.outer(scale, scale) * (M if on[2] else np.eye(8)); t = np.trace(S)
+    return np.sqrt(max(0, 2 * ((S * S).sum() / t ** 2 - 1 / 8) / (1 + 2 / 8)))
 
 print("gain CV", f"{gain_cv(counts, noise, dependence):.3f}")
 print("source,value,gain_cv")
@@ -645,17 +640,13 @@ for x in np.linspace(0, .6, 33): print(f"Dependence,{x:.4g},{gain_cv(counts, noi
 `, sensR = o => `counts <- log(${fix(Math.exp(o.counts))}); noise <- log(${fix(Math.exp(o.noise))}); dependence <- ${fix(o.dep)}  # group 8 to group 1, and size
 on <- c(${o.on.map(x => x ? 'TRUE' : 'FALSE').join(', ')})  # counts, noise, dependence
 
-W <- matrix(scan(quiet = TRUE, text = "
-${settings()}
-"), ncol = 8, byrow = TRUE)  # the page's 100 settings: weights of the 8 groups
-
 gain_cv <- function(counts, noise, dependence) {
   line <- (0:7) / 7; p <- exp(counts * line); n <- 40 * p / sum(p); s2 <- exp(2 * noise * line)
   tau <- dependence * mean(sqrt(s2)); se <- sqrt(s2 / n)
   M <- diag(8) + 39 / 40 * tau^2 / outer(se, se)
   scale <- sqrt((if (on[2]) s2 else rep(1, 8)) / (if (on[1]) n else rep(1, 8)))
-  v <- rowSums((W %*% (outer(scale, scale) * (if (on[3]) M else diag(8)))) * W)
-  sd(v) / mean(v)
+  S <- outer(scale, scale) * (if (on[3]) M else diag(8))
+  sqrt(max(0, 2 * (sum(S * S) / sum(diag(S))^2 - 1 / 8) / (1 + 2 / 8)))
 }
 
 cat("gain CV", sprintf("%.3f", gain_cv(counts, noise, dependence)), "\\n")
