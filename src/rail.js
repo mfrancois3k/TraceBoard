@@ -55,11 +55,14 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  function paint(d){
   const t=q('[data-tb-control="'+d.key+'"]',rail);if(!t)return;
   if(d.action){const name=labelText(d.n);if(t.dataset.label!==name){t.dataset.label=name;say(q('.tc-name',t),name);q('.tc-glyph',t).replaceWith(glyph(glyphFor(name)))}t.disabled=d.n.disabled;return}
-  {const m=q('small',t),v=brief(d);if(m.dataset.v!==v){m.dataset.v=v;say(m,v);if(d.range&&m.clientWidth&&m.scrollWidth>m.clientWidth)say(m,brief(d,true))}}t.setAttribute('aria-label',d.name+': '+valueOf(d));t.classList.toggle('tc-off',!!d.sw&&!isOn(d));
+  {const m=q('small',t),v=brief(d);if(m.dataset.v!==v){m.dataset.v=v;delete m.dataset.fit;say(m,v)}}t.setAttribute('aria-label',d.name+': '+valueOf(d));t.classList.toggle('tc-off',!!d.sw&&!isOn(d));
   if(d.range)q('.tc-knob',t).style.transform='translateX('+(fraction(d.range)*100).toFixed(2)+'%)';
   const set=d.radios.length?d.radios.map(r=>r.checked):d.presets.length?d.presets.map(b=>b.getAttribute('aria-pressed')==='true'):null;
   if(set)all('.tc-pip',t).forEach((p,i)=>p.classList.toggle('on',set[i]));
  }
+ /* A value that does not fit its final width shows only its number; the miniature beside it has given way first. */
+ function fit(){const at=rail.clientWidth+' '+rail.classList.contains('tc-tight')+' '+getComputedStyle(rail).fontSize,m=list.filter(d=>d.range).map(d=>[d,q('[data-tb-control="'+d.key+'"] small',rail)]).filter(([,e])=>e?.clientWidth&&e.dataset.fit!==at);for(const [,e] of m){e.dataset.fit=at;say(e,e.dataset.v)}
+  const long=m.filter(([,e])=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05});for(const [d,e] of long)say(e,brief(d,true))}
  function refresh(){
   const source=getSource();if(source!==id){close(false);hush();id=source}
   const active=Boolean((!isActive||isActive())&&!desk.classList.contains('full'));if(!active)close(false);
@@ -97,7 +100,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
     it only grows while a view is open, so nothing jumps during a drag. */
  const native=nativeHost||q('#tb-native',figure),charts=all('.scene .eq,.scene .panel,.labPanel',native);let need=0,needFor='';
  const edge=()=>rail.classList.toggle('tc-end',rail.scrollTop+rail.clientHeight>=rail.scrollHeight-4);rail.addEventListener('scroll',edge,{passive:true});
- function align(){
+ function align(){settle();fit()}
+ function settle(){
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight:''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
   rail.classList.remove('tc-tight','tc-roll');rail.style.height='auto';let own=rail.offsetHeight;
@@ -109,7 +113,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  }
  /* asking for the answer may itself redraw it, so that change is not news */
  const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});
- const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(align);
+ const pair=new ResizeObserver(()=>align());[native,...charts].forEach(e=>pair.observe(e));document.fonts?.ready.then(()=>{all('small[data-fit]',rail).forEach(e=>delete e.dataset.fit);align()});
  function act(d){const t=q('[data-tb-control="'+d.key+'"]',rail);d.n.click();refresh();if(t?.isConnected)t.focus({preventScroll:true})}
  const soon=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})};
  new MutationObserver(soon).observe(controls,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-checked','aria-pressed','hidden','disabled']});
