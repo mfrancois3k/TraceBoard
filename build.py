@@ -264,7 +264,7 @@ sub("  current=saved.current;\n","  current=saved.current;if(isSim((saved.hash||
 sub("screen==='lab'?q('h1',labHost):","screen==='lab'?q('h1',labHost):screen==='sim'?q('h1',simHost):")
 sub("precision=null, lab2=null,","precision=null, lab2=null, sims=null, simId='averages',")
 sub("lab2=window.TraceLab.mount(labHost,{choreo,open:k=>open(k)});","""lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab-')){lab2.load(k.slice(4),state);return}if(!isSim(k))return open(k);openSim(k.slice(4));if(state)sims.restore(simId,state)}});
-sims=window.TraceSims.mount(simHost,{choreo,back:()=>route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}window.TraceFormula.host(state=>{openSim('formula');sims.restore('formula',state)});{const f=anchor.startsWith('#formula-')&&window.TraceFormula.state(anchor.slice(9));if(f){simId='formula';screen='sim';sims.restore('formula',f)}}""")
+sims=window.TraceSims.mount(simHost,{choreo,back:k=>k==='formula'&&galSide!=='formulas'?showFormulas():route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}window.TraceFormula.host(state=>{openSim('formula');sims.restore('formula',state)});{const f=anchor.startsWith('#formula-')&&window.TraceFormula.state(anchor.slice(9));if(f){simId='formula';screen='sim';sims.restore('formula',f)}}""")
 sub("function routeFromHash(){","""const SIMS=window.TraceSims.LIB,isSim=k=>k.startsWith('sim-')&&SIMS.some(d=>d.id===k.slice(4));
 function openSim(k){simId=k;route('sim');q('h1',simHost).focus({preventScroll:true})}
 function routeFromHash(){""")
