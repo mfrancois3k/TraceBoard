@@ -13,6 +13,13 @@ function toolCard([k,t]){let b=libraryCards.get('tool-'+k);if(b)return b;b=butto
 function figCard(f){const b=button('',()=>{choreo?.carry(q('img',b));open(f.id,f.key)},'galleryRow simCard');b.dataset.fig=f.key;const p=node('span','simPic'),pic=node('picture'),d=node('source'),im=new Image();d.srcset='assets/t-'+f.key+'-dark.webp';d.media='(prefers-color-scheme: dark)';im.src='assets/t-'+f.key+'-light.webp';im.alt='';im.loading='lazy';im.decoding='async';pic.append(d,im);p.append(pic);b.append(p,node('strong','',f.title));return b}
 function gainCard(n){const f=shapes[0],b=figCard(f),c=b.cloneNode(true);delete c.dataset.fig;c.dataset.set='gain';q('strong',c).textContent=n+' gain CV charts';c.addEventListener('click',()=>{q('.filters [data-type=gain]',library).click();q('.filters [data-type=gain]',library).focus({preventScroll:true});scrollTo({top:0,behavior:'instant'})});return c}
 function libraryItems(cat){return cat==='gain'?shapes.map(f=>({text:f.title+' '+f.type+' '+names[f.id],card:()=>figCard(f)})):[...SIMS.filter(d=>d.cat===cat).map(d=>({text:d.title,card:()=>simCard(d)})),...(cat==='plan'?TOOLCARDS.map(t=>({text:t[1],card:()=>toolCard(t)})):[])]}
+/* The first screenful of the Library is drawn while nothing else is happening, one card at a time, so it arrives with its pictures. */
+function drawAhead(){
+ const todo=window.TraceSims.CATS.slice(0,4).flatMap(([k])=>libraryItems(k)).slice(0,16),wait=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:700}):setTimeout(()=>f({didTimeout:true}),300),bench=node('div','simGrid drawAhead');bench.setAttribute('aria-hidden','true');bench.inert=true;
+ const next=t=>{if(!todo.length||screen==='charts'){bench.remove();return}if(!t.didTimeout&&t.timeRemaining()<8||document.hidden||document.querySelector('.tc-ghost,.tc-flight'))return void setTimeout(()=>wait(next),120);const c=todo.shift().card();if(!c.pic&&!c.isConnected&&(c.sim||c.dataset.tool)){document.body.append(bench);bench.append(c);try{c.pic=c.sim?window.TraceSims.thumb(q('.simPic',c),c.sim):window.TraceLab.thumb(q('.simPic',c),c.dataset.tool);c.pic.frame(16)}catch(err){console.error(err)}c.remove();bench.remove()}wait(next)};
+ setTimeout(()=>wait(next),2600);
+}
+drawAhead();
 function renderGallery(){
  library.innerHTML='<h1 tabindex="-1">Library</h1><label for="gal-query" class="visually-hidden">Find a simulation</label><input id="gal-query" type="search" placeholder="Find a simulation"><div class="filters shorts"></div><div id="gal-list"></div>';
  const input=q('#gal-query');input.value=galQuery;input.oninput=()=>{galQuery=input.value;drawGallery()};
