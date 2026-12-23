@@ -251,26 +251,26 @@ sub("rememberEntry();mode='chart';motion?.reset('drift-lanes');","holdDesk();rem
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
 sub("window.TraceLab = Object.freeze(","window.TraceLab = Object.freeze(")
-i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>\n<script>\n"+rd('fit.js')+"</script>\n<script>\n"+rd('goal.js')+"</script>\n<script>\n"+rd('simcode.js')+"</script>"+s[j:]
+i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>\n<script>\n"+rd('fit.js')+"</script>\n<script>\n"+rd('goal.js')+"</script>\n<script>\n"+rd('simcode.js')+"</script>"+"".join("\n<script>\n"+rd(f)+"</script>" for f in ('formulas.js','formula.js') if (R/'src'/f).exists())+s[j:]
 sub("labHost.hidden=true;main.prepend(land,desk,library,labHost);","const simHost=node('section');labHost.hidden=simHost.hidden=true;main.prepend(land,desk,library,labHost,simHost);")
 sub("['charts','Charts'],['lab','Lab']]","['charts','Library'],['lab','Lab']]")
 sub("screen==='charts'?'#charts':screen==='lab'?'#lab'","screen==='charts'?'#charts':screen==='sim'?'#sim-'+simId:screen==='lab'?'#lab'")
 sub("charts:library,lab:labHost}[screen]","charts:library,lab:labHost,sim:simHost}[screen]")
 sub("labHost.hidden=s!=='lab';","labHost.hidden=s!=='lab';simHost.hidden=s!=='sim';")
 sub("if(s==='lab')lab2.enter();else lab2?.leave();","if(s==='lab')lab2.enter();else lab2?.leave();if(s==='sim')sims.enter(simId);else sims?.leave();")
-sub("else if(k==='lab')route('lab');\n","else if(k==='lab')route('lab');else if(isSim(k)){simId=k.slice(4);route('sim')}\n")
+sub("else if(k==='lab')route('lab');\n","else if(k==='lab')route('lab');else if(isSim(k)){simId=k.slice(4);route('sim')}else if(k.startsWith('formula-')&&!window.TraceFormula.open(k.slice(8)))route('charts');\n")
 sub("'charts','lab'].includes(saved.screen)","'charts','lab','sim'].includes(saved.screen)")
 sub("  current=saved.current;\n","  current=saved.current;if(isSim((saved.hash||'').slice(1)))simId=saved.hash.slice(5);\n")
 sub("screen==='lab'?q('h1',labHost):","screen==='lab'?q('h1',labHost):screen==='sim'?q('h1',simHost):")
 sub("precision=null, lab2=null,","precision=null, lab2=null, sims=null, simId='averages',")
 sub("lab2=window.TraceLab.mount(labHost,{choreo,open:k=>open(k)});","""lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab-')){lab2.load(k.slice(4),state);return}if(!isSim(k))return open(k);openSim(k.slice(4));if(state)sims.restore(simId,state)}});
-sims=window.TraceSims.mount(simHost,{choreo,back:()=>route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}""")
+sims=window.TraceSims.mount(simHost,{choreo,back:k=>k==='formula'&&galSide!=='formulas'?showFormulas():route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}window.TraceFormula.host(state=>{openSim('formula');sims.restore('formula',state)});{const f=anchor.startsWith('#formula-')&&window.TraceFormula.state(anchor.slice(9));if(f){simId='formula';screen='sim';sims.restore('formula',f)}}""")
 sub("function routeFromHash(){","""const SIMS=window.TraceSims.LIB,isSim=k=>k.startsWith('sim-')&&SIMS.some(d=>d.id===k.slice(4));
 function openSim(k){simId=k;route('sim');q('h1',simHost).focus({preventScroll:true})}
 function routeFromHash(){""")
 i=s.index("function renderGallery(){");j=s.index("function focusGalleryPreview(){");k=s.index("function drawGallery(){");e=s.index("const query=q('#tb-query'),results=q('#tb-results');")
 s=s[:i]+rd('library.js')+s[e:]
-sub(" rows.sort((a,b)=>Number("," SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
+sub(" rows.sort((a,b)=>Number("," FORMULAS.LIST.filter(e=>formulaText(e).includes(flat(k))).forEach(e=>rows.push([e.name+' · '+chapterOf(e),()=>openFormula(e.id)]));\n SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
 # --- keyboard, names and contrast
 sub('<h2 id="tb-title" tabindex="-1">','<h2 id="tb-title" aria-level="1" tabindex="-1">')
 sub("(l + .05) / .0593 > 1.05 / (l + .05) ? '#191919' : '#ffffff'","(l + .05) / .05 > 1.05 / (l + .05) ? '#000000' : '#ffffff'")
