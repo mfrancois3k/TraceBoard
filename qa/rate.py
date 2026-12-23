@@ -1,6 +1,6 @@
 # Independent answers for yes/no plans (whole studies simulated in NumPy, analysed with SciPy's t) and high ICCs (SciPy): python3 qa/rate.py > qa/rate.json
 import json, math
-from plan import BASE, sizes, power as mean_power, stats, np
+from plan import BASE, near, sizes, power as mean_power, stats, np
 from fractions import Fraction
 # yes/no: the settings and the number of areas to simulate
 YES=[(dict(p1=.3,p2=.2),58),(dict(p1=.3,p2=.9,icc=.4,m=20),10),(dict(p1=.05,p2=.6,icc=.1,m=20),4),(dict(p1=.05,p2=.6,icc=.1,m=20),6),(dict(p1=.5,p2=.35,m=20,gone=.1,miss=.2),58),(dict(p1=.3,p2=.1,v=1.4,m=12,icc=.02,gone=.1,miss=.2),56),(dict(p1=.95,p2=.8,icc=.3,m=8,goal=.9),74),(dict(p1=.99,p2=.6,icc=.7,m=2),16),(dict(p1=.02,p2=.005,icc=.05,m=50),200),(dict(p1=.02,p2=.01,icc=.01,m=50),360),(dict(p1=.5,p2=.1,icc=.1,**{'from':[200,200]+[5]*22}),16)]
@@ -31,5 +31,5 @@ for x,K in BOTH:
 for x in SETS:
     q={**BASE,**x};L=sizes(q);s=K=2 if q['kind']=='between' else 1
     while mean_power(q,L,K)[0]<q['goal']: K+=s
-    out.append([q,K,round(float(mean_power(q,L,K)[0]),7)])
+    out.append([q,K,round(float(mean_power(q,L,K)[0]),7),near(q,L,K)])
 print('[\n'+',\n'.join(json.dumps(o) for o in out)+'\n]')
