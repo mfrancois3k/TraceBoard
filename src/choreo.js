@@ -177,7 +177,7 @@ function land(target){
  /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
  const drawn=all('canvas',target).filter(e=>shown(e)&&e.offsetWidth>60).sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0]||target,o=drawn.getBoundingClientRect(),k=Math.min(o.width/f.b.width,o.height/f.b.height),b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(o.height-k*f.b.height)/2,width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
- const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.16,ease:'power1.out'},.4).call(()=>g.remove(),[],.58)});
+ const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.57,ease:MOVE},0).to(g,{opacity:0,duration:.16,ease:'power1.out'},.4).call(()=>g.remove(),[],.58)});
  if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
 }
 /* Pattern: exit before entrance. A still of the old screen lifts away while the new one arrives. */
