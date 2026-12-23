@@ -42,7 +42,9 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const n=v.match(/[±−+-]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ /* One number, with its sign and its power of ten; of a value that starts with a number it is that one, never a number inside the unit, and a range keeps both ends. */
+ const NUMBER='[±−+-]?\\$?[\\d.,]*\\d(?:e[-−+]?\\d+|\\s*×\\s*10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?[×%°]?',LEADS=new RegExp('^'+NUMBER+'(?:\\s*(?:to|of|in|–)\\s*'+NUMBER+')?'),NUMBERS=new RegExp(NUMBER,'g');
+ const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const first=v.match(LEADS);if(first)return first[0].replace(/(\.\d*?)0+(?=\s*×\s*10)/,'$1').replace(/\.?\s*×\s*(?=10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])/,'×');const n=v.match(NUMBERS);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
