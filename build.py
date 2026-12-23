@@ -279,8 +279,11 @@ sub("min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--t
 sub("const pct = (x, d = 0) => (100 * x).toFixed(d) + '%';",r"""const pct = (x, d = 0) => num(100 * x, d) + '%';
 /* A value someone chose has few digits; one that a drag or a logarithm made has many. */
 const clean = v => { const t = String(+v.toPrecision(12)); return t.replace(/e.*|[-.]/g, '').replace(/^0+/, '').length <= 9; };
+const ROUNDED = new Set();
 /* The text for a value, with the digits its format rounded away put back. */
 function precise(t, v) {
+  /* one that was solved for shows as many digits as its control does, or three when that would say too little; the exact field has them all */
+  if (ROUNDED.has(v)) { const s = +(/\d[\d,]*(?:\.\d+)?/.exec(t)?.[0].replace(/,/g, '') ?? NaN), x = Math.abs(v); if (/×/.test(t) || [1, 100, 60].some(k => Math.abs(s - k * x) <= 5e-3 * k * x)) return t; v = +v.toPrecision(3); }
   const f = [Math.abs(v)]; if (/%/.test(t)) f.unshift(100 * f[0]); if (/ a second$/.test(t)) f.push(60 * f[0]); if (/×/.test(t)) f.push(Math.exp(f[0]));
   for (const m of [...t.matchAll(/(?<![\d.,])\d[\d,]*(?:\.\d+)?/g)].reverse()) { const shown = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, x = f.find(q => Math.abs(q - shown) <= .5000001 * 10 ** -d); if (x == null) continue; const y = +x.toPrecision(12); if (Math.abs(y - shown) < 1e-11 * (1 + y) || !clean(x)) return t; const before = t.slice(0, m.index), sign = v < 0 && !shown && !/[−±]/.test(before) ? '−' : ''; return before.replace(/\$?$/, c => sign + c) + y.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 12 }) + t.slice(m.index + m[0].length); }
   return t;
