@@ -395,3 +395,4 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 @media(min-width:741px){.hero .heroCopy .heroUpload{margin-right:8px}.hero .heroCopy button{vertical-align:middle;margin-top:0;margin-bottom:0}}
 @media(max-width:740px){.hero .heroCopy .tc-view{flex:1 0 100%}.hero .heroCopy{gap:8px!important}.hero .heroCopy button{flex:1 1 0;align-self:stretch;justify-content:center;margin:0}}
 @media(max-width:360px){.hero .heroCopy .heroUpload{gap:6px;padding-inline:6px;white-space:nowrap}}
+.drawAhead{position:fixed!important;left:-4000px;top:0;width:min(1180px,100vw);visibility:hidden;pointer-events:none;contain:strict;height:400px}

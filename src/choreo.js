@@ -177,7 +177,7 @@ function land(target){
  /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
  const drawn=all('canvas',target).filter(e=>shown(e)&&e.offsetWidth>60).sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0]||target,o=drawn.getBoundingClientRect(),k=Math.min(o.width/f.b.width,o.height/f.b.height),b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(o.height-k*f.b.height)/2,width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
- const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.3,ease:'power1.in'},.3).call(()=>g.remove(),[],.62)});
+ const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.16,ease:'power1.out'},.4).call(()=>g.remove(),[],.58)});
  if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
 }
 /* Pattern: exit before entrance. A still of the old screen lifts away while the new one arrives. */
@@ -305,7 +305,7 @@ function hold(host,panel){
 function lab(host,dir,first){
  const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart);
  run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
-  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.34);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
+  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.32,ease:'power1.out'},.47);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
   rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
 }
 window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
