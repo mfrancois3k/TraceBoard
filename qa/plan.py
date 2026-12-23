@@ -21,10 +21,33 @@ def power(q,L,K):
     if A<{'between':3.5,'within':2.5,'dep':1.5}[k]: return 0,A
     if k=='dep': v=A*(M-1);return stats.f.sf(stats.f.ppf(.95,A-1,v)/(1+(M-(Q/M-M)/(A-1))*r/(1-r)),A-1,v),A
     v=A-s;nc=q['d']/math.sqrt((r+(1-r)*H)*2/n if s==2 else (q['tau']**2+(1-r)*H)/A);c=stats.t.ppf(.975,v);return stats.nct.sf(c,v,nc)+stats.nct.cdf(-c,v,nc),A
-if __name__=='__main__':
+# Areas that differ in precision: the sum above gives every area the average precision, so the reference is whole studies, simulated apart from the page.
+def uneven(q): return q['kind']!='dep' and (q['v']>0 or q['miss']>0)
+def trials(q,L,K,N=400000):
+    r=np.random.default_rng(K);s=2 if q['kind']=='between' else 1;n=K//s;n-=math.ceil(Fraction(str(q['gone']))*n);L=np.array(L);i=q['icc'];hit=done=0
+    while done<N:
+        b=min(20000,N-done);m=L[r.integers(len(L),size=(b,s,n))]
+        if s==2: k=r.binomial(m,1-q['miss']);ok=k>0;sd=np.sqrt(i+(1-i)/np.maximum(k,1))
+        else: j=r.binomial(m-m//2,1-q['miss']);k=r.binomial(m//2,1-q['miss']);ok=(j>0)&(k>0);sd=np.sqrt(q['tau']**2+(1-i)*(1/np.maximum(j,1)+1/np.maximum(k,1)))
+        y=r.normal(size=m.shape)*sd;y[:,0]+=q['d'];y=np.where(ok,y,0);c=ok.sum(2);a=y.sum(2)/np.maximum(c,1);w=np.where(ok,(y-a[:,:,None])**2,0).sum((1,2));f=c.sum(1)-s;good=(c>0).all(1)&(f>0);f=np.maximum(f,1);D=a[:,0]-(a[:,1] if s==2 else 0)
+        hit+=(good&(D*D>stats.t.ppf(.975,f)**2*w/f*(1/np.maximum(c,1)).sum(1))).sum();done+=b
+    return hit/N
+def near(q,L,K):
+    s=2 if q['kind']=='between' else 1;return [[k,round(float(trials(q,L,k)),4)] for k in range(K-2*s,K+3*s,s) if k>=2*s] if uneven(q) else None
+# The upper 80% limit of the ICC in a table of area, arm, score with equal areas, and the areas a whole-area plan then needs.
+def limit(path):
+    import csv;d={}
+    for a,g,y in list(csv.reader(open(path)))[1:]: d.setdefault((g,a),[]).append(float(y))
+    m=len(next(iter(d.values())));K=len(d);arm={g:np.mean([y for (h,_),v in d.items() if h==g for y in v]) for g,_ in d}
+    B=sum(m*(np.mean(v)-arm[g])**2 for (g,_),v in d.items())/(K-2);W=sum(((np.array(v)-np.mean(v))**2).sum() for v in d.values())/(K*m-K);x=B/W/stats.f.ppf(.2,K-2,K*m-K)-1
+    top=math.ceil(1000*x/(x+m)-1e-6)/1000;q={**BASE,'icc':top,'m':m};n=4
+    while power(q,[m],n)[0]<q['goal']: n+=2
+    return top,n
+if __name__=='__main__' and len(__import__('sys').argv)>1: print(*limit(__import__('sys').argv[1]))
+elif __name__=='__main__':
     out=[]
     for x in SETS:
         q={**BASE,**x};L=sizes(q);s=K=2 if q['kind']=='between' else 1
         while power(q,L,K)[0]<q['goal']: K+=s
-        p,A=power(q,L,K);out.append([q,K,round(float(A),6),round(float(p),6)])
+        p,A=power(q,L,K);out.append([q,K,round(float(A),6),round(float(p),6),near(q,L,K)])
     print('[\n'+',\n'.join(json.dumps(o) for o in out)+'\n]')
