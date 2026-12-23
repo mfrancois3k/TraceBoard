@@ -17,10 +17,10 @@ function write(q) { // Python text for a tree, with only the brackets it needs
   const t = q.t, k = t[0], put = (r, least) => (LEVEL[r.t[0]] || 9) < least ? `(${write(r)})` : write(r);
   if (fixed(q)) { const v = q({}); if (!Number.isFinite(v) || Math.abs(v) > 1e15) return Number.isNaN(v) ? 'np.nan' : v === Infinity ? 'np.inf' : v === -Infinity ? '(-np.inf)' : v < 0 ? `(${v.toExponential()})` : v.toExponential(); }
   if (k === 'n') return String(t[1]); if (k === 'v') return t[1] === 'pi' || t[1] === 'e' ? 'np.' + t[1] : t[1];
-  if (k === 'f') { const f = t[1], a = t.slice(2).map(write); return f === 'max' || f === 'min' ? a.reduce((x, y) => `np.${f}imum(${x}, ${y})`) : f === 'hypot' ? a.reduce((x, y) => `np.hypot(${x}, ${y})`) : f === 'step' ? `np.heaviside(${a[0]}, 1)` : f === 'round' ? `np.floor(${a[0]} + 0.5)` : f === 'erf' ? `erf(${a[0]})` : `np.${FN[f] || f}(${a.join(', ')})`; }
+  if (k === 'f') { const f = t[1], a = t.slice(2).map(write); return f === 'max' || f === 'min' ? a.reduce((x, y) => `np.${f}imum(${x}, ${y})`) : f === 'hypot' ? a.reduce((x, y) => `np.hypot(${x}, ${y})`) : f === 'step' ? `np.heaviside(${a[0]}, 1)` : f === 'round' ? `np.floor(${a[0]} + 0.5)` : f === 'erf' ? `erf(${a[0]})` : f === 'factorial' ? `gamma(${a[0]} + 1)` : `np.${FN[f] || f}(${a.join(', ')})`; }
   return k === 'neg' ? '-' + put(t[1], 3) : k === '^' ? `${put(t[1], 5)} ** ${put(t[2], 3)}` : `${put(t[1], LEVEL[k])} ${k} ${put(t[2], LEVEL[k] + 1)}`;
 }
-const typed = f => write(f.tree);
+const typed = f => write(f.tree), special = t => { const k = ['erf', 'gamma'].filter(q => new RegExp(`\\b${q}\\(`).test(t)); return k.length ? `from scipy.special import ${k.join(', ')}\n` : ''; };
 
 /* ---------- pieces shared by several scripts ---------- */
 const SHOW = `def show(x, places):
@@ -418,7 +418,7 @@ print(f"one lap takes {show(size**1.5, 2)} years, from {show(size * (1 - eccentr
 
 import numpy as np
 from scipy.integrate import quad
-${/\berf\(/.test(typed(s.F)) ? 'from scipy.special import erf\n' : ''}
+${special(typed(s.F))}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
 
@@ -436,7 +436,7 @@ print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: 
 
 import numpy as np
 from scipy.integrate import solve_ivp
-${/\berf\(/.test(typed(s.F) + typed(s.G)) ? 'from scipy.special import erf\n' : ''}
+${special(typed(s.F) + typed(s.G))}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
 start = ${list(s.o)}
@@ -675,7 +675,7 @@ const whole = n => Math.round(n).toLocaleString('en-US'), UP = '⁰¹²³⁴⁵�
 const parse = t => +t.replace(/−/g, '-').replace(/,/g, '').replace(/ × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (_, e) => 'e' + [...e].map(c => c === '⁻' ? '-' : UP.indexOf(c)).join(''));
 
 /* ---------- a simulation fitted to data: the same least squares, by SciPy ---------- */
-const abc = D => D.names.filter(k => 'abc'.includes(k)), erfUse = (...F) => F.some(f => /\berf\(/.test(typed(f))) ? 'from scipy.special import erf\n' : '', FITTED = {
+const abc = D => D.names.filter(k => 'abc'.includes(k)), erfUse = (...F) => special(F.map(typed).join()), FITTED = {
   enzyme: () => ['x, km, top_speed', '    return top_speed * x / (km + x)'],
   dose: D => ['t, half_life, volume, absorb', `    clear = np.log(2) / half_life
     level = np.zeros_like(t)
@@ -697,17 +697,19 @@ const abc = D => D.names.filter(k => 'abc'.includes(k)), erfUse = (...F) => F.so
     run = solve_ivp(rates, (time[0], time[-1]), [x_start${both ? ', y_start' : ''}], method="DOP853", dense_output=True, rtol=1e-10, atol=1e-11 * abs(y).max())
     return ${D.two ? 'run.sol(time)[:2].ravel()' : 'run.sol(time)[0]'}`, 'from scipy.integrate import solve_ivp\n' + erfUse(D.F, D.G)]; }
 };
+const digitsAt = (x, shown) => `show(${x}, ${(shown.split('.')[1] || '').replace('%', '').length})`;
 function fitted(s) {
   const { data: D } = s, { r } = D, T = window.TraceFit, M = T.FITS[s.d.id], P = M.pars(D), low = t => t.length > 2 ? t[0].toLowerCase() + t.slice(1) : t, says = (x, v) => digits(x, v, 4), moved = r.best && !T.atBest(D), miss = T.missOf(M, D), three = (x, v) => digits(x, v, 3), plainRows = `${wrap(D.rows.map(q => list(q.map(v => v ?? NaN)).replace(/NaN/g, 'np.nan')), D.two ? 2 : 3)}`;
   if (!r.best) throw new Error(r.fail || 'There is no fit to these data');
   const table = `# ${D.cols.map(c => c.replace(/[\r\n]+/g, ' ')).join(', ')}\n${D.two ? 'x, *y' : 'x, y'} = np.array([\n${plainRows}\n]).T\n${D.two ? 'y = np.concatenate(y)\nkeep = np.isfinite(y)  # leaves out gaps in either column\n' : ''}`, Y = D.two ? 'y[keep]' : 'y', N = D.two ? 'keep.sum()' : 'len(x)', at = q => D.two ? `curve(x, *${q})[keep]` : `curve(x, *${q})`, lines = [];
   const others = P.slice(1).map(([, name], j) => { const i = j + 1; return r.loose[i] ? `print("${low(name)} not pinned down")` : `print("${low(name)}", ${says(`best[${i}]`, r.best[i])}, "from", ${says(`best[${i}] - half[${i}]`, r.best[i] - r.half[i])}, "to", ${says(`best[${i}] + half[${i}]`, r.best[i] + r.half[i])})`; }), error = `print("residual error", ${three('error', r.rse)})`, main = `print("95% interval", ${says('best[0] - half[0]', r.best[0] - r.half[0])}, "to", ${says('best[0] + half[0]', r.best[0] + r.half[0])})`;
-  if (moved) lines.push(`settings = ${list(D.q)}  # as set on the page`, `print(${says('settings[0]', D.q[0])}, "${low(P[0][1])}, as set")`, `print("residual error", ${three(`np.sqrt(np.sum((${Y} - ${M.line ? '(settings[0] * x + settings[1])' : at('settings')}) ** 2) / (${N} - ${P.length}))`, miss)}, "as set")`, '');
+  const explained = (q, v, end) => `print(${digitsAt(`100 * max(0, 1 - np.sum((${Y} - ${at(q)}) ** 2) / np.sum((${Y} - np.mean(${Y})) ** 2))`, T.share(v))} + "%", "of the variation explained${end}")`;
+  if (moved) lines.push(`settings = ${list(D.q)}  # as set on the page`, ...(T.headed(M, r) ? [explained('settings', T.shareOf(M, D), ', as set')] : []), `print(${says('settings[0]', D.q[0])}, "${low(P[0][1])}, as set")`, `print("residual error", ${three(`np.sqrt(np.sum((${Y} - ${M.line ? '(settings[0] * x + settings[1])' : at('settings')}) ** 2) / (${N} - ${P.length}))`, miss)}, "as set")`, '');
   if (M.line) return `import numpy as np\nfrom scipy import stats\n\n${table}\n${lines.join('\n')}\nfit = stats.linregress(x, y)\nbest = [fit.slope, fit.intercept]\nhalf = stats.t.ppf(0.975, len(x) - 2) * np.array([fit.stderr, fit.intercept_stderr])\nerror = np.sqrt(np.sum((y - y.mean() - fit.slope * (x - x.mean())) ** 2) / (len(x) - 2))\nprint(${says('best[0]', r.best[0])}, "slope${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\nprint("p", ${r.p < .001 ? 'f"{fit.pvalue:.2g}"' : 'show(fit.pvalue, 3)'})\n${error}\n`;
   const [args, body, more = ''] = FITTED[s.d.id](D), head = `${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'import warnings\n\n' : ''}import numpy as np\nfrom scipy import stats\nfrom scipy.optimize import curve_fit\n${more}\n${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'warnings.filterwarnings("ignore")  # a trial value may give nan on the way\n' : ''}${table}\ndef curve(${args}):\n${body}\n\n`;
-  if (r.fail || r.loose[0]) return `${head}${lines.join('\n')}\nbest = ${list(r.best)}  # the closest the page came\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - ${P.length}))\nprint("${r.fail ? 'No fit' : 'Not pinned down'}")\nprint("${r.fail || 'many values fit equally well'}")\n${error}\nprint("spread of the data", ${three(`np.std(${Y}, ddof=1)`, r.sd)})\n`;
-  const start = r.best.map(v => +v.toPrecision(3)), two = (f, a, b) => D.two ? `lambda x, *q: curve(x, *q)[keep]` : 'curve';
-  return `${head}start = ${list(start)}  # near the answer; least squares finds the rest\n${lines.join('\n')}\nbest, cov = curve_fit(${two()}, x, ${Y}, p0=start, ${/solve_ivp/.test(body) ? 'method="trf", jac="3-point", diff_step=1e-4, x_scale="jac"' : 'maxfev=5000'}, ftol=1e-12, xtol=1e-12)${r.loose.some(Boolean) ? '\n# One value is not pinned down, so these intervals can differ a little between programs' : ''}\nhalf = stats.t.ppf(0.975, ${N} - len(best)) * np.sqrt(np.diag(cov))\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - len(best)))\nprint(${says('best[0]', r.best[0])}, "${low(P[0][1])}${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\n${error}\n`;
+  if (r.fail || r.rival || r.loose[0]) return `${head}${lines.join('\n')}\nbest = ${list(r.best)}  # the closest the page came\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - ${P.length}))\nprint("${r.fail ? 'No fit' : 'Not pinned down'}")\nprint("${r.fail || (r.rival ? 'two different curves fit equally well' : 'many values fit equally well')}")\n${error}\n${r.rival ? `other = ${list(r.rival)}\nprint("${low(P[T.apartAt(r)][1])}", ${[['best', r.best], ['other', r.rival]].sort((a, b) => a[1][T.apartAt(r)] - b[1][T.apartAt(r)]).map(([n, q]) => says(`${n}[${T.apartAt(r)}]`, q[T.apartAt(r)])).join(', "or", ')})\nprint("the other one, residual error", ${three(`np.sqrt(np.sum((${Y} - ${at('other')}) ** 2) / (${N} - ${P.length}))`, T.missOf(M, { ...D, q: r.rival }))})\n` : ''}print("spread of the data", ${three(`np.std(${Y}, ddof=1)`, r.sd)})\n`;
+  const near = T.missOf(M, { ...D, q: r.best }), start = [3, 4, 5, 6, 8, 10, 13].map(d => r.best.map(v => +v.toPrecision(d))).find(q => T.missOf(M, { ...D, q }) ** 2 < near ** 2 + .01 * r.sd ** 2) || r.best, two = (f, a, b) => D.two ? `lambda x, *q: curve(x, *q)[keep]` : 'curve';
+  return `${head}start = ${list(start)}  # near the answer; least squares finds the rest\n${lines.join('\n')}\nbest, cov = curve_fit(${two()}, x, ${Y}, p0=start, ${/solve_ivp/.test(body) ? 'method="trf", jac="3-point", diff_step=1e-4, x_scale="jac"' : 'maxfev=5000'}, ftol=1e-12, xtol=1e-12)${r.loose.some(Boolean) ? '\n# One value is not pinned down, so these intervals can differ a little between programs' : ''}\nhalf = stats.t.ppf(0.975, ${N} - len(best)) * np.sqrt(np.diag(cov))\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - len(best)))\n${T.headed(M, r) ? explained('best', r.r2, moved ? ' at the best fit' : '') + '\n' : ''}print(${says('best[0]', r.best[0])}, "${low(P[0][1])}${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\n${error}\n`;
 }
 
 /* The same script for the kept setting: a stand-in with the same data, seed and answer. */

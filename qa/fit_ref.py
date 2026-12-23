@@ -60,6 +60,13 @@ f=lambda x,a,b,c:a*b*x+c; x=np.linspace(0,5,12); add('a b x','equation',f,[1,1,1
 x=np.linspace(0,5,12); f=lambda x,a,b,c:a*x*x+b*x+c; add('parabola','equation',f,[1,1,1],x,f(x,-1.2,3,4)+R.normal(0,.2,12),eq='a x^2 + b x + c')
 f=lambda x,a:0*x+a; add('mean','equation',f,[1],x,7+R.normal(0,.2,12),eq='a')
 f=lambda x,a,b:a*np.sqrt(x-b); x=np.linspace(10,20,12); add('ends in range','equation',f,[2,5],x,f(x,2,7)+R.normal(0,.05,12),eq='a sqrt(x - b)')
+# waves read at even steps, where many fast ones pass through the same points: the slow one is the answer. SciPy starts from the truth.
+sc=lambda x,a,b,c:a*np.sin(b*x)+c; sp=lambda x,a,b,c:a*np.sin(b*x+c); h=np.arange(25.); pi=np.pi
+for n,eq,f,q,x,sd in [('wave hourly','a*sin(b*x)+c',sc,(3,.2618,10),h,.3),('wave phase','a*sin(b*x+c)',sp,(3,.2618,1),h,.3),('wave .9','a*sin(b*x)+c',sc,(3,.9,1),h,.3),('wave cos','a*cos(b*x)+c',lambda x,a,b,c:a*np.cos(b*x)+c,(3,.5,1),h,.3),
+  ('wave 1.4','a*sin(b*x+c)',sp,(3,1.4,1),h,.3),('wave half steps','a*sin(b*x)+c',sc,(3,1,1),h/2,.3),('wave on the page','a sin(b x) + c x',lambda x,a,b,c:a*np.sin(b*x)+c*x,(2,1.5,.3),np.arange(12.),.2),('wave weekly','a*sin(b*x+c)',sp,(3,2*pi/7,1),np.arange(40.),.3),
+  ('wave weekly gaps','a*sin(2*pi*x/b)+c',lambda x,a,b,c:a*np.sin(2*pi*x/b)+c,(3,7,20),np.sort(R.choice(90,50,replace=False)),.6),('wave turns','a*sin(2*pi*b*x)+c',lambda x,a,b,c:a*np.sin(2*pi*b*x)+c,(3,1/24,10),np.arange(72.),.6),('wave near the limit','a*sin(b*x)+c',sc,(3,2.9,1),h,.3),
+  ('wave uneven','a*sin(b*x)+c',sc,(3,.7,1),np.sort(R.uniform(0,24,30)),.4),('wave uneven fast','a*sin(b*x)+c',sc,(3,9.3,1),np.sort(R.uniform(0,24,60)),.3),('wave fast','a*sin(b*x+c)',sp,(3,60,2),np.linspace(0,10,500),.4),('wave very fast','a*sin(b*x)+c',sc,(3,250.37,1),np.linspace(0,10,2000),.4),
+  ('wave damped','a*exp(-b*x)*sin(c*x)',lambda x,a,b,c:a*np.exp(-b*x)*np.sin(c*x),(4,.1,.8),np.arange(30.),.1),('wave squared','a*sin(b*x)^2+c',lambda x,a,b,c:a*np.sin(b*x)**2+c,(3,.4,1),np.arange(30.),.2)]: add(n,'equation',f,q,x,f(x,*q)+R.normal(0,sd,len(x)),eq=eq)
 def mdl(F,n,two=False):
     def f(t,*q):
         s=solve_ivp(lambda t,y:F(t,y,q),(t[0],t[-1]),q[n:] if len(q)>n+1 else [q[n],0],t_eval=t,rtol=1e-10,atol=1e-12,method='LSODA')
