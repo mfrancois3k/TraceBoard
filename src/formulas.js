@@ -14,12 +14,12 @@ function add(ch, id, name, lines, unit, inputs, check, source, also, more) {
 const R = ['Gas constant', 'J/mol/K', true];
 
 /* Precision and samples */
-add('precision', 'standard-error', 'Standard error of a mean', `sd = 10 ± 10%
+add('precision', 'standard-error', 'Standard error of a mean', `sd = 10 ± 14%
   n = 25
   SE = sd / sqrt(n)`, '', { sd: ['Standard deviation', '', 1, 40], n: ['Sample size', 'records', 2, 500] }, 2,
   ['OpenStax, Introductory Statistics 2e, 7.1', OS + 'introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages'], 'SEM uncertainty of the average sampling error precision', { usual: 'Independent records' });
 add('precision', 'margin', '95% margin of a mean', `z = 1.96
-  sd = 10 ± 10%
+  sd = 10 ± 14%
   n = 25
   margin = z * sd / sqrt(n)`, '', { z: ['Normal value for 95%', '', true], sd: ['Standard deviation', '', 1, 40], n: ['Sample size', 'records', 2, 500] }, 3.92,
   ['NIST/SEMATECH e-Handbook, 7.2.2.2', 'https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm'], 'confidence interval half width margin of error CI', { approx: true, usual: 'Large samples; small ones need t' });
@@ -43,11 +43,11 @@ add('precision', 'effective-sample', 'Effective sample size', `N = 600
   deff = 1 + (m - 1) * ICC
   n_eff = N / deff`, 'records', { N: ['Records in all', 'records', 20, 5000], m: ['Records in each area', 'records', 2, 200], ICC: ['Share of variance between areas', '', 0, 1] }, 244.8979592,
   ['Cochrane Handbook, chapter 23', 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23'], 'cluster clustering ESS intraclass correlation ICC', { approx: true, usual: 'Areas of similar size' });
-add('precision', 'se-proportion', 'Standard error of a proportion', `p = 30% ± 4%
+add('precision', 'se-proportion', 'Standard error of a proportion', `p = 30% ± 4.6%
   n = 100
   SE = sqrt(p * (1 - p) / n)`, '', { p: ['Proportion', '', 0, 1], n: ['Sample size', 'records', 5, 2000] }, .04582575695,
   ['OpenStax, Introductory Statistics 2e, 8.3', OS + 'introductory-statistics-2e/pages/8-3-a-population-proportion'], 'percentage share rate poll binomial', { approx: true, usual: 'More than 5 yes and 5 no' });
-add('precision', 'se-difference', 'Standard error of a difference in proportions', `p1 = 30% ± 4%
+add('precision', 'se-difference', 'Standard error of a difference in proportions', `p1 = 30% ± 4.6%
   p2 = 20% ± 4%
   n1 = 100
   n2 = 100
@@ -182,7 +182,7 @@ const Vm = ['Fastest rate', 'µmol/min', 1, 500], S = ['Substrate level', 'µmol
 add('bio', 'michaelis-menten', 'Enzyme rate, Michaelis-Menten', `V_max = 100 ± 10%
   K_m = 15 ± 15%
   S = 10
-  v = V_max * S / (K_m + S)`, 'µmol/min', { V_max: Vm, K_m: Km, S }, 40, ['IUPAC Gold Book, Michaelis-Menten equation', 'https://goldbook.iupac.org/terms/view/11546'], 'Vmax Km kinetics substrate saturation', { usual: 'Rate at the start' });
+  v = V_max * S / (K_m + S)`, 'µmol/min', { V_max: Vm, K_m: Km, S }, 40, ['IUPAC Gold Book, Michaelis-Menten equation', 'https://goldbook.iupac.org/terms/view/11546'], 'Vmax Km kinetics substrate saturation', { usual: 'Rate at the start of the reaction' });
 add('bio', 'competitive-inhibition', 'Enzyme rate with an inhibitor', `V_max = 100 ± 10%
   K_m = 15 ± 15%
   S = 10
@@ -239,7 +239,7 @@ add('phys', 'pendulum-g', 'Gravity from a pendulum', `L = 1 ± 0.002
 add('phys', 'electric-power', 'Electrical power', `V = 12 ± 0.2
   I = 2 ± 0.05
   P = V * I`, 'W', { V: ['Voltage', 'V', .1, 400], I: ['Current', 'A', .01, 50] }, 24,
-  ['OpenStax, University Physics 2, 9.5', OS + 'university-physics-volume-2/pages/9-5-electrical-energy-and-power'], 'watts volts amps VI circuit', { usual: 'Direct current' });
+  ['OpenStax, University Physics 2, 9.5', OS + 'university-physics-volume-2/pages/9-5-electrical-energy-and-power'], 'watts volts amps VI circuit', { usual: 'Direct current only' });
 add('phys', 'reynolds', 'Reynolds number in a pipe', `rho = 1000
   v = 1 ± 5%
   D = 0.05 ± 1%
@@ -282,7 +282,7 @@ add('money', 'present-value', 'Present value', `FV = 1000
 add('money', 'icer', 'Cost per extra unit of health, ICER', `dC = 2000 ± 20%
   dE = 0.1 ± 20%
   ICER = dC / dE`, '$/QALY', { dC: ['Extra cost', '$', 10, 50000], dE: ['Extra health', 'QALY', .005, 5] }, 20000,
-  ['York Health Economics Consortium, ICER', 'https://www.yhec.co.uk/glossary-term/incremental-cost-effectiveness-ratio-icer/'], 'cost-effectiveness health economics QALY incremental', { usual: 'Costs more and works better' });
+  ['York Health Economics Consortium, ICER', 'https://www.yhec.co.uk/glossary-term/incremental-cost-effectiveness-ratio-icer/'], 'cost-effectiveness health economics QALY incremental', { usual: 'Only if it costs more and works better' });
 add('money', 'expected-cost', 'Expected cost', `p = 20% ± 4%
   hit = 500 ± 15%
   miss = 50 ± 10%
@@ -343,5 +343,21 @@ function draw(t) {
 function math(text) { const at = text.indexOf('='), n = el('math'); n.setAttribute('displaystyle', 'true'); n.setAttribute('class', 'formula'); if (at > 0) n.append(letters(text.slice(0, at).trim()), op('=')); n.append(draw(read(text.slice(at + 1)))); return n; }
 /* What a card shows: the answer and the last line, without the factors that only change units. */
 const face = e => `${e.answer} = ${e.show || e.lines.split('\n').pop().split(' = ')[1]}`;
-return { CHAPTERS, LIST, math, face, read };
+/* Where a formula holds, in the same words on its page, in Methods and in the search. */
+const note = e => [e?.approx && 'Approximate', e?.usual].filter(Boolean).join(' · ');
+/* One quiet line under the formula: its limit and its source. A narrow line keeps only the arrow of the source; where the words still do not fit, a button opens both. */
+function noteLine(host) {
+  const tag = (name, cls, t) => { const n = document.createElement(name); n.className = cls; if (t) n.textContent = t; return n; };
+  const link = (e, t) => { const a = tag('a', 'formulaSource', t); a.href = e.source.url; a.target = '_blank'; a.rel = 'noopener'; a.title = e.source.name; a.setAttribute('aria-label', `Source: ${e.source.name}, opens in a new tab`); a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6 7 17"/></svg>'); return a; };
+  const line = host.appendChild(tag('div', 'formulaNote')); line.hidden = true;
+  const tell = (e, back) => {
+    const d = document.body.appendChild(tag('dialog', 'sheet modal labDialog formulaLimit')), top = tag('div', 'labTop'), h = tag('h2', '', e.name), shut = tag('button', 'minor', 'Close'); h.id = 'formula-limit'; shut.type = 'button'; d.setAttribute('aria-labelledby', h.id); top.append(h, shut); d.append(top, tag('p', '', note(e)), link(e, e.source.name));
+    shut.addEventListener('click', () => d.close()); d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); }); d.showModal();
+  };
+  return e => {
+    line.hidden = !e; line.replaceChildren(); if (!e) return; const words = note(e), t = tag('span', 'formulaWords', words); const from = link(e, 'Source'), fits = () => t.scrollWidth <= t.clientWidth; line.append(t, from); if (fits()) return; from.classList.add('short'); if (fits()) return;
+    const b = tag('button', 'formulaMore', e.approx ? 'Approximate' : 'Limits'); b.type = 'button'; b.setAttribute('aria-label', e.approx ? 'Approximate: limits and source' : 'Limits and source'); b.setAttribute('aria-haspopup', 'dialog'); b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>'); b.addEventListener('click', () => tell(e, b)); line.replaceChildren(b);
+  };
+}
+return { CHAPTERS, LIST, math, face, read, note, noteLine };
 })();

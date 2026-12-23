@@ -14,7 +14,7 @@ function figCard(f){const b=button('',()=>{choreo?.carry(q('img',b));open(f.id,f
 function gainCard(n){const f=shapes[0],b=figCard(f),c=b.cloneNode(true);delete c.dataset.fig;c.dataset.set='gain';q('strong',c).textContent=n+' gain CV charts';c.addEventListener('click',()=>{q('.filters [data-type=gain]',library).click();q('.filters [data-type=gain]',library).focus({preventScroll:true});scrollTo({top:0,behavior:'instant'})});return c}
 /* The other half of the Library: formulas, in chapters. A card shows the formula itself. */
 const FORMULAS=window.TraceFormulas,isChapter=k=>FORMULAS.CHAPTERS.some(c=>c[0]===k),chapterOf=e=>FORMULAS.CHAPTERS.find(c=>c[0]===e.ch)[1];
-const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'μ'),formulaText=e=>flat([e.name,e.also,e.unit,e.answer,...Object.entries(e.inputs).flatMap(([k,i])=>[k,i.label,i.unit])].join(' '));
+const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'μ'),formulaText=e=>flat([e.name,e.also,FORMULAS.note(e),e.unit,e.answer,...Object.entries(e.inputs).flatMap(([k,i])=>[k,i.label,i.unit])].join(' '));
 function openFormula(id){window.TraceFormula.open(id)}
 function formulaCard(e){let c=libraryCards.get('formula-'+e.id);if(c)return c;c=button('',()=>openFormula(e.id),'galleryRow simCard formulaCard');c.dataset.formula=e.id;const p=node('span','simPic');p.setAttribute('aria-hidden','true');p.append(FORMULAS.math(FORMULAS.face(e)));c.append(p,node('strong','',e.name));fitMath.observe(c);libraryCards.set('formula-'+e.id,c);return c}
 /* A long formula is set smaller, never cut. */
