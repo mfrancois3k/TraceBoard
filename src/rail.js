@@ -42,7 +42,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const n=v.match(/[±−+-]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const n=v.match(/[±−+-]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]+(/ records$/.test(v)?' rec':'')};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
