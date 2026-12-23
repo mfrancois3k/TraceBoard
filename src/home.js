@@ -1,4 +1,4 @@
-const HOMEICONS={plan:'<path d="M4 20V4M4 20h16M6 17c6 0 5-11 13-11"/>',sensitivity:'<path d="M4 7h10M4 12h16M4 17h6"/>',data:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',runs:'<path d="M5 20v-7M12 20V4M19 20v-11"/>'};
+const HOMEICONS={plan:'<path d="M4 20V4M4 20h16M6 17c6 0 5-11 13-11"/>',sensitivity:'<path d="M4 7h10M4 12h16M4 17h6"/>',data:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',runs:'<path d="M5 20v-7M12 20V4M19 20v-11"/>',formula:'<path d="M12.5 5.2C9.6 3.4 8.4 5 8 7.5L6.3 17c-.4 2.4-1.6 3.6-3.6 2.4M4.5 10.5h7M14 13l6 7M20 13l-6 7"/>'};
 /* Each chart is its own button and opens that exact chart. */
 const tileNames={matrix:'Equation',cloud:'Shadow',sweep:'Curve',push:'Distance',big8:'Number chart',map8:'Arrows',ladder:'Sources',oneArea:'One area',soFar:'M so far',trace:'Gain curve',lift:'Noise on and off',answers:'Noise effect',bend:'Studies',harm:'Missed intervals',plane:'Two dials',stream:'Study by study',fixes:'One fix',oneStudy:'This study',judges:'Dependence',rates:'How often'};
 const tileFocus={matrix:0,cloud:55,sweep:45,push:78,big8:0,map8:55,ladder:35,oneArea:0,soFar:0,trace:32,lift:66,answers:45,bend:16,harm:80,plane:45,stream:30,fixes:45,oneStudy:0,judges:18,rates:30};
@@ -26,6 +26,7 @@ function renderHome(){
  }
  hero.append(copy,art);column.append(hero);
  const tools=node('section','homeTools');tools.setAttribute('aria-label','Lab tools');
+ {const b=button('',showFormulas,'homeTool');b.dataset.tool='formula';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS.formula+'</svg>';b.append(node('span','','Simulate a formula'));tools.append(b)}
  for(const [k,ask] of [...TOOLCARDS,['runs','Compare saved runs']]){const b=button('',()=>{route('lab');lab2.show(k)},'homeTool');b.dataset.tool=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS[k]+'</svg>';b.append(node('span','',ask));tools.append(b)}
  column.append(tools);
  column.append(homePart('subjects'),homePart('shelf'));
@@ -39,7 +40,7 @@ let deckSeat=null,deckDue=false,homeSeen=location.hash.length>1;
 /* What stays the same on Home is made once, in idle moments, and kept with its pictures. */
 const homeKept={},homePart=k=>homeKept[k]||=homeMake[k](),homeMake={
 subjects(){
- const subjects=node('section','homeShelf homeSubjects'),sc=node('div','figurehead'),row=node('div','simGrid');sc.append(node('h2','','Simulations'),button('Whole library',()=>{galType='All';route('charts')}));
+ const subjects=node('section','homeShelf homeSubjects'),sc=node('div','figurehead'),row=node('div','simGrid');sc.append(node('h2','','Simulations'),button('Whole library',()=>{galType='All';galSide='sims';route('charts')}));
  for(const [c] of window.TraceSims.CATS.slice(0,-1)){const d=SIMS.find(x=>x.id===({chaos:'lorenz',life:'predators',phys:'pendulum',plan:'groups',math:'model',prob:'walk',money:'prices',stats:'averages'})[c]),b=button('',()=>{galType=c;route('charts')},'simCard homeSubject');b.dataset.type=c;b.sim=d;b.append(node('span','simPic'),node('strong','',catName(c)),node('small','',String(libraryItems(c).length)));thumbSeen.observe(b);row.append(b)}
  subjects.append(sc,row);return subjects},
 shelf(){

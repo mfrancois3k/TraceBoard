@@ -270,7 +270,7 @@ function openSim(k){simId=k;route('sim');q('h1',simHost).focus({preventScroll:tr
 function routeFromHash(){""")
 i=s.index("function renderGallery(){");j=s.index("function focusGalleryPreview(){");k=s.index("function drawGallery(){");e=s.index("const query=q('#tb-query'),results=q('#tb-results');")
 s=s[:i]+rd('library.js')+s[e:]
-sub(" rows.sort((a,b)=>Number("," SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
+sub(" rows.sort((a,b)=>Number("," FORMULAS.LIST.filter(e=>formulaText(e).includes(flat(k))).forEach(e=>rows.push([e.name+' · '+chapterOf(e),()=>openFormula(e.id)]));\n SIMS.filter(d=>(d.title+' '+catName(d.cat)).toLowerCase().includes(k)).forEach(d=>rows.push([d.title+' · '+catName(d.cat),()=>openSim(d.id)]));\n rows.sort((a,b)=>Number(")
 # --- keyboard, names and contrast
 sub('<h2 id="tb-title" tabindex="-1">','<h2 id="tb-title" aria-level="1" tabindex="-1">')
 sub("(l + .05) / .0593 > 1.05 / (l + .05) ? '#191919' : '#ffffff'","(l + .05) / .05 > 1.05 / (l + .05) ? '#000000' : '#ffffff'")
