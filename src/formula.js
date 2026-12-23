@@ -273,7 +273,12 @@ const page = {
     const P = page.plan(s); if (!P.all.length) { const q = page.moved(s, P); return [[q ? q[0].slice(2) : 'answer', s.p.out], s.curve && q ? s.curve : [[page.now(s, P), page.now(s, P)]]]; }
     const order = new Map(P.R.inputs.map((r, i) => [r.name, i])), n = P.nested ? 1000 : SIZE, env = {}, zs = joint(P, (r, tag) => tag === '' ? layer(1, order.get(r.name), 0).subarray(0, n) : fresh(n, stream(1, 0, tag, r.name))); all(solve(P, n, zs, '', null, null, env)); const cols = P.rows.map(r => r.name); return [['run', ...cols], Array.from({ length: n }, (_, i) => [i + 1, ...cols.map(c => typeof env[c] === 'number' ? env[c] : env[c][i])])];
   },
-  texts(s) { const P = page.plan(s); return { Python: script(P, 'py'), R: script(P, 'r'), Methods: methods(s, P) }; },
+  /* Scripts start with what the page shows, and a kept setting runs after the present one. */
+  texts(s) {
+    const P = page.plan(s), a = s.answer(), K = s.kept, says = q => q.slice(0, 2).filter(Boolean).join(' '); let old = null; if (K) { old = new TraceSims.Sim(page, {}, true); old.load(K.state); old = page.plan(old); }
+    const make = l => { const one = script(P, l), two = old ? script(old, l) : '', need = l === 'r' ? 'Needs only R' : /scipy/.test(one + two) ? 'Needs NumPy and SciPy: pip install numpy scipy' : 'Needs NumPy: pip install numpy'; return `# ${need}\n# ${s.d.title}, from Traceboard\n# On the page: ${says(a)}${K ? '; kept: ' + says(K.ans) : ''}\n${one}${two && `\n${l === 'py' ? 'print("\\nThe kept setting")' : 'cat("\\nThe kept setting\\n")'}\n${two}`}`; };
+    return { Python: make('py'), R: make('r'), Methods: methods(s, P) };
+  },
   row(host, sim, done) { const b = host.appendChild(el('button', 'formulaRow')); b.type = 'button'; b.title = 'Edit formula'; const f = b.appendChild(el('span', 'formulaText')); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>'); b.addEventListener('click', () => edit(sim, done)); let was = ''; return () => { const k = sim.p.r + sim.p.id + sim.p.out + '|' + b.clientWidth; if (k === was || !b.clientWidth) return; was = k; const q = sim.R.by.get(sim.p.out), t = sim.item?.answer === q.name && window.TraceFormulas?.face?.(sim.item) || `${q.name} = ${q.tree ? q.text : side(q)}`; let m = null; try { m = window.TraceFormulas?.math?.(t); } catch {} f.replaceChildren(m || t); f.style.zoom = ''; /* a wide formula shrinks to its row; one that would be too small is written out and wraps */ const z = f.clientWidth / f.scrollWidth; if (m && z < 1) { if (z < .62) f.replaceChildren(t); else f.style.zoom = .99 * z; } b.setAttribute('aria-label', 'Edit formula: ' + t); }; }
 };
 function methods(s, P) {
