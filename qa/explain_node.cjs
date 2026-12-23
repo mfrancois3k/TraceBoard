@@ -25,8 +25,16 @@ const RIGHT=[
  [PR,'The chance p is 20%, give or take 4 points, which is 0.2 with an SD of 0.04 as a share. When it happens the cost is 500, otherwise 50.'],
  [PR,'The beta distribution keeps p between 0 and 1. A normal curve would allow a negative chance.\n[[ EV = 0.2 * 500 + (1 - 0.2) * 50 = 140 ]]'],
  [PR,'The derivative with respect to p is the difference of the two costs:\n[[ dEV_dp = hit - miss = 500 - 50 = 450 ]]\nOne point more of p therefore adds about 4.5.'],
+ [HL,'CL is lognormal with a median of 5 L/h, and V has a median of 40 L. Their quotient has a median of 5.54 h and a mean of 6.05 h, with an SD of 2.6 h.'],
+ [NO,'Input a has mean 10 and SD 1. Input b has mean 5 and SD 0.5. The product has mean 50 and SD 7.1.'],
+ [HL,'The mean is above the median by 0.51 h, a factor of about 1.09. The median is about 5.5 h, the mean about 6 h.'],
+ [HL,'17% of the runs are above 8.3 h, and 83% of the runs are below it. The probability of less than 8.3 h is 83%.'],
+ [NO,'Its first-order SD follows from the slopes:\n[[ SD1 = sqrt((5 * 1)^2 + (10 * 0.5)^2) = 7.07 ]]\nSo the first-order SD is 7.07, a little below the simulated SD, 7.1.'],
+ [NO,'An SD of 1 on a mean of 10 is a relative spread of 10%. The SD is about 7, so roughly 68% of the runs lie within 7 of 50.'],
 ];
 const WRONG=[
+ [HL,'The mean would be 5.6 h.',['5.6']],[NO,'The SD would drop to 5.',['5']],
+ [HL,'The SD is 5 h.',['5']],[HL,'The mean is 5.54 h.',['5.54']],[HL,'The median is 6.05 h.',['6.05']],[HL,'The 95% range is 2.6 to 12.5 h.',['2.6']],[HL,'95% of the results lie between 2.5 and 40 h.',['40']],[HL,'The chance of more than 8.3 h is 50%.',['50%']],[HL,'30% of the runs are above 8.3 h.',['30%']],[NO,'The mean is 10.',['10']],[HL,'[[ SD = 5 ]]',['5']],[HL,'The chance of less than 8.3 h is 17%.',['17%']],
  [HL,'The median half-life is 6.2 h.',['6.2']],[HL,'95% of the runs lie between 3.5 and 12.5 h.',['3.5']],[HL,'The chance of more than 8.3 h is 27%.',['27%']],
  [HL,'Clearance drives 70% of the spread and volume 50%.',['70%']],[HL,'The mean is 7 h, well above the median.',['7']],[HL,'The clearance is 5 L/h ± 20%.',['20%']],[HL,'The SD is 3.1 h.',['3.1']],
  [HL,'If the volume were 60 L, the half-life would be 8.32 h.',['60','8.32']],[HL,'The arithmetic is simple:\n[[ half_life = ln(2) * 40 / 5 = 6.55 ]]',['6.55']],[HL,'[[ s = sqrt(ln(1 + 0.3^2)) = 0.312 ]]',['0.312']],
