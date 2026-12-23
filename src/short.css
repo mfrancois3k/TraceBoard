@@ -13,8 +13,8 @@
  .tc-rail.tc-tight .tc-sets{grid-auto-rows:minmax(44px,auto)!important;align-content:stretch!important}
  body .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px!important;padding-block:4px!important;grid-template-columns:minmax(0,1fr) auto;gap:1px 7px!important}
  .tc-tight .tc-tab .tc-name{grid-column:1/-1}.tc-tight .tc-tab .tc-mini.tc-mini{width:100%;min-width:14px;height:14px}
- .tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab small{font-size:.76rem!important;font-weight:500!important;color:var(--tb-quiet)!important;max-width:58px;white-space:nowrap}
- .tc-rail.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) .tc-mini{display:none}.tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) small{grid-column:1/-1;max-width:100%}
+ .tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab small{font-size:.76rem!important;font-weight:500!important;color:var(--tb-quiet)!important;max-width:58px;white-space:nowrap}.tc-rail.tc-tight.tc-tight .tc-tab .tc-name{letter-spacing:-.035em}body .tc-rail.tc-tight button.tc-act.tc-act.tc-act.tc-act{gap:4px;padding-inline:6px}.tc-rail.tc-tight.tc-tight .tc-act .tc-name{letter-spacing:-.03em}
+ .tc-rail.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) .tc-mini{display:none}.tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) small{grid-column:1/-1;max-width:100%;white-space:normal;overflow:visible;line-height:1.15}
  /* Then, if there are still more than fit, the rail itself scrolls, with the next control showing at its edge. */
  .tc-rail.tc-roll{overflow-y:auto!important;overscroll-behavior-y:auto;scrollbar-width:none}.tc-rail.tc-roll>*{flex:none}
  .tc-rail.tc-roll:not(.tc-end){-webkit-mask:linear-gradient(#000 calc(100% - 40px),#0003);mask:linear-gradient(#000 calc(100% - 40px),#0003)}
@@ -64,19 +64,22 @@
  .tb-precision-active #shape .eq.eq{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-content:center}.tb-precision-active #shape .cells.cells{grid-template-columns:repeat(2,36px)!important;font-size:13px!important}.tb-precision-active #shape .cells.cells i{height:36px!important}.tb-precision-active #shape .eq .op{padding-bottom:26px}.tb-precision-active #shape .eq .read{flex-basis:100%;justify-items:center;margin:0}
  .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:26px!important}#oneArea>.touch.touch i{height:23px!important}
 }
+@media(max-height:480px) and (orientation:landscape){
+ .tb-precision-active .figure>.figurehead{grid-row:1!important}.tb-precision-active .figure>:is(#tb-shortcuts,.labTabs.shorts){grid-column:1/-1;grid-row:1;align-self:center;margin:0 var(--acts,216px) 0 var(--name,150px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .figure>.shorts>button{flex:none}.deskScreen:not(.labScreen) .figure{--name:138px}
+ .tb-precision-active .figure.figure>:is(#tb-native,#tb-lab,.labNative,.tc-rail){grid-row:2}
+ .tb-precision-active .figure>#tb-shortcuts{--acts:326px}.figure>.figurehead:has(#tb-export[hidden])~#tb-shortcuts{--acts:150px;--name:126px}
+ .figure>.figurehead :is(h1,h2){max-width:calc(var(--name,150px) - 12px);font-size:1rem!important;line-height:1.15;text-wrap:balance}
+ .figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}
+}
 @media(max-height:480px) and (orientation:landscape) and (max-width:740px){
  :root{--tc-rail:176px}
- .deskScreen .figure>.figurehead{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.deskScreen .figure>.figurehead .figActions{width:auto!important}.figure>.figurehead :is(h1,h2){font-size:1rem;line-height:1.12}
+ .deskScreen .figure>.figurehead{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.deskScreen .figure>.figurehead .figActions{width:auto!important;gap:3px!important}
+ .figure>.figurehead :is(h1,h2){font-size:.94rem!important}.tb-precision-active .figure>#tb-shortcuts{--acts:304px}
+ /* the chosen tab already says the title here, so the tabs take its place */
+ .figure>.figurehead:not(:has(#tb-export[hidden])) #tb-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.figure:has(>.figurehead #tb-export:not([hidden])){--name:0px!important}.labScreen .figure>.labTabs{--acts:104px;--name:132px}.simScreen .figure>.labTabs{--acts:200px}
  .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:20px!important}#oneArea>.touch.touch i{height:18px!important}.tb-precision-active #shape .cells.cells i{height:26px!important}#tb-native #oneStudy>.read{max-width:none}.tb-precision-active #shape .cells.cells{grid-template-columns:repeat(2,30px)!important;font-size:12px!important}.tb-precision-active #shape .eq.eq{gap:2px 6px}.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells{width:236px}#tb-native #big8 .read p{font-size:12px!important;line-height:1.15}
  .tb-head .tb-search{margin-left:0}.dock.dock{left:172px}.tb-head .tb-search:focus-within{margin:0}
-}
-@media(max-height:480px) and (orientation:landscape) and (min-width:741px){
- .tb-precision-active .figure>.figurehead{grid-row:1!important}.tb-precision-active .figure>:is(#tb-shortcuts,.labTabs.shorts){grid-column:1/-1;grid-row:1;align-self:center;margin:0 var(--acts,216px) 0 218px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
- .figure>.shorts>button{flex:none}
- .tb-precision-active .figure.figure>:is(#tb-native,#tb-lab,.labNative,.tc-rail){grid-row:2}
- .tb-precision-active .figure>#tb-shortcuts{--acts:326px}.figure>.figurehead:has(#tb-export[hidden])~#tb-shortcuts{--acts:160px}
- .figure>.figurehead :is(h1,h2){max-width:206px;font-size:1.02rem!important;line-height:1.15;text-wrap:balance}
- .figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}
 }
 @media(max-height:340px) and (orientation:landscape){
  .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:17px!important}#oneArea>.touch.touch i{height:15px!important}
