@@ -62,11 +62,12 @@ function explorerControls(){
 }
 const explorerAnswer=()=>{if(mode==='nodes'){const g=lookup(pinned?activeNode:'')||null;return g?{name:g.id+' median '+metricName(),value:short(statCard(g).mid)}:{name:'groups shown',value:String(visibleGroups.size)}}const g=lookup(openedGroup)||lookup('A03');return {name:'median '+metricName(),value:short(statCard(g).mid)}};
 let batchWidth=0;
+const batchHeight=(w,seat)=>{const h=Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420)));return traceRoom.short()?Math.max(120,Math.min(w<420?h:Math.max(h,400),Math.floor(traceRoom(seat)-10))):h};
 function renderBatchChart(){
  const g=lookup(openedGroup)||lookup('A03');mapPanel.remove();if(!batchPanel.isConnected)lab.replaceChildren(batchPanel);
  const answer=node('div','labAnswer'),big=node('span','labBig'),unit=node('span','labUnit'),seat=node('div','histSeat');arrivalTag=null;
- batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);explorerControls();
- const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420))),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
+ batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);big.textContent=short(statCard(g).mid);unit.textContent='median '+metricName();explorerControls();
+ const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:batchHeight(w,seat),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
  const slots=index.bands(g).flat(),place=()=>chartRun?.group===g.id?slots.indexOf(chartRun.position):-1;
  const paint=()=>{const m=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;box.mark(m);big.textContent=short(m?m.value:statCard(g).mid);unit.textContent=m?metricName()+', seed '+m.seed:'median '+metricName();svg.setAttribute('aria-valuenow',String(place()+1));svg.setAttribute('aria-valuetext',m?'Seed '+m.seed+', '+metricName()+' '+short(m.value):'No run chosen, median '+short(statCard(g).mid));xk.clear.hidden=!m};
  if(slots.length){
@@ -84,8 +85,8 @@ let mapNarrow=false;
 function mapPlan(){
  const byShock=mapNarrow||analysis.group==='Shock first',cols=byShock?shocks:areas,rows=byShock?areas:shocks,at=new Map(),used=cols.map(()=>0);let R=rows.length;
  for(const g of groups){const c=cols.indexOf(byShock?g.shock:g.areas);let r=rows.indexOf(byShock?g.areas:g.shock);if(g.parent){r=rows.length+used[c]++;R=Math.max(R,r+1)}at.set(g.id,[c,r])}
- const head=mapNarrow?36:32,cell=mapNarrow?96:rows.length>4?80:94,H=head+R*cell+6,left=mapNarrow?0:92;
- return {byShock,cols,rows,R,at,head,cell,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
+ const head=mapNarrow&&!traceRoom.short()?36:32,roomy=mapNarrow?96:rows.length>4?80:94,cell=traceRoom.short()?Math.max(mapNarrow?58:44,Math.min(roomy,Math.floor((traceRoom(graph)-head-20)/R))):roomy,bare=mapNarrow&&cell<68,H=head+R*cell+(bare?2:6),left=mapNarrow?0:92;
+ return {byShock,cols,rows,R,at,head,cell,bare,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
 }
 //#part preview
 function renderPreview(){
@@ -126,11 +127,11 @@ function renderPreview(){
 function renderMap(focus=false){
  batchPanel.remove();if(!mapPanel.isConnected)lab.replaceChildren(mapPanel);
  const listMode=mapMode==='list',map=node('div','mapLayout');graph=node('div',listMode?'nodeList':'nodeGraph');graph.setAttribute('role','group');graph.setAttribute('aria-label','Groups of runs');
- mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
+ mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.classList.toggle('bare',plan.bare);graph.style.setProperty('--glyph',Math.max(16,Math.min(36,plan.cell-(mapNarrow?plan.bare?30:44:24)))+'px');graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
  const svg=svgAt(graph,'svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
  const valid=index.select(groups,analysis);visibleGroups=new Set(valid.map(g=>g.id));
  const focusedCluster=!listMode&&clusterFocus&&visibleGroups.has(clusterFocus)?lookup(clusterFocus):null;
- const x=c=>plan.left+(wide-plan.left)*(c+.5)/plan.cols.length,y=r=>plan.head+(r+.5)*plan.cell,pct2=(v,of)=>100*v/of;
+ const x=c=>plan.left+(wide-plan.left)*(c+.5)/plan.cols.length,y=r=>plan.head+(r+.5)*plan.cell+(plan.bare?6:0),pct2=(v,of)=>100*v/of;
  if(focusedCluster){
   graph.classList.add('bandsGraph');graph.append(node('b','mapHead bandHead',focusedCluster.id+' · '+settingsText(focusedCluster)));
   index.bands(focusedCluster).forEach((slots,i)=>{

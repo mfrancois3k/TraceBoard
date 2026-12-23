@@ -13,7 +13,7 @@ s=s[:i]+""".tb-precision-active:not(.full) .workgrid{grid-template-columns:minma
 .tb-precision-active:not(.full) #tb-inspector,.tb-precision-active #tb-controls-jump{display:none!important}
 .tb-precision-active .figure{display:grid;align-items:start;align-content:start}
 .tb-precision-active .figure>*{grid-column:1/3}
-"""+rd('polish.css')+s[j:]
+"""+rd('polish.css')+rd('short.css')+s[j:]
 # --- control rail module
 i=s.index("(() => {\n'use strict';\nconst q=(s,r=document)=>r.querySelector(s), all=(s,r)=>");j=s.index('</script>',i);s=s[:i]+rd('rail.js')+s[j:]
 # --- plugins + choreography ahead of the app shell
@@ -326,7 +326,9 @@ sub("function dragOn(plot, act) {","""function dragOn(plot, act) {
 sub("const k = cells.indexOf(e.target.closest('i')); return k < 0 ? null","let k = cells.indexOf(e.target.closest('i')); if (k < 0) { let d = 24; cells.forEach((c, q) => { if (!free(Math.floor(q / n), q % n)) return; const r = c.getBoundingClientRect(), g = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (g < d) { d = g; k = q; } }); } return k < 0 ? null")
 # on a wide screen a chart ends above the dock; in the workspace it also leaves room for the row below it
 sub("h = typeof this.height === 'function' ? this.height(w) : this.height, d = Math.min(3","h = this.above(typeof this.height === 'function' ? this.height(w) : this.height), d = Math.min(3")
-sub("  clear() { this.fresh = false;","""  above(h) { const lab = this.host.closest('.labPanel'); if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; for (let e = this.host.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) top += e.offsetHeight + 8; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
+sub("  clear() { this.fresh = false;","""  above(h) { const lab = this.host.closest('.labPanel');
+    if (traceRoom.short()) { const at = this.host, side = traceRoom.side(), wide = innerWidth > 740; if (side && lab?.querySelector('.labThree')) return Math.min(h, 128); if (h < 200 || !at.offsetParent || !lab && !at.closest('#tb-native') || lab?.querySelector('.labTable,.labThree')) return h; let foot = 0; if (!side) for (let e = at.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) foot += e.offsetHeight + 6; const box = lab || at.closest('.panel') || at, r = Math.floor(traceRoom(at) - foot - 6 - parseFloat(getComputedStyle(box).paddingBottom)); return r < 40 ? h : Math.min(wide && lab ? Math.max(h, 440) : h, Math.max(side || innerHeight < 600 ? 120 : 150, r)); }
+    if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; for (let e = this.host.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) top += e.offsetHeight + 8; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
   clear() { this.fresh = false;""")
 # what a moved handle says, where the chart prints no label beside it
 sub("dragOn(main, x => drag(x, main));","main.where = miss.where = () => a ? `True gain CV ${num(a, 3)}` : 'True gain CV nothing'; dragOn(main, x => drag(x, main));")
@@ -367,6 +369,13 @@ sub("nbody.hidden=usingBatch;lab.hidden=!usingBatch;q('#tb-node-dock').hidden=!u
 sub("  if(mode!=='nodes'||!rememberSource){const back=button(rememberSource?'Return to '+names[rememberSource.id]:'Return to original chart',backToSource);shorts.prepend(back);}\n","  shorts.prepend(button(rememberSource?'‹ '+names[rememberSource.id]:'‹ Result',backToSource));\n")
 sub("  requestAnimationFrame(()=>{if(screen==='workspace'&&usingBatch&&mode==='nodes')q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});});\n","")
 sub("q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes'){q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});return;}","q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes')return;")
+# --- short screens: how much height is left between an element's top and the dock (src/short.css)
+sub("class Plot {","""const traceRoom = at => { let y = 0; for (let e = at; e; e = e.offsetParent) y += e.offsetTop; const d = document.querySelector('.dock'), h = document.documentElement.clientHeight; return h - (traceRoom.side() || !d ? 0 : d.offsetHeight + 12) - 8 - y; };
+{ const short = matchMedia('(max-width:740px) and (max-height:840px),(max-height:820px)'), side = matchMedia('(max-height:480px) and (orientation:landscape)'); traceRoom.short = () => short.matches; traceRoom.side = () => side.matches; }
+class Plot {""")
+sub("say(boot.n, `","caption(boot.n, `");sub("say(twin.n, `","caption(twin.n, `")
+sub("const traceRoom = at =>","""const caption = (e, t) => { if (e.dataset.t === t) return; e.dataset.t = t; const [a, b] = t.split(':'), s = document.createElement('span'); s.textContent = ':' + b; e.replaceChildren(a, s); };
+const traceRoom = at =>""")
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
