@@ -166,9 +166,10 @@ const mind = (h, s) => { if (h.moved) { h.moved = false; h.list[h.i] = s; } else
 const turn = back => { const h = here; if (!h || performance.now() - h.seen > 400 || down) return false; if (!h.moved) mind(h, JSON.stringify(h.get())); const i = h.i + (back ? -1 : 1); if (i < 0 || i >= h.list.length) return true; h.i = i; h.put(JSON.parse(h.list[i])); h.moved = true; h.was = ''; h.next = 0; say(heard, back ? 'Undone' : 'Redone'); return true; };
 undo.addEventListener('click', () => turn(true));
 document.addEventListener('keydown', e => {
-  const key = e.key.toLowerCase(), back = key === 'z' && !e.shiftKey; if (!(e.ctrlKey || e.metaKey) || e.altKey || !(key === 'z' || key === 'y' && e.ctrlKey) || e.defaultPrevented) return; if (e.target.closest?.('dialog,textarea,[contenteditable],input:not([type=range]):not([type=radio]):not([type=checkbox])')) return;
+  const key = e.key.toLowerCase(), back = key === 'z' && !e.shiftKey; if (!(e.ctrlKey || e.metaKey) || e.altKey || !(key === 'z' || key === 'y' && e.ctrlKey) || e.defaultPrevented) return; if (e.target.closest?.('dialog:not(.tc-panel),textarea,[contenteditable],input:not([type=range]):not([type=radio]):not([type=checkbox])')) return;
   if (turn(back)) e.preventDefault();
 });
-const pairs = () => { const s = window.TraceLab.State; past('world', () => s.get(), q => s.set(q)); }; after('shape', pairs); after('eight', pairs); after('build', () => { const B = MATRIX.build.exact; if (!B.busy()) past('build' + draws, () => ({ k: B.at() }), q => B.move(q.k)); });
+const pairs = () => { const s = window.TraceLab.State; past('world', () => s.get(), q => s.set(q)); }; after('shape', pairs); after('eight', pairs); /* While the matrix is playing nothing is remembered; where it was when someone took over is what Undo goes back to. */
+let ran = null; after('build', () => { const B = MATRIX.build.exact, id = 'build' + draws, put = q => B.move(q.k); if (B.busy()) { ran = { k: B.at(), id }; return; } if (ran?.id === id) { const from = { k: ran.k }; past(id, () => from, put); const h = PAST.get(id); h.moved = false; mind(h, JSON.stringify(from)); h.was = JSON.stringify(from); h.since = performance.now(); h.next = 0; } ran = null; past(id, () => ({ k: B.at() }), put); });
 window.TraceGoal = Object.freeze({ past, world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
 })();
