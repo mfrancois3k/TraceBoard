@@ -29,7 +29,7 @@ function reach(s, was, w, budget = 10) {
 /* Where the answer stops existing, step right up to the edge, so a long wait or a tiny chance is still within reach. */
 function edges(s, w, T) {
   const f = T.ys.filter(Number.isFinite), o = []; T.lo = Math.min(...f); T.hi = Math.max(...f); T.mid = f.sort((a, b) => a - b)[f.length >> 1];
-  T.xs.forEach((x, i) => { o.push([x, T.ys[i]]); if (i + 1 < T.xs.length && Number.isFinite(T.ys[i]) !== Number.isFinite(T.ys[i + 1]) && !w.count && !s.slow?.()) { let [a, b] = Number.isFinite(T.ys[i]) ? [x, T.xs[i + 1]] : [T.xs[i + 1], x], y = NaN; for (let k = 0; k < 45; k++) { const m = (a + b) / 2, v = s.value(w, m); if (Number.isFinite(v)) { a = m; y = v; o.push([a, y]); } else b = m; } } }); T.pts = o.sort((a, b) => a[0] - b[0]);
+  T.xs.forEach((x, i) => { o.push([x, T.ys[i]]); if (i + 1 < T.xs.length && Number.isFinite(T.ys[i]) !== Number.isFinite(T.ys[i + 1]) && !w.count && !s.slow) { let [a, b] = Number.isFinite(T.ys[i]) ? [x, T.xs[i + 1]] : [T.xs[i + 1], x], y = NaN; for (let k = 0; k < 45; k++) { const m = (a + b) / 2, v = s.value(w, m); if (Number.isFinite(v)) { a = m; y = v; o.push([a, y]); } else b = m; } } }); T.pts = o.sort((a, b) => a[0] - b[0]);
 }
 /* The setting nearest the present one that gives the goal; failing that, the one that comes closest. */
 function seek(s, w, T, goal, unit, now, end, smooth) {
@@ -48,6 +48,18 @@ function seek(s, w, T, goal, unit, now, end, smooth) {
   /* the fewest digits that still give the answer asked for */
   const x = hit[0]; for (let d = 0; d < 15; d++) { const u = 10 ** ((x ? Math.floor(Math.log10(Math.abs(x))) : 0) - d); for (const r of [Math.round, Math.floor, Math.ceil]) { const c = +(r(x / u) * u).toPrecision(14); if (c >= w.lo && c <= w.hi && Math.abs(ev(c) - goal) <= .45 * unit) return { x: c, met: true }; } } return { x, met: true };
 }
+/* The setting read off the table alone, between its points: enough while a finger moves, and a start for the slow sum. */
+function about(w, T, goal, now) {
+  let best = null; const c = w.curve || 1, P = T.pts, far = q => Math.abs(q - now); for (let i = 0; i + 1 < P.length; i++) { const [a, ya] = P[i], [b, yb] = P[i + 1]; if (!((ya - goal) * (yb - goal) <= 0)) continue; const u = ya === yb ? .5 : Math.log(goal / ya) / Math.log(yb / ya), f = x => ((x - w.lo) / (w.hi - w.lo)) ** (1 / c), x = w.lo + (w.hi - w.lo) * (f(a) + clamp(u, 0, 1) * (f(b) - f(a))) ** c, q = w.count ? Math.round(x) : +x.toPrecision(3); if (q >= w.lo && q <= w.hi && (best == null || far(q) < far(best))) best = q; }
+  if (best != null) return { x: best, y: goal, met: true }; const e = P.filter(q => Number.isFinite(q[1])).reduce((x, q) => Math.abs(q[1] - goal) < Math.abs(x[1] - goal) ? q : x); return { x: e[0], y: e[1], met: false };
+}
+/* A slow sum has a quick one close to it. The quick one says where to look, asked again for a little more or less until the true answer is there; then a few settings on either side. */
+function hone(m, w, T, goal, unit, r, end) {
+  const ev = sum(m, w, { memo: T.full ||= new Map() }, end), tried = new Set(); let ask = goal, x = r.x, best = null; const look = q => { tried.add(q); const y = ev(q); if (Number.isFinite(y) && (!best || Math.abs(y - goal) < Math.abs(best.y - goal))) best = { x: q, y }; return y; }, hit = () => best && Math.abs(best.y - goal) <= .45 * unit;
+  for (let i = 0; i < 8 && !tried.has(x); i++) { const y = look(x); if (hit() || !Number.isFinite(y)) break; ask *= goal / y; x = about(w, T, ask, x).x; }
+  if (best && !hit()) { const d = w.count ? 1 : Math.max(Math.abs(best.x) * 4e-3, 1e-9), c = best.x; for (let i = 1; i <= 8 && !hit(); i++) for (const s of [-1, 1]) { const q = +(c + s * i * d).toPrecision(4); if (q >= w.lo && q <= w.hi && !tried.has(q)) look(q); if (hit()) break; } }
+  return best ? { ...best, met: hit() } : r;
+}
 /* The last digit the page shows for this answer. */
 const digit = (s, a, y) => { const M = as(s), m = amount(a), sig = SIG[M.id]; return M.unit ? M.unit() : sig ? 10 ** (Math.max(-300, Math.floor(Math.log10(Math.abs(y) || 1))) - sig + 1) : a[1].endsWith('in line') ? (Math.abs(y) < 1 ? 1 / 60 : .1) : 10 ** -(m ? m.d : PLACES[M.id] ?? 1); };
 const finer = (u, goal) => goal ? Math.min(u, Math.abs(goal) / 100) : u;
@@ -55,32 +67,33 @@ const finer = (u, goal) => goal ? Math.min(u, Math.abs(goal) / 100) : u;
 const typed = t => { t = t.trim().replace(/−/g, '-').replace(/[$%°<>\s]/g, ''); if (/^-?(0?,\d+|\d+,(\d{1,2}|\d{4,}))$/.test(t)) t = t.replace(',', '.'); t = t.replace(/,(?=\d{3})/g, ''); return /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? +t : NaN; };
 
 /* ---------- the number itself ---------- */
-function touch({ sim, model = as(sim), big, note, rail, fields = [], live = () => {}, wrote = () => {} }) {
+function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live = () => {}, wrote = () => {} }) {
   const m = model, hold = el('span', 'labTouch'), next = big.nextElementSibling; big.replaceWith(hold); hold.append(big); if (next?.matches('.tc-reel')) hold.append(next);
-  const name = big.matches('.labBig') ? null : hold.appendChild(el('small', 'visually-hidden')); let k = m.first, g = null, grab = null, warm = false, field = null, can = false, known = false, before = null, recent = []; const tables = new Map(), ready = () => can && !m.dead(), W = () => way(m, k), sign = () => m.context(null), text = y => m.text ? m.text(y) : m.answer()[0] + (m.answer()[1] === 'seconds in line' ? ' seconds' : '');
+  const name = big.matches('.labBig') ? null : hold.appendChild(el('small', 'visually-hidden')); let quiet = 0, k = m.first, g = null, grab = null, warm = false, field = null, can = false, known = false, before = null, recent = []; const tables = new Map(), ready = () => can && !m.dead(), W = () => way(m, k), sign = () => m.context(null), text = y => m.text ? m.text(y) : m.answer()[0] + (m.answer()[1] === 'seconds in line' ? ' seconds' : '');
   const mark = () => { const w = g && W(), n = w?.name; for (const t of rail().querySelectorAll('.tc-tab')) { const on = !!n && !w.text && t.querySelector('.tc-name')?.textContent === n; if (t.classList.contains('tc-goal') !== on) t.classList.toggle('tc-goal', on); } for (const [q, i] of fields) i.parentElement.classList.toggle('tc-goal', !!g && w.text === true && q === w.k); };
-  const say2 = t => { if (note.textContent === t) return; note.textContent = t; note.hidden = !t; wrote(); }, stop = () => { if (!g) return; g = grab = null; say2(''); mark(); };
+  const say2 = t => { if (note.textContent === t) return; /* where it takes the place of another line, it takes its height too, so nothing below moves */ if (over && t && note.hidden) { note.style.minHeight = over.offsetHeight + 'px'; over.style.display = 'none'; } note.textContent = t; note.hidden = !t; if (over && !t) over.style.display = ''; wrote(); }, stop = () => { if (!g) return; g = grab = null; say2(''); mark(); };
   /* The control changed last gives the answer, as long as it has a say in it; then the one before; then the most natural one. */
   const idle = w => { const y = [0, .31, .57, 1].map(u => value(m.slow?.() ? m.quick : m, w, w.count ? Math.round(w.lo + u * (w.hi - w.lo)) : w.lo + u * (w.hi - w.lo))).filter(Number.isFinite); return y.length > 1 && Math.max(...y) - Math.min(...y) <= 1e-9 * Math.max(...y.map(Math.abs)); };
   const order = () => { const w = m.ways(); return [...new Set([...recent, m.first, ...w.map(q => q.k)])].filter(q => w.some(e => e.k === q)); };
   const start = () => { if (!g) { k = order().find(q => !idle(way(m, q))) ?? m.first; const w = W(); g = { from: at(m, w), mine: sign() }; mark(); } return g; };
-  const watch = () => { const now = Object.fromEntries(m.ways().map(w => [w.k, at(m, w)])); if (before && !same(before, now) && !(g && sign() === g.mine)) { const c = Object.keys(now).filter(q => q in before && before[q] !== now[q]); recent = c.length > 2 ? [] : [...c, ...recent.filter(q => !c.includes(q))].slice(0, 4); } before = now; };
+  const watch = () => { const now = Object.fromEntries(m.ways().map(w => [w.k, at(m, w)])); if (before && !same(before, now) && !(g && sign() === g.mine)) { quiet = performance.now(); const c = Object.keys(now).filter(q => q in before && before[q] !== now[q]); recent = c.length > 2 ? [] : [...c, ...recent.filter(q => !c.includes(q))].slice(0, 4); } before = now; };
   /* Move the control and leave everything else alone. While a finger is on the number the chart keeps up with it. */
   const move = (w, x) => { if (ROUNDED.size > 4000) ROUNDED.clear(); if (!w.count) ROUNDED.add(x); m.move(w, x, !!grab); g.mine = sign(); }, table = (M, w, budget) => { const T = reach(M, tables.get(M), w, budget); tables.set(M, T); return T; };
   const limit = (T, y, goal) => say2(`${goal > T.hi ? 'Highest' : goal < T.lo ? 'Lowest' : 'Nearest'} possible: ${text(y)}`);
+  const other = () => { if (!g.typed || g.chosen) return null; g.tried ||= [k]; return order().slice(0, recent.length + 1).find(q => !g.tried.includes(q) && !idle(way(m, q))); };
   const solve = () => {
-    const M = grab && m.slow?.() ? m.quick : m, w = W(), T = table(M, w, 10); if (!T.done) return; const raw = g.goal, unit = digit(m, m.answer(), raw), end = grab ? Infinity : performance.now() + 14; let r; if (!Number.isFinite(T.lo)) { g.due = false; return; }
-    try { r = seek(M, w, T, raw, finer(unit, raw), at(m, w), end, !!grab && w.every); } catch (e) { if (e === LATE) return; throw e; }
-    const y = T.memo.get(r.x) ?? value(M, w, r.x), off = !r.met && Math.abs(y - raw) > .5 * unit;
+    const slow = m.slow?.(), M = slow ? m.quick : m, w = W(), T = table(M, w, 10); if (!T.done) return; const raw = g.goal, unit = digit(m, m.answer(), raw), end = grab ? Infinity : performance.now() + 14; let r; if (!Number.isFinite(T.lo)) { g.due = false; return; }
+    try { r = slow ? about(w, T, raw, at(m, w)) : seek(M, w, T, raw, finer(unit, raw), at(m, w), end, !!grab && w.every); if (slow && !grab && !(!r.met && Math.abs(r.y - raw) > .1 * raw && other())) r = hone(m, w, T, raw, finer(unit, raw), r, end); } catch (e) { if (e === LATE) return; throw e; }
+    const y = r.y ?? T.memo.get(r.x) ?? value(M, w, r.x), off = !r.met && Math.abs(y - raw) > .5 * unit;
     /* a typed answer this control cannot reach: another one may */
-    if (off && g.typed && !g.chosen) { g.tried ||= [k]; const more = order().slice(0, recent.length + 1).find(q => !g.tried.includes(q) && !idle(way(m, q))); if (more) { g.tried.push(more); k = more; g.from = at(m, W()); mark(); live(); return; } if (k !== g.tried[0]) { k = g.tried[0]; g.from = at(m, W()); g.chosen = true; mark(); live(); return; } }
+    if (off && g.typed && !g.chosen) { const more = other(); if (more) { g.tried.push(more); k = more; g.from = at(m, W()); mark(); live(); return; } if (k !== g.tried[0]) { k = g.tried[0]; g.from = at(m, W()); g.chosen = true; mark(); live(); return; } }
     if (Number.isFinite(r.x) && r.x !== at(m, w)) move(w, r.x); g.due = false; if (off && g.typed || grab?.over) limit(T, y, grab?.over ? g.wish : raw); else say2(''); if (grab && M !== m) m.show(text(raw));
   };
   const aim = goal => { start(); g.goal = goal; g.typed = true; g.due = true; g.tried = null; live(); };
   /* One step up or down: the next digit shown, or the next whole setting that moves the answer that way. */
   const step = n => {
-    start(); const w = W(), x0 = at(m, w), y = value(m, w, x0); if (!Number.isFinite(y)) return; const u = digit(m, m.answer(), y);
-    if (w.count) { let x = x0, was = y; const most = m.slow?.() ? 8 : 60; for (let i = 0; i < Math.abs(n); i++) { let c = null; for (let d = 1; d <= most && c == null; d++) for (const q of [x - d, x + d]) if (q >= w.lo && q <= w.hi) { const v = value(m, w, q); if (n > 0 ? v > was + .5 * finer(u, was) : v < was - .5 * finer(u, was)) { c = q; was = v; break; } } if (c == null) break; x = c; } g.typed = g.due = false; if (x !== x0) { move(w, x); say2(''); } else say2(`${n > 0 ? 'Highest' : 'Lowest'} possible: ${text(y)}`); return; }
+    start(); const w = W(), x0 = at(m, w), y = value(m, w, x0); if (!Number.isFinite(y)) return; const u = m.stride?.() ?? digit(m, m.answer(), y);
+    if (w.count && !w.every && !m.slow?.()) { let x = x0, was = y; const most = 60; for (let i = 0; i < Math.abs(n); i++) { let c = null; for (let d = 1; d <= most && c == null; d++) for (const q of [x - d, x + d]) if (q >= w.lo && q <= w.hi) { const v = value(m, w, q); if (n > 0 ? v > was + .5 * finer(u, was) : v < was - .5 * finer(u, was)) { c = q; was = v; break; } } if (c == null) break; x = c; } g.typed = g.due = false; if (x !== x0) { move(w, x); say2(''); } else say2(`${n > 0 ? 'Highest' : 'Lowest'} possible: ${text(y)}`); return; }
     const base = g.due ? g.goal : Math.round(y / u) * u; g.goal = +(base + n * u).toPrecision(12); g.typed = true; g.chosen = true; g.due = true;
   };
   const edit = first => {
@@ -106,7 +119,7 @@ function touch({ sim, model = as(sim), big, note, rail, fields = [], live = () =
   const api = { hold, get k() { return g ? W().k : null; }, stop, busy: () => !!field || !!g?.due || !!grab?.due, holding: () => !!m.slow?.() && (!!grab?.on || !!g?.due), shown: () => hold.getClientRects().length > 0,
     /* A tap on a control while the number is held: true when it was taken here. */
     take(name, text) { if (!g) return false; const w = m.ways().find(q => q.name === name && !!q.text === !!text); if (!w || w.k === W().k) { stop(); return false; } swap(w.k); return true; }, on: () => !!g, inside: n => hold.contains(n),
-    frame() { watch(); if (g && !field && sign() !== g.mine) stop(); if (!ready()) return; if (g) mark(); if (grab?.on && grab.due) pull(); else if (g?.due) solve(); else if (warm) { const M = m.slow?.() ? m.quick : m; if (table(M, g ? W() : way(m, order()[0]), 10).done) warm = false; } },
+    frame() { watch(); if (g && !field && sign() !== g.mine) stop(); if (!ready()) return; if (g) mark(); if (grab?.on && grab.due) pull(); else if (g?.due) solve(); else if (warm || m.slow?.() && performance.now() - quiet > 600) { const M = m.slow?.() ? m.quick : m; if (table(M, g ? W() : way(m, order()[0]), 10).done) warm = false; } },
     seen(a) { can = m.can ? m.can(a) : !!amount(a) || /^<|^>/.test(a[0]); known = true; const on = ready(); if (hold.classList.contains('live') !== on) hold.classList.toggle('live', on); if (name) { const t = hold.parentElement.querySelector(':scope>small')?.textContent || ''; if (name.textContent !== t) name.textContent = t; } if (on) { if (hold.getAttribute('aria-valuetext') === a[0] && hold.tabIndex === 0) return; hold.tabIndex = 0; hold.setAttribute('role', 'slider'); hold.setAttribute('aria-label', a[1] || m.title); hold.setAttribute('aria-valuetext', a[0]); const y = amount(a)?.v; hold.setAttribute('aria-valuenow', Number.isFinite(y) ? y : 0); } else { for (const n of ['tabindex', 'role', 'aria-label', 'aria-valuetext', 'aria-valuenow']) hold.removeAttribute(n); stop(); } } };
   return api;
 }
@@ -115,5 +128,31 @@ function host(at, cur) {
   at.addEventListener('click', e => { const c = cur(), t = e.target.closest?.('.tc-tab, .simField'); if (!c?.on() || !t) return; if (c.take((t.querySelector('.tc-name') || t.querySelector('span')).textContent, t.matches('.simField'))) { e.preventDefault(); e.stopPropagation(); } }, true);
   at.addEventListener('pointerdown', e => { const c = cur(); if (!c?.on()) return; if (e.target.closest?.('.simField')) e.preventDefault(); else if (!c.inside(e.target) && !e.target.closest?.('.tc-tab')) c.stop(); }, true);
 }
-window.TraceGoal = Object.freeze({ can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
+/* ---------- the planted world: gain CV of two groups, of eight, and of the matrix so far ---------- */
+const SPAN = [[-Math.log(9), Math.log(9)], [-Math.log(3), Math.log(3)], [0, .6]], shownRail = () => [...document.querySelectorAll('.tc-rail')].find(e => e.getClientRects().length) || document.body;
+const world = (id, title, value, dead, answer) => ({ id, title, first: 'dep', answer, dead, text: y => y.toFixed(3), ways: () => KEY.flatMap((k, j) => W.on[j] ? [{ k, name: SRC[j], lo: SPAN[j][0], hi: SPAN[j][1], step: .001 }] : []), at: w => W[w.k], context: k => KEY.map(q => q === k ? '' : W[q]) + '|' + W.on,
+  value(w, x) { const was = W[w.k]; W[w.k] = x; try { return value(); } finally { W[w.k] = was; } }, move(w, x) { W[w.k] = x; W.last = KEY.indexOf(w.k); W.turn++; sets.forEach(s => s.forEach(f => f())); } });
+/* A number that stands under a label: the label gives way while there is something to say. */
+const after = (id, act) => { const s = scenes.find(q => q.at.id === id), draw = s.frame; s.frame = (dt, now) => { draw(dt, now); act(); }; };
+const GAINS = []; function gain(id, big, model) { const small = big.parentElement.querySelector('small'), note = el('small', 'simGoal'); note.hidden = true; note.setAttribute('role', 'status'); small.after(note); model.answer = () => [big.textContent, small.textContent]; const t = touch({ model, big, note, over: small, rail: shownRail }); GAINS.push(t); after(id, () => { if (!t.shown()) return; t.frame(); t.seen(model.answer()); }); }
+gain('shape', document.getElementById('cv2'), world('shape', 'Gain CV', () => MATRIX.shape.exact(), () => HANDS.E.pins.size + HANDS.M.pins.size > 0));
+gain('eight', document.querySelector('#big8 .read .big'), world('eight', 'Gain CV', () => window.TraceLab.eightCv(), () => HANDS.eight.pins.size > 0));
+let draws = 0; document.addEventListener('tb-newdata', () => { draws++; });
+for (const at of ['#oneArea', '#soFar']) { const B = MATRIX.build.exact; gain('build', document.querySelector(at + ' .handRead .big'), { id: 'build', title: 'Gain CV', first: 'k', text: y => y.toFixed(3), dead: () => B.edited(), ways: () => [{ k: 'k', name: 'Areas so far', lo: 4, hi: B.most, step: 1, count: true, every: true }], at: () => B.at(), value: (w, x) => B.value(x), context: k => draws + (k ? '' : ':' + B.at()), move: (w, x) => B.move(x), pause: () => B.move(B.at()) }); }
+host(document, () => GAINS.find(t => t.on() && t.shown()));
+
+/* ---------- undo ---------- */
+/* Every page tells its settings; one that has settled is remembered. Ctrl or Cmd with Z goes back, with Shift forward. */
+const PAST = new Map(); let here = null, down = false; for (const e of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(e, () => { down = e === 'pointerdown'; }, true);
+function past(id, get, put) {
+  const now = performance.now(); let h = PAST.get(id); if (!h) { PAST.set(id, h = { list: [], i: -1, next: 0, was: '', since: 0 }); if (PAST.size > 60) PAST.delete(PAST.keys().next().value); } h.put = put; h.get = get; h.seen = now; here = h; if (now < h.next) return; h.next = now + 120;
+  const s = JSON.stringify(get()); if (s !== h.was) { h.was = s; h.since = now; if (h.list.length) return; } if (down || h.list.length && now - h.since < 350) return; mind(h, s);
+}
+const mind = (h, s) => { if (h.moved) { h.moved = false; h.list[h.i] = s; } else if (s !== h.list[h.i]) { h.list.splice(h.i + 1); h.list.push(s); if (h.list.length > 100) h.list.shift(); h.i = h.list.length - 1; } };
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase(), back = key === 'z' && !e.shiftKey; if (!(e.ctrlKey || e.metaKey) || e.altKey || !(key === 'z' || key === 'y' && e.ctrlKey) || e.defaultPrevented) return; if (e.target.closest?.('dialog,textarea,[contenteditable],input:not([type=range]):not([type=radio]):not([type=checkbox])')) return;
+  const h = here; if (!h || performance.now() - h.seen > 400 || down) return; if (!h.moved) mind(h, JSON.stringify(h.get())); const i = h.i + (back ? -1 : 1); e.preventDefault(); if (i < 0 || i >= h.list.length) return; h.i = i; h.put(JSON.parse(h.list[i])); h.moved = true; h.was = ''; h.next = 0; say(heard, back ? 'Undone' : 'Redone');
+});
+const pairs = () => { const s = window.TraceLab.State; past('world', () => s.get(), q => s.set(q)); }; after('shape', pairs); after('eight', pairs); after('build', () => { const B = MATRIX.build.exact; if (!B.busy()) past('build' + draws, () => ({ k: B.at() }), q => B.move(q.k)); });
+window.TraceGoal = Object.freeze({ past, world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
 })();
