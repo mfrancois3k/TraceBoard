@@ -28,11 +28,23 @@ function renderHome(){
  const tools=node('section','homeTools');tools.setAttribute('aria-label','Lab tools');
  for(const [k,ask] of [...TOOLCARDS,['runs','Compare saved runs']]){const b=button('',()=>{route('lab');lab2.show(k)},'homeTool');b.dataset.tool=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS[k]+'</svg>';b.append(node('span','',ask));tools.append(b)}
  column.append(tools);
+ column.append(homePart('subjects'),homePart('shelf'));
+ /* The stack below waits until the screen has changed, or until the reader heads for it. */
+ if(!choreo)return;const deck=homePart('deck'),seat=()=>{if(!deckDue)return;deckDue=false;removeEventListener('scroll',seat);if(hero.isConnected&&!land.hidden&&!deck.isConnected){land.append(deck);const move=()=>{if(deck.isConnected&&!land.hidden)choreo.scrollDeck(deck)};scrollY?move():requestAnimationFrame(()=>setTimeout(move))}};
+ q('.tc-count b',deck).textContent='1';removeEventListener('scroll',deckSeat);deckSeat=seat;deckDue=true;
+ if(restoringNav||!homeSeen){homeSeen=true;deckDue=false;land.append(deck);return}
+ addEventListener('scroll',seat,{passive:true});setTimeout(()=>(window.requestIdleCallback||setTimeout)(seat,{timeout:400}),620);
+}
+let deckSeat=null,deckDue=false,homeSeen=location.hash.length>1;
+/* What stays the same on Home is made once, in idle moments, and kept with its pictures. */
+const homeKept={},homePart=k=>homeKept[k]||=homeMake[k](),homeMake={
+subjects(){
  const subjects=node('section','homeShelf homeSubjects'),sc=node('div','figurehead'),row=node('div','simGrid');sc.append(node('h2','','Simulations'),button('Whole library',()=>{galType='All';route('charts')}));
  for(const [c] of window.TraceSims.CATS.slice(0,-1)){const d=SIMS.find(x=>x.id===({chaos:'lorenz',life:'predators',phys:'pendulum',plan:'groups',math:'model',prob:'walk',money:'prices',stats:'averages'})[c]),b=button('',()=>{galType=c;route('charts')},'simCard homeSubject');b.dataset.type=c;b.sim=d;b.append(node('span','simPic'),node('strong','',catName(c)),node('small','',String(libraryItems(c).length)));thumbSeen.observe(b);row.append(b)}
- subjects.append(sc,row);column.append(subjects);
+ subjects.append(sc,row);return subjects},
+shelf(){
  const shelf=node('section','homeShelf'),sh=node('div','figurehead'),cards=node('div','cards');sh.append(node('h2','','Gain CV, by question'),button('All charts',()=>{galType='gain';route('charts')}));
  [['trace','Why does the estimate move?'],['plane','Why do intervals miss?'],['bend','What changes the report?']].forEach(([k,ask])=>{const t=chartTile(shapes.find(f=>f.key===k),ask);t.classList.add('tc-ask');cards.append(t)});
- shelf.append(sh,cards);column.append(shelf);
- if(choreo)land.append(choreo.deck({items:order.map(k=>({id:k,name:names[k],tiles:chartTiles(k)})),onOpen:k=>open(k)}));
-}
+ shelf.append(sh,cards);return shelf},
+deck(){return choreo.deck({items:order.map(k=>({id:k,name:names[k],tiles:chartTiles(k)})),onOpen:k=>open(k)})}};
+{const later=window.requestIdleCallback||(f=>setTimeout(f,60)),todo=['subjects','shelf','deck'],next=()=>{const k=todo.shift();if(!k)return;if(k!=='deck'||choreo)homePart(k);later(next)};setTimeout(()=>later(next),1200)}
