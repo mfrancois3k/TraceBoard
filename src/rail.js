@@ -8,8 +8,8 @@ const button=(name,fn,cls='')=>{const b=make('button',cls,name);b.type='button';
 const fire=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true}));
 const labelText=e=>e?.getAttribute('aria-label')||e?.labels?.[0]?.textContent?.trim()||e?.textContent?.trim()||'';
 const say=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
-const GLYPH={open:'M4 18v2h16v-2M12 16V4m-5 5 5-5 5 5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',example:'M4 5h16v14H4zM4 10h16M10 10v9',pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3'};
-const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/^open/i.test(t)?'open':/copy/i.test(t)?'copy':/clear/i.test(t)?'clear':/example/i.test(t)?'example':/new data|new blanks|start over|start again/i.test(t)?'fresh':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
+const GLYPH={open:'M4 18v2h16v-2M12 16V4m-5 5 5-5 5 5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',example:'M4 5h16v14H4zM4 10h16M10 10v9',pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3',add:'M12 5v14M5 12h14',map:'M12 4v5M12 9H5v5M12 9h7v5M3 14h4v5H3zM17 14h4v5h-4zM10 14h4v5h-4zM12 9v5',edit:'M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4',back:'M10 6l-6 6 6 6M4 12h16'};
+const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/^open/i.test(t)?'open':/copy/i.test(t)?'copy':/clear/i.test(t)?'clear':/example/i.test(t)?'example':/new data|new blanks|start over|start again/i.test(t)?'fresh':/^(new batch|add )/i.test(t)?'add':/on map/i.test(t)?'map':/^edit/i.test(t)?'edit':/^(back|undo)/i.test(t)?'back':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
 const glyph=name=>{const s=make('span','tc-glyph');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+GLYPH[name]+'"/></svg>';return s};
 const HUES={Counts:'counts',Noise:'noise','Noise planted':'noise',Dependence:'dep','Planted gain CV':'dep','Planted dependence':'dep','Planted shock':'dep'};
 function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readout:readoutHost,choreo=window.TraceChoreo}){
@@ -66,7 +66,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   list=active?enumerate():[];const on=list.length>0;
   /* Very large text on a small screen: the controls go under the chart. */
   desk.classList.toggle('tc-stack',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<18);
-  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
+  /* two rails can share one desk: only the one in charge may clear the layout */
+  if(on)desk.railOwner=rail;if(on||!desk.railOwner||desk.railOwner===rail)desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
   const signature=id+list.map(d=>d.key).join();
   if(rail.dataset.signature!==signature){
    rail.dataset.signature=signature;rail.replaceChildren();
@@ -99,7 +100,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
  }
  /* asking for the answer may itself redraw it, so that change is not news */
  const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});

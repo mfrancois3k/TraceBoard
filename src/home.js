@@ -17,7 +17,7 @@ function renderHome(){
  const show=()=>{const id=picks[homeIndex];name.textContent=names[id];if(title.textContent!==head())title.textContent=head();go.textContent='Open '+names[id];stage.replaceChildren(chartTiles(id))};show();
  if(picks.length>1){
   const at=node('small'),pager=node('div','pager'),turn=d=>{choreo?.stop('home');q('.tc-old',art)?.remove();const old=stage.cloneNode(true);old.classList.add('tc-old');old.inert=true;old.setAttribute('aria-hidden','true');art.prepend(old);homeIndex=(homeIndex+picks.length+d)%picks.length;show();at.textContent=(homeIndex+1)+' / '+picks.length;if(choreo)choreo.slide(copy,stage,d,old);else old.remove()};
-  at.textContent=(homeIndex+1)+' / '+picks.length;pager.append(button('‹ Previous',()=>turn(-1)),at,button('Next ›',()=>turn(1)));art.append(pager);choreo?.swipe(art,turn);
+  at.textContent=(homeIndex+1)+' / '+picks.length;pager.append(button('‹ Previous',()=>turn(-1)),at,button('Next ›',()=>turn(1)));art.append(pager);choreo?.swipe(hero,turn);
  }
  hero.append(copy,art);column.append(hero);
  const tools=node('section','homeTools');tools.setAttribute('aria-label','Lab tools');
