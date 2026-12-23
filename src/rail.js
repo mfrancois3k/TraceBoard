@@ -66,7 +66,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   list=active?enumerate():[];const on=list.length>0;
   /* Very large text on a small screen: the controls go under the chart. */
   desk.classList.toggle('tc-stack',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<18);
-  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
+  /* two rails can share one desk: only the one in charge may clear the layout */
+  if(on)desk.railOwner=rail;if(on||!desk.railOwner||desk.railOwner===rail)desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
   const signature=id+list.map(d=>d.key).join();
   if(rail.dataset.signature!==signature){
    rail.dataset.signature=signature;rail.replaceChildren();
@@ -99,7 +100,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
  }
  /* asking for the answer may itself redraw it, so that change is not news */
  const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});

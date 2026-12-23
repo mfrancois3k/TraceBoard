@@ -302,7 +302,7 @@ sub("    if (halo) { g.strokeStyle = color.surface; g.lineWidth = 4;","    if (w
 i=s.index("function hoverable(plot) {");s=s[:i]+r"""const cross = document.body.appendChild(make('div', { className: 'tc-cross', hidden: true }));
 /* Keys for a chart: arrows move its handle (Shift moves further), Enter takes the next handle. Moving wins over reading. */
 function keysOn(plot, hint, way) {
-  const c = plot.c, first = !c.keys; if (!first && !way.drag) return; c.keys = way; c.named ||= c.getAttribute('aria-label').replace(/\.?$/, '. '); c.setAttribute('aria-label', c.named + hint); if (!first) return;
+  const c = plot.c, first = !c.keys; if (!first && !way.drag) return; c.keys = way; c.named ||= c.getAttribute('aria-label').replace(/([.?!])?$/, (m, end) => (end || '.') + ' '); c.setAttribute('aria-label', c.named + hint); if (!first) return;
   let at = null, held = false, last = -1e9; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-roledescription', 'chart');
   const show = () => { const b = c.getBoundingClientRect(); plot.at = at; cross.hidden = false; cross.style.translate = `${b.left + at[0]}px ${b.top + at[1]}px`; }, stop = () => { if (held) { held = false; c.keys.end?.(); } };
   c.addEventListener('focus', () => { at = plot.at = null; }); c.addEventListener('pointerdown', () => { cross.hidden = true; }); c.addEventListener('blur', () => { stop(); cross.hidden = true; tip.style.opacity = 0; }); c.addEventListener('keyup', stop); addEventListener('scroll', () => { cross.hidden = true; }, { passive: true });
@@ -332,6 +332,35 @@ sub("ringNames(p, .1, 1, 1.13);","{ const near = 2.6 * .22 / Math.sqrt(K) + 14 /
 sub("x = value(i, j), bg = tone(x, i, j), t = num(x, digits);","x = value(i, j), bg = tone(x, i, j), t = num(x, bare && Math.abs(x) >= .995 && innerWidth <= 340 ? digits - 1 : digits);")
 # Back lands at the top unless the reader had really scrolled away
 sub("window.scrollTo({top:Number.isFinite(state.scrollY)?state.scrollY:0,behavior:'instant'});","window.scrollTo({top:state.scrollY>160?state.scrollY:0,behavior:'instant'});")
+# --- Nodes and Batch explorer: rebuilt on the same chart-and-rail layout as every other page (src/explorer.js)
+xp={k.split('\n',1)[0]:k.split('\n',1)[1] for k in rd('explorer.js').split('//#part ')[1:]}
+def swap(a,b,new):
+    global s
+    assert s.count(a)==1,(s.count(a),a);i=s.index(a);j=s.index(b,i);s=s[:i]+new+s[j:]
+swap("function hist(g,compact=false,marker=null){","function nodePosition(g){",xp['chart'])
+swap("function nodePosition(g){","let suppressPeek=false;",xp['place'])
+swap("const clusterSprites=new Map();","const bandNames=","")
+sub("const bandNames=['Lower gain','Middle gain','Higher gain'];","const bandNames=['Lower third','Middle third','Upper third'];")
+swap("function clusterSprite(key,nodes=22){","function renderPreview(){","")
+swap("function renderPreview(){","let mapMode='canvas';",xp['preview'])
+swap("function renderMap(focus=false){","const announce=node(",xp['map'])
+swap("function reviewRun(){","async function runPairs(data){","")
+sub("running=job;renderMap();status('Matched run started.');","running=job;exploring();status('Batch started.');")
+sub("activeNode=id;previewRun=null;runPage=0;clusterFocus=null;activeBand=null;pinned=true;runStatus(","activeNode=id;if(usingBatch&&mode!=='nodes'){openedGroup=id;chartRun=null}previewRun=null;runPage=0;clusterFocus=null;activeBand=null;pinned=true;runStatus(")
+sub("finally{running=null;if(usingBatch&&mode==='nodes')renderMap();}","finally{running=null;if(screen==='workspace')exploring();}")
+sub("node('p','quiet','Units: runs. Bindings use supported inputs or filters only. Adding a control never runs the model.'),err,apply","err,apply")
+sub("[['minimum','Minimum valid runs (analysis filter)'],['repeats','Repeats (model input)']]","[['minimum','Fewest valid runs shown'],['repeats','Matched pairs in a new batch']]")
+sub("else if(draft)draft.n=val;","")
+sub("save('sliders',customs);d.close();renderMap();status(name+' saved.');","save('sliders',customs);d.close();exploring();status(name+' saved.');")
+sub(" ctrl.hidden=collapsed||(inNodes&&!originalControlsInNodes);labside.hidden=collapsed||!inNodes||originalControlsInNodes;"," ctrl.hidden=collapsed||usingBatch;labside.hidden=!usingBatch;")
+sub("inspectorTabs.hidden=collapsed||!inNodes;all('button',inspectorTabs).forEach(b=>mark(b,(b.dataset.inspectorTab==='original')===originalControlsInNodes));precision?.refresh();","inspectorTabs.hidden=true;precision?.refresh();exrail?.refresh();")
+sub("let restoringNav=false, precision=null,","let restoringNav=false, precision=null, exrail=null,")
+sub("precision=window.TracePrecision?.mount({choreo,desk,","exrail=window.TracePrecision?.mount({choreo,desk,figure:sheet,controls:labside,native:lab,readout:explorerAnswer,getSource:()=>'explorer-'+mode,isActive:()=>screen==='workspace'&&usingBatch});\nprecision=window.TracePrecision?.mount({choreo,desk,")
+sub("if(screen!==s){precision?.close();","if(screen!==s){precision?.close();exrail?.close();")
+sub("nbody.hidden=usingBatch;lab.hidden=!usingBatch;q('#tb-node-dock').hidden=!usingBatch||mode!=='nodes';","nbody.hidden=usingBatch;lab.hidden=!usingBatch;")
+sub("  if(mode!=='nodes'||!rememberSource){const back=button(rememberSource?'Return to '+names[rememberSource.id]:'Return to original chart',backToSource);shorts.prepend(back);}\n","  shorts.prepend(button(rememberSource?'‹ '+names[rememberSource.id]:'‹ Result',backToSource));\n")
+sub("  requestAnimationFrame(()=>{if(screen==='workspace'&&usingBatch&&mode==='nodes')q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});});\n","")
+sub("q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes'){q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});return;}","q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes')return;")
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
