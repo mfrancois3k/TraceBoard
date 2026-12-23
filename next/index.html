@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-TGTWWHZTCz0mJynBGG2aBbH/i0D/VtCm73vb0XCep2g=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-6F4H6hwev5PyFL7KyDU9oEQ9sJOd9c33eqkpZWOfU5I=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-JLNKm6WpQr97zhnku812dcDZNiiKVgUk980yt7dSaaE=' 'sha256-LCuAYLiFugsMSFTdPv7VkDRUkkekyn7MRk4VLjsTk8M=' 'sha256-Af1riNKiASesIkZQD0G/+oQTmG9SPYOQ7Jt++du5W7M=' 'sha256-Zi9wREibnKvtKobmHDf6JvChwccoq83ppIPxcAfB5GM=' 'sha256-ShitNG6iv7zY4yL/ILsTndr9yfJ7OZJHnvPcGN38zHs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-Tq8kSnzOet1q8kR/8f2Z46+HqgxdeQXatqD/Ij1FF4Y=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-asD52iQEHcY8vr+bi7Xf1tGbQinOVINUHn6UUOUBEO4=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-dOdojCiLUDwMTtJfGdjNALPKXwxQt0MTn7iPqhHAFo4=' 'sha256-LCuAYLiFugsMSFTdPv7VkDRUkkekyn7MRk4VLjsTk8M=' 'sha256-Af1riNKiASesIkZQD0G/+oQTmG9SPYOQ7Jt++du5W7M=' 'sha256-Zi9wREibnKvtKobmHDf6JvChwccoq83ppIPxcAfB5GM=' 'sha256-POwCVF9vI/XnOruNpZ4fl3Q5K+E/sbXlDWs33BFsyxQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -584,7 +584,7 @@ canvas.tap{cursor:pointer}canvas.sideways{cursor:ew-resize;touch-action:pan-y}
 .labCtrl{display:none}.labScreen .workgrid{grid-template-columns:minmax(0,1fr)}
 .labScreen h1{font-family:var(--tb-font);font-weight:700}
 .labScreen .labPanel.panel{border:1px solid var(--tb-line)!important}
-.tc-rail.tc-stick{position:sticky;top:76px}
+.tc-rail.tc-stick{overflow:clip!important}.tc-rail.tc-stick>*{position:sticky;top:76px;flex:none!important;height:auto!important}.tc-rail.tc-stick button.tc-act.tc-act.tc-act{min-height:64px;border-bottom:1px solid var(--tb-line)}
 .labTabs button[aria-pressed=true]{color:var(--tb-onaccent)!important;background:var(--tb-accent)!important;border-color:var(--tb-accent)!important}
 .labEmpty button,.labOut button.primary,.labRow button.primary{min-height:46px;padding:10px 18px;border:0;border-radius:12px;font:650 .95rem/1 var(--tb-font);color:var(--tb-onaccent);background:var(--tb-accent);cursor:pointer}
 .labRunFoot button{min-height:44px;padding:8px 14px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:inherit;font:600 .88rem/1 var(--tb-font);cursor:pointer}
@@ -704,10 +704,45 @@ body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:
 @media(min-width:900px){#tb-native .panel:is(#big8,#oneStudy):not([hidden]){display:grid;grid-template:1fr auto auto 1fr/auto auto;justify-content:center;align-items:center;gap:0 56px}#tb-native :is(#big8,#oneStudy)>.cells{grid-area:1/1/5/2;margin:0}#tb-native :is(#big8,#oneStudy)>:not(.cells){grid-area:2/2}#tb-native #oneStudy>:last-child{grid-area:3/2}}
 .labScreen:not(.tb-precision-active) .labPanel.panel{margin-right:0}
 /* Few controls: larger, together at the top, with the actions at the foot. The rail still matches the chart's height. */
-.simScreen .tc-sets:not(:has(>:nth-child(4))){grid-auto-rows:auto;align-content:start}
-.simScreen .tc-sets:not(:has(>:nth-child(4)))>button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:112px;gap:9px}
-.simScreen .tc-sets:not(:has(>:nth-child(4)))>button.tc-tab:last-child{border-bottom:1px solid var(--tb-line)!important}
-.simScreen .tc-sets:not(:has(>:nth-child(4))) small{font-size:1.1rem;font-weight:600;color:var(--tb-ink,inherit)}
+.simScreen .tc-sets:not(:has(>:nth-child(5))){grid-auto-rows:auto;align-content:start}
+.simScreen .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:112px;gap:9px}
+.simScreen .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab:last-child{border-bottom:1px solid var(--tb-line)!important}
+.simScreen .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.1rem;font-weight:600;color:var(--tb-ink,inherit)}
+/* Nodes and Batch explorer: the map and the bars sit in the same panel as every chart, in the colours of the style */
+.figure>#tb-lab{min-width:0}.tb-precision-active .figure>#tb-lab{grid-column:1/-1;grid-row:3}#tb-lab{--tb-node:var(--tb-accent);--tb-canvas:var(--surface)}
+.deskScreen:not(.tb-precision-active) #tb-lab .labPanel.panel{margin-right:0}
+#tb-lab .mapPanel.panel{padding:12px 14px 8px!important;justify-content:center}#tb-lab .mapLayout.mapLayout{display:block;scroll-margin:0}
+#tb-lab .nodeGraph{min-height:0;background:none;border-radius:0}
+#tb-lab .nodeGraph .settingsLink{opacity:.5;stroke:var(--tb-line);stroke-width:1.5}#tb-lab .nodeGraph line{stroke-dasharray:3 4;opacity:.8}
+#tb-lab button.cohort.cohort.cohort{width:var(--node-w,104px);height:auto;min-height:44px!important;gap:1px;padding:2px!important;color:var(--tb-ink)!important}
+#tb-lab .cohort .cluster-orbit{height:36px;border-radius:9px;overflow:hidden;background:var(--tb-card);border:1px solid var(--tb-line);transition:border-color .2s ease,background-color .2s ease}
+#tb-lab .cohort .cluster-orbit svg{position:absolute;inset:3px 5px 0;width:calc(100% - 10px);height:calc(100% - 3px);fill:var(--tb-accent)}
+#tb-lab .cohort:is(:hover,:focus-visible,.picked) .cluster-orbit{border-color:var(--tb-accent);background:var(--tb-mist);box-shadow:none;outline:0}#tb-lab .cohort.picked .cluster-orbit{box-shadow:0 0 0 2px var(--tb-accent)}
+#tb-lab .nodeGraph .cohort strong{color:var(--tb-ink);font-size:.76rem}#tb-lab .nodeGraph .cohort small.small,#tb-lab .nodeGraph button.cohort small{font-size:.74rem!important;color:var(--tb-quiet);font-variant-numeric:tabular-nums}
+#tb-lab .nodeGraph:not(.bandsGraph) .cohort{grid-template-columns:auto auto;justify-content:center;column-gap:7px}#tb-lab .nodeGraph .cohort .cluster-orbit{grid-column:1/-1;justify-self:stretch;width:100%}
+#tb-lab .nodeGraph:not(.bandsGraph) button.cohort{grid-template-columns:1fr auto auto 1fr}#tb-lab .nodeGraph:not(.bandsGraph) .cohort strong{grid-column:2}#tb-lab .nodeGraph:not(.bandsGraph) .cohort small{grid-column:3}
+#tb-lab .nodeGraph.narrow:not(.bandsGraph) button.cohort{width:calc(25% - 4px);min-width:44px;display:block}#tb-lab .nodeGraph.narrow .cohort :is(strong,small){display:block}
+.mapHead{position:absolute;font-size:.78rem;font-weight:620;line-height:1.2;color:var(--tb-quiet);white-space:nowrap}.mapCol{transform:translateX(-50%)}.mapAxis{color:var(--tb-ink)}.bandHead{left:4px;top:4px;color:var(--tb-ink)}
+#tb-lab .bandsGraph button.band.band.band{width:min(210px,31%)}#tb-lab .bandsGraph .cohort .cluster-orbit{height:clamp(90px,18vh,150px)}#tb-lab .bandsGraph .cohort :is(strong,small){white-space:normal}
+#tb-lab .nodeList{display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;padding:0 3px 6px;box-sizing:border-box}#tb-lab .nodeList>svg{display:none}
+#tb-lab .nodeList :is(.listHead,button.cohort.cohort.cohort){display:grid;grid-template-columns:52px 44px minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;flex:none;padding:4px 12px 4px 6px!important;text-align:left}
+#tb-lab .nodeList .listHead{position:sticky;top:0;z-index:1;background:var(--surface);font-size:.78rem;color:var(--tb-quiet)}.listHead b:first-child{grid-column:1/3}
+#tb-lab .nodeList button.cohort.cohort.cohort{min-height:48px!important;border:1px solid var(--tb-line)!important;border-radius:10px;background:var(--tb-card)!important}#tb-lab .nodeList .cohort.picked{border-color:var(--tb-accent)!important}#tb-lab .nodeList .cohort .cluster-orbit{height:30px;border:0;box-shadow:none!important;background:none!important}
+#tb-lab .nodeList .cohort small{font-size:.9rem!important;font-weight:650;color:var(--tb-ink);font-variant-numeric:tabular-nums}
+.nodeFacts{margin:0;font-size:.82rem;line-height:1.35;color:var(--tb-quiet)}#tb-lab .nodePreview{padding:12px;display:grid;gap:9px;background:var(--tb-card)}#tb-lab .nodePreview .figurehead{flex-wrap:nowrap;padding:0;border:0}#tb-lab .nodePreview .figurehead strong{font-size:1.05rem}
+#tb-lab .nodePreview button.button,#tb-lab .nodePreview button.minor.minor,.modal .customRow button.minor.minor{min-height:44px!important}#tb-lab .nodePreview .hist{padding:0;border:0;max-height:none!important}#tb-lab .nodePreview .hist svg{max-height:none!important;height:auto}#tb-lab .nodePreview .hist svg text{font-size:12px!important}
+#tb-lab .nodePreview .mapModes{display:grid;grid-template-columns:1fr 1fr}#tb-lab .run-rows button{min-height:44px!important}#tb-lab .previewActions{gap:6px}
+#tb-lab .noNodes{position:absolute;inset:30% 0 auto;text-align:center}
+#tb-lab .histSeat{margin-top:auto;min-width:0}#tb-lab .histSeat .hist{padding:0;border:0;background:none}#tb-lab .histSeat .hist svg{width:100%;height:auto;touch-action:pan-y;cursor:ew-resize;border-radius:8px}#tb-lab .histSeat .hist svg text{font-size:13px;fill:var(--tb-quiet)}#tb-lab .histbar{fill:var(--tb-accent)}
+.run-mark circle{fill:var(--minus);stroke:var(--surface);stroke-width:3}#tb-lab .run-marker{stroke:var(--minus);stroke-width:2;stroke-dasharray:none}
+.customRow{display:flex;align-items:center;gap:8px;min-height:52px}.customRow b{flex:1}.batchLine{margin:4px 0;font-weight:620}
+@media(max-width:740px){#tb-lab .mapPanel.panel{padding:10px 6px 4px!important}#tb-lab .mapLayout .nodePreview:not([hidden]):not(.pinned-preview){display:none!important}#tb-lab .mapLayout .nodePreview.pinned-preview{position:fixed;z-index:12;inset:auto 0 0;width:auto;margin:0;max-height:min(62dvh,560px);overflow:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -12px 42px #101b2055}#tb-lab .nodeList :is(.listHead,button.cohort.cohort.cohort){grid-template-columns:40px 34px minmax(0,1fr) auto;gap:2px 7px}}
+.simScreen .tc-sets:has(>:nth-child(4)):not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:88px;gap:7px}
+#tb-lab .nodeGraph:not(.bandsGraph):not(.narrow) .cohort small{margin-left:7px}.tb-head .brand{min-height:44px}
+@media(max-width:740px){.labScreen .labTabs.shorts{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.labScreen .labTabs button{flex:none}}@media(max-width:350px){.labScreen .labTabs.shorts{gap:4px}.labScreen .labTabs.labTabs button{padding-inline:9px!important}}
+@media(min-width:741px) and (max-width:1020px){.figActions .tc-icon:not([hidden]){width:48px;min-height:44px;padding:0!important;display:grid;place-items:center}.figActions .tc-icon svg{display:block}.figActions .tc-icon span{display:none}}
+@media(max-width:740px){#tb-lab .nodeList .listHead{grid-template-columns:1fr auto}#tb-lab .nodeList .listHead b:first-child{grid-column:auto}.nodeList .listHead b:nth-child(2){display:none}#tb-lab .nodeList button.cohort.cohort.cohort{grid-template-columns:34px 1fr auto}#tb-lab .nodeList .cohort .nodeFacts{grid-column:1/-1;grid-row:2}}
+.tc-rail button:focus-visible{outline-offset:-3px!important;border-radius:12px}
 .tc-tile[data-chart="matrix"] img{object-fit:contain;object-position:50% 50%!important}
 </style>
 </head>
@@ -1139,7 +1174,7 @@ const tip = document.body.appendChild(make('div', { id: 'tip', role: 'status' })
 const cross = document.body.appendChild(make('div', { className: 'tc-cross', hidden: true }));
 /* Keys for a chart: arrows move its handle (Shift moves further), Enter takes the next handle. Moving wins over reading. */
 function keysOn(plot, hint, way) {
-  const c = plot.c, first = !c.keys; if (!first && !way.drag) return; c.keys = way; c.named ||= c.getAttribute('aria-label').replace(/\.?$/, '. '); c.setAttribute('aria-label', c.named + hint); if (!first) return;
+  const c = plot.c, first = !c.keys; if (!first && !way.drag) return; c.keys = way; c.named ||= c.getAttribute('aria-label').replace(/([.?!])?$/, (m, end) => (end || '.') + ' '); c.setAttribute('aria-label', c.named + hint); if (!first) return;
   let at = null, held = false, last = -1e9; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-roledescription', 'chart');
   const show = () => { const b = c.getBoundingClientRect(); plot.at = at; cross.hidden = false; cross.style.translate = `${b.left + at[0]}px ${b.top + at[1]}px`; }, stop = () => { if (held) { held = false; c.keys.end?.(); } };
   c.addEventListener('focus', () => { at = plot.at = null; }); c.addEventListener('pointerdown', () => { cross.hidden = true; }); c.addEventListener('blur', () => { stop(); cross.hidden = true; tip.style.opacity = 0; }); c.addEventListener('keyup', stop); addEventListener('scroll', () => { cross.hidden = true; }, { passive: true });
@@ -1524,7 +1559,7 @@ function setWorld(o) { document.dispatchEvent(new Event('tb-world'));  for (cons
     { const p = plane; p.clear(); p.axes(-4, 4, 0, 2.3, [24, 8, 40, 30]); const [L, top, R, B] = p.box, shade = [.17, .12, .075, .04];
       p.clip(() => { for (let k = 3; k >= 0; k--) p.area([...lines[k].map(([x, y]) => [p.x(x), p.y(y)]), [R, B], [L, B]], fade(color.ink, .05 + .02 * (3 - k))); lines.forEach((q, k) => p.line(q.map(([x, y]) => [p.x(x), p.y(y)]), k === 3 ? color.ink : color.line2, k === 3 ? 2 : 1));
         LEVEL.forEach((v, k) => { const x = [1.6, 2.2, 2.4, 2.6, 1.6][k]; p.text(pct(v), p.x(x), p.y(widthFor(v, Math.abs(x))), { at: 'center', ink: k === 3 ? color.ink : color.ink2, weight: k === 3 ? 600 : 400, halo: true }); }); });
-      p.line([[p.x(0), top], [p.x(0), B]], color.ink3, 1, [4, 4]); p.line([[L, p.y(1)], [R, p.y(1)]], color.ink3, 1, [4, 4]); p.yTicks([]); for (const v of [0, 1, 2]) p.text(String(v), L - 8, p.y(v), { at: 'right' }); p.xTicks([-4, -2, 0, 2, 4].map(v => [v, num(v, 0)]), 'b: centre error, in spreads'); p.text('w: claimed width ÷ right width', L - 22, top - 13);
+      p.line([[p.x(0), top], [p.x(0), B]], color.ink3, 1, [4, 4]); p.line([[L, p.y(1)], [R, p.y(1)]], color.ink3, 1, [4, 4]); p.yTicks([]); for (const v of [0, 1, 2]) p.text(String(v), L - 8, p.y(v), { at: 'right' }); p.xTicks([-4, -2, 0, 2, 4].map(v => [v, num(v, 0)]), 'b: centre error, in spreads'); p.text(R - L < 260 ? 'w: claimed ÷ right width' : 'w: claimed width ÷ right width', L - 22, top - 13);
       for (const k of Object.keys(PATH)) { const pts = KS.map((_, i) => at(k, i)).map(([x, y]) => [p.x(x), p.y(y)]), on = k === who; p.line(pts, on ? color.ink : color.ink3, on ? 2 : 1.25); pts.forEach(([x, y], i) => p.dot(x, y, on ? 3.5 : 2.5, on ? color.ink : color.ink3, 1)); }
       const tag = (k, i, dx, dy, side, t) => { const [x, y] = at(k, i); p.text(t, p.x(x) + dx, p.y(y) + dy, { at: side, ink: k === who ? color.ink : color.ink2, weight: k === who ? 600 : 400, halo: true, size: 12 }); }; tag('plain', 4, 0, -13, 'center', 'plain'); tag('same', 0, 0, 14, 'center', 'centre only'); tag('carried', 4, 9, p.w < 420 ? 14 : -1, 'left', p.w < 420 ? 'both' : 'centre and interval'); tag('squared', 0, 9, 0, 'left', 'squared');
       p.line([[p.x(b), p.y(w)], [p.x(0), p.y(w)]], color.plus, 3); p.line([[p.x(b), p.y(w)], [p.x(b), p.y(1)]], color.minus, 3); p.dot(p.x(b), p.y(w), 8, color.ink, 2.5); p.text(pct(c, 1), p.x(b) + (b > 2.4 ? -14 : 14), p.y(w) + (w > 1.9 ? 18 : -17), { at: b > 2.4 ? 'right' : 'left', ink: color.ink, size: 16, weight: 600, halo: true }); }
@@ -1914,8 +1949,8 @@ const button=(name,fn,cls='')=>{const b=make('button',cls,name);b.type='button';
 const fire=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true}));
 const labelText=e=>e?.getAttribute('aria-label')||e?.labels?.[0]?.textContent?.trim()||e?.textContent?.trim()||'';
 const say=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
-const GLYPH={open:'M4 18v2h16v-2M12 16V4m-5 5 5-5 5 5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',example:'M4 5h16v14H4zM4 10h16M10 10v9',pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3'};
-const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/^open/i.test(t)?'open':/copy/i.test(t)?'copy':/clear/i.test(t)?'clear':/example/i.test(t)?'example':/new data|new blanks|start over|start again/i.test(t)?'fresh':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
+const GLYPH={open:'M4 18v2h16v-2M12 16V4m-5 5 5-5 5 5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',example:'M4 5h16v14H4zM4 10h16M10 10v9',pause:'M8 5v14M16 5v14',play:'M8 5l11 7-11 7z',step:'M6 5l9 7-9 7zM18 5v14',fresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',join:'M4 8h9m-3-3 3 3-3 3M4 16h15m-3-3 3 3-3 3',cancel:'M4 12h6m-3-3 3 3-3 3M20 12h-6m3-3-3 3 3 3',add:'M12 5v14M5 12h14',map:'M12 4v5M12 9H5v5M12 9h7v5M3 14h4v5H3zM17 14h4v5h-4zM10 14h4v5h-4zM12 9v5',edit:'M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4',back:'M10 6l-6 6 6 6M4 12h16'};
+const glyphFor=t=>/^(pause|stop)/i.test(t)?'pause':/one more/i.test(t)?'step':/^open/i.test(t)?'open':/copy/i.test(t)?'copy':/clear/i.test(t)?'clear':/example/i.test(t)?'example':/new data|new blanks|start over|start again/i.test(t)?'fresh':/^(new batch|add )/i.test(t)?'add':/on map/i.test(t)?'map':/^edit/i.test(t)?'edit':/^(back|undo)/i.test(t)?'back':/pushing/i.test(t)?'join':/cancel/i.test(t)?'cancel':'play';
 const glyph=name=>{const s=make('span','tc-glyph');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+GLYPH[name]+'"/></svg>';return s};
 const HUES={Counts:'counts',Noise:'noise','True noise':'noise',Dependence:'dep','True gain CV':'dep','True dependence':'dep','True shock':'dep'};
 function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readout:readoutHost,choreo=window.TraceChoreo}){
@@ -1972,7 +2007,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   list=active?enumerate():[];const on=list.length>0;
   /* Very large text on a small screen: the controls go under the chart. */
   desk.classList.toggle('tc-stack',innerWidth/parseFloat(getComputedStyle(document.documentElement).fontSize)<18);
-  desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
+  /* two rails can share one desk: only the one in charge may clear the layout */
+  if(on)desk.railOwner=rail;if(on||!desk.railOwner||desk.railOwner===rail)desk.classList.toggle('tb-precision-active',on);rail.hidden=!on;if(!on){native.style.removeProperty('--tc-pair');need=0;return}
   const signature=id+list.map(d=>d.key).join();
   if(rail.dataset.signature!==signature){
    rail.dataset.signature=signature;rail.replaceChildren();
@@ -2005,7 +2041,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
   rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=tall?'auto':(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
  }
  /* asking for the answer may itself redraw it, so that change is not news */
  const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});
@@ -2614,7 +2650,7 @@ function hold(host,panel){
  if(getComputedStyle(host).position==='static')host.style.position='relative';const h=host.getBoundingClientRect(),b=p.getBoundingClientRect(),g=p.cloneNode(true),from=all('canvas',p);
  /* What is below slides up while the old picture fades, instead of cutting it off. */
  requestAnimationFrame(()=>{const gap=b.bottom-h.top-(p.isConnected?host.getBoundingClientRect().height:h.height);if(gap>2&&root.isConnected){gapNow=gap;const run=gapRun=host.animate([{marginBottom:gap+'px'},{marginBottom:gap+'px',offset:.35},{marginBottom:getComputedStyle(host).marginBottom}],{duration:700,easing:'cubic-bezier(.65,0,.2,1)'});const done=()=>{if(gapRun!==run)return;gapRun=null;gapNow=0;window.ScrollTrigger?.refresh()};run.finished.then(done,done)}});
- all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});const scene=p.closest('.scene'),root=scene&&scene!==host&&host.contains(scene)?scene.cloneNode(false):g;/* its ids stay when it needs its scene's own rules; the live one always comes first in the page */
+ all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});const scene=p.closest('.scene,#tb-lab'),root=scene&&scene!==host&&host.contains(scene)?scene.cloneNode(false):g;/* its ids stay when it needs its scene's own rules; the live one always comes first in the page */
  if(root===g){all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id')}else{root.hidden=false;root.style.display='contents';root.append(g)}root.dataset.hold='';all('[name]',g).forEach(e=>e.removeAttribute('name'));
  g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(root);
  g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>root.remove(),()=>root.remove());
@@ -4167,7 +4203,7 @@ for(const [key,label] of [['node','Node controls'],['original','Original control
  const b=button(label,()=>{originalControlsInNodes=key==='original';updateControls();settleControls('inspector-tabs');});
  b.dataset.inspectorTab=key;inspectorTabs.append(b);
 }
-let restoringNav=false, precision=null, lab2=null, sims=null, simId='averages', arrivalTag=null;
+let restoringNav=false, precision=null, exrail=null, lab2=null, sims=null, simId='averages', arrivalTag=null;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const activeFocusKey=()=>{
  const el=document.activeElement;
@@ -4223,7 +4259,7 @@ function storeRoute(action='push'){
 }
 function route(s,scroll=true,record=true){
  if(scroll&&record&&screen!==s)rememberEntry();
- if(screen!==s){precision?.close();['home-copy','home-components','workspace-entry','node-entry','figure','preview','gallery-entry','drift-lanes','view-picker','inspector-tabs'].forEach(k=>motion?.reset(k));closeViews();if(!motion?.isIntroActive())choreo?.leave({home:land,workspace:desk,charts:library,lab:labHost,sim:simHost}[screen],screen,s);}
+ if(screen!==s){precision?.close();exrail?.close();['home-copy','home-components','workspace-entry','node-entry','figure','preview','gallery-entry','drift-lanes','view-picker','inspector-tabs'].forEach(k=>motion?.reset(k));closeViews();if(!motion?.isIntroActive())choreo?.leave({home:land,workspace:desk,charts:library,lab:labHost,sim:simHost}[screen],screen,s);}
  choreo?.stop();screen=s;land.hidden=s!=='home';desk.hidden=s!=='workspace';library.hidden=s!=='charts';labHost.hidden=s!=='lab';simHost.hidden=s!=='sim';
  all('button',nav).forEach(b=>b.setAttribute('aria-current',b.dataset.route===s?'page':'false'));
  if(s==='home')renderHome();if(s==='workspace')renderDesk();if(s==='charts')renderGallery();if(s==='lab')lab2.enter();else lab2?.leave();if(s==='sim')sims.enter(simId);else sims?.leave();choreo?.inks();
@@ -4288,8 +4324,8 @@ function updateControls(){
  for(const [id,strip] of Object.entries(strips))if(strip)strip.hidden=id!==controlsSource;
  if(typeof eightPreset!=='undefined')eightPreset.hidden=controlsSource!=='eight';
  if(typeof scaleField!=='undefined'&&scaleField)scaleField.hidden=controlsSource!=='eight';
- ctrl.hidden=collapsed||(inNodes&&!originalControlsInNodes);labside.hidden=collapsed||!inNodes||originalControlsInNodes;
- inspectorTabs.hidden=collapsed||!inNodes;all('button',inspectorTabs).forEach(b=>mark(b,(b.dataset.inspectorTab==='original')===originalControlsInNodes));precision?.refresh();
+ ctrl.hidden=collapsed||usingBatch;labside.hidden=!usingBatch;
+ inspectorTabs.hidden=true;precision?.refresh();exrail?.refresh();
 }
 q('#tb-prev').onclick=()=>open(order[(order.indexOf(current)+6)%7]);
 q('#tb-next').onclick=()=>open(order[(order.indexOf(current)+1)%7]);
@@ -4308,7 +4344,9 @@ function settleWorkspace(kind='route'){q('#tb-save').hidden=usingBatch||mode!=='
  choreo?.workspace({kind,order,view:current,desk,nodes:usingBatch,figureEl:usingBatch?null:native[selection[current]],kindOf:shapes.find(f=>f.key===selection[current])?.type});
  if(usingBatch&&!visitingNodes)choreo?.bars(lab);
 }
+const holdDesk=()=>{if(screen==='workspace')choreo?.hold(nbody.parentElement,usingBatch?q(mode==='nodes'?'#tb-map':'#tb-batch',lab):chartBox())};
 function enterExplorer(nextMode){
+ holdDesk();
  rememberEntry();
  nodeReturnsToSource=nextMode==='nodes'&&!usingBatch;
  if(!usingBatch)rememberSource={id:current,key:selection[current],collapsed,expanded,position:snapshot()};
@@ -4320,10 +4358,10 @@ function enterExplorer(nextMode){
   driftEnter();
   motion?.sequence('node-entry',[{items:[q('#tb-node-dock > .figurehead',desk)],at:.21,y:6,duration:.36,alpha:.76}]);
   q('#tb-nodes').focus({preventScroll:true});
-  requestAnimationFrame(()=>{if(screen==='workspace'&&usingBatch&&mode==='nodes')q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});});
  }
 }
 function backToSource(){
+ holdDesk();
  rememberEntry();const previous=rememberSource;rememberSource=null;motion?.reset('drift-lanes');motion?.reset('preview');
  if(previous){
   current=previous.id;selection[current]=previous.key;usingBatch=false;mode='chart';
@@ -4336,9 +4374,9 @@ q('#tb-batch-open').onclick=()=>{enterExplorer('chart');title.focus({preventScro
 q('#tb-chart').onclick=()=>{
  if(!usingBatch)return;
  if(mode==='nodes'&&rememberSource&&nodeReturnsToSource){backToSource();return}
- rememberEntry();mode='chart';motion?.reset('drift-lanes');motion?.reset('preview');renderDesk();storeRoute();settleWorkspace('switch');
+ holdDesk();rememberEntry();mode='chart';motion?.reset('drift-lanes');motion?.reset('preview');renderDesk();storeRoute();settleWorkspace('switch');
 };
-q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes'){q('.mapLayout',lab)?.scrollIntoView({block:'nearest',behavior:'instant'});return;}enterExplorer('nodes')};
+q('#tb-nodes').onclick=()=>{if(usingBatch&&mode==='nodes')return;enterExplorer('nodes')};
 function renderDesk(){
  if(!usingBatch&&recent[0]!==current){recent=[current,...recent.filter(k=>k!==current)].slice(0,4);save('recent',recent)}
  choreo?.stop('workspace','bars','flight');
@@ -4356,13 +4394,13 @@ function renderDesk(){
   const scene=scenes[id];if(scene.parentNode!==nbody)nbody.append(scene);
   for(const figure of shapes.filter(g=>g.id===id))native[figure.key].hidden=figure.key!==f.key;
  }
- nbody.hidden=usingBatch;lab.hidden=!usingBatch;q('#tb-node-dock').hidden=!usingBatch||mode!=='nodes';
+ nbody.hidden=usingBatch;lab.hidden=!usingBatch;
  const shorts=q('#tb-shortcuts');shorts.replaceChildren();
  for(const g of shapes.filter(g=>g.id===current)){
   const b=button((icons[g.type]||'')+' '+g.title,e=>{const wasFocused=document.activeElement===e.currentTarget;if(!usingBatch&&selection[current]===g.key)return;if(!usingBatch&&mode==='chart')choreo?.hold(nbody,chartBox());rememberEntry();selection[current]=g.key;usingBatch=false;mode='chart';rememberSource=null;renderDesk();storeRoute();if(wasFocused)q('[data-figure='+g.key+']',shorts)?.focus({preventScroll:true});settleWorkspace('switch')});b.dataset.figure=g.key;mark(b,!usingBatch&&g.key===f.key);shorts.append(b);
  }
  if(usingBatch){
-  if(mode!=='nodes'||!rememberSource){const back=button(rememberSource?'Return to '+names[rememberSource.id]:'Return to original chart',backToSource);shorts.prepend(back);}
+  shorts.prepend(button(rememberSource?'‹ '+names[rememberSource.id]:'‹ Result',backToSource));
   mode==='nodes'?renderMap():renderBatchChart();
  }
  updateControls();choreo?.inks();
@@ -4389,7 +4427,7 @@ function renderHome(){
  const show=()=>{const id=picks[homeIndex];name.textContent=names[id];if(title.textContent!==head())title.textContent=head();go.textContent='Open '+names[id];stage.replaceChildren(chartTiles(id))};show();
  if(picks.length>1){
   const at=node('small'),pager=node('div','pager'),turn=d=>{choreo?.stop('home');q('.tc-old',art)?.remove();const old=stage.cloneNode(true);old.classList.add('tc-old');old.inert=true;old.setAttribute('aria-hidden','true');art.prepend(old);homeIndex=(homeIndex+picks.length+d)%picks.length;show();at.textContent=(homeIndex+1)+' / '+picks.length;if(choreo)choreo.slide(copy,stage,d,old);else old.remove()};
-  at.textContent=(homeIndex+1)+' / '+picks.length;pager.append(button('‹ Previous',()=>turn(-1)),at,button('Next ›',()=>turn(1)));art.append(pager);choreo?.swipe(art,turn);
+  at.textContent=(homeIndex+1)+' / '+picks.length;pager.append(button('‹ Previous',()=>turn(-1)),at,button('Next ›',()=>turn(1)));art.append(pager);choreo?.swipe(hero,turn);
  }
  hero.append(copy,art);column.append(hero);
  const tools=node('section','homeTools');tools.setAttribute('aria-label','Lab tools');
@@ -4493,44 +4531,92 @@ function makeField(kind,caption,values,value,fn,extra={}){
  ui.addEventListener('change',()=>retainFocus(ui,()=>fn?.(ui.value,ui)));return l;
 }
 const statCard=g=>index.stat(g,analysis.metric);
-function hist(g,compact=false,marker=null){
- const w=compact?294:760,h=compact?132:331, l=44,r=w-16,t=18,b=h-27;
- const {domain:maxX,values}=index.histogram(g,analysis.metric);
- const n=values.length,ymax=Math.max(100,peakRuns);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('role','img');
- svg.setAttribute('aria-label',analysis.metric+' histogram for '+g.id+(marker?.value!=null?' · seed '+marker.seed+' at '+marker.value.toFixed(4):''));
- const make=(type,props,content)=>{const el=document.createElementNS(svg.namespaceURI,type);for(const [k,v] of Object.entries(props))el.setAttribute(k,v);if(content!=null)el.textContent=content;svg.append(el)};
- for(let i=0;i<3;i++){const y=b-(b-t)*i/2;make('line',{x1:l,x2:r,y1:y,y2:y,class:'gridline'});make('text',{x:4,y:y+4},Math.round(ymax*i/2))}
- const bw=(r-l)/n;values.forEach((v,j)=>{const ht=(b-t)*v/ymax;if(v)make('rect',{x:l+bw*j+3,y:b-ht,width:bw-6,height:ht,rx:3,class:'histbar'})});
- for(let i=0;i<=3;i++)make('text',{x:i===3?r:l+(r-l)*i/3-(i?0:8),y:b+18,'text-anchor':i===3?'end':i?'middle':'start'},(maxX*i/3).toFixed(2));
- if(marker?.value!=null){const x=l+Math.min(1,Math.max(0,marker.value/maxX))*(r-l);make('line',{x1:x,x2:x,y1:t,y2:b,class:'run-marker'});}
- const box=node('div','hist');box.append(svg);return box;
+/* ---------- Nodes and Batch explorer: one chart, one rail, like every other page ---------- */
+const mapPanel=node('div','panel labPanel mapPanel'),batchPanel=node('div','panel labPanel batchPanel');mapPanel.id='tb-map';batchPanel.id='tb-batch';
+const exploring=focus=>{if(usingBatch)mode==='nodes'?renderMap(focus):renderBatchChart()};
+const short=v=>v==null?'none':v.toFixed(v<.01?4:3),metricName=()=>analysis.metric==='Gain CV'?'gain CV':'squared gain CV',shockName=v=>v?'shock '+v:'no shock';
+const settingsText=g=>shockName(g.shock)+' · '+g.areas.toLocaleString('en-US')+' areas';
+const runsText=g=>{const n=validCount(g),of=g.values.length;return (n===of?'':n.toLocaleString('en-US')+' of ')+of.toLocaleString('en-US')+' runs'};
+const roundUp=v=>{const p=10**Math.floor(Math.log10(v));return p*[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*p>=v-1e-12)};
+const svgAt=(host,type,props,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',type);for(const k in props)e.setAttribute(k,props[k]);if(text!=null)e.textContent=text;host.append(e);return e};
+/* Bars of one group. The scale covers the group and the untouched baseline, so a shift is a real shift. */
+function hist(g,{w=760,h=331,bins=36,marker=null}={}){
+ const a=statCard(g).a,top=Math.max(statCard(g).high||0,statCard(lookup('A03')).high||0)||1,D=roundUp(top*1.08),l=34,r=w-12,t=10,b=h-40,count=Array(bins).fill(0);
+ for(const v of a)count[Math.max(0,Math.min(bins-1,Math.floor(v/D*bins)))]++;
+ const Y=roundUp(Math.max(4,...count)),box=node('div','hist'),svg=svgAt(box,'svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'img','aria-label':'How many runs gave each '+metricName()+', group '+g.id});
+ for(const y of [0,.5,1]){const v=Y*y;if(v%1)continue;svgAt(svg,'line',{x1:l,x2:r,y1:b-(b-t)*y,y2:b-(b-t)*y,class:'gridline'});svgAt(svg,'text',{x:l-7,y:b-(b-t)*y+4,'text-anchor':'end'},v)}
+ const bw=(r-l)/bins;count.forEach((v,j)=>{if(v)svgAt(svg,'rect',{x:l+bw*j+Math.min(1.5,bw*.1),y:b-(b-t)*v/Y,width:bw-Math.min(3,bw*.2),height:(b-t)*v/Y,rx:Math.min(3,bw*.2),class:'histbar'})});
+ const steps=w<300?2:4;for(let i=0;i<=steps;i++)svgAt(svg,'text',{x:l+(r-l)*i/steps,y:b+17,'text-anchor':i===steps?'end':'middle'},+(D*i/steps).toPrecision(3));
+ svgAt(svg,'text',{x:(l+r)/2,y:h-5,'text-anchor':'middle'},metricName());
+ const mark=svgAt(svg,'g',{class:'run-mark'}),line=svgAt(mark,'line',{y1:t,y2:b,class:'run-marker'}),knob=svgAt(mark,'circle',{r:8,cy:t+8});
+ box.mark=m=>{const on=m?.value!=null;mark.style.display=on?'':'none';if(on){const x=l+Math.min(1,m.value/D)*(r-l);line.setAttribute('x1',x);line.setAttribute('x2',x);knob.setAttribute('cx',x)}};box.mark(marker);
+ box.at=x=>{const k=svg.getBoundingClientRect();return Math.max(0,((x-k.left)*w/k.width-l)/(r-l)*D)};return box;
 }
-function settingsText(g){return 'True shock '+(g.shock||'none')+' · '+g.areas+' Areas · Seed '+g.seed}
-function renderBatchChart(){
- const g=lookup(openedGroup)||lookup('A03');lab.replaceChildren();
- const f=node('div','figurehead');f.append(node('div','kicker','BAR CHART · '+g.id),button(g.id==='A03'?'Browse variations':'Restore baseline',()=>{if(g.id==='A03'){enterExplorer('nodes')}else{openedGroup='A03';chartRun=null;renderBatchChart();storeRoute();title.focus({preventScroll:true});motion?.reveal('figure',[q('.hist',lab)],{duration:.18,y:3})}}));
- const marker=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;
- if(arrivalTag===g.id){const tag=node('span','variation-arrival','FROM NODES · '+g.id);f.prepend(tag);arrivalTag=null;}
- lab.append(f,hist(g,false,marker),node('p','quiet',settingsText(g)),node('p','quiet',validCount(g)+' valid / '+g.values.length+' planned. Synthetic draws from Richard’s model; no real-world inference.'));
- if(marker)lab.append(node('p','run-highlight','Selected seed '+marker.seed+' · '+(marker.value?.toFixed(4)??'No result')));
+/* A tiny picture of the same runs, for a node on the map. Every node shares one scale. */
+function glyphOf(values){
+ const bins=28,D=index.histogram(groups[0],analysis.metric).domain,c=Array(bins).fill(0);for(const v of values)c[Math.max(0,Math.min(bins-1,Math.floor(v/D*bins)))]++;
+ const m=Math.max(1,...c),v=node('span','cluster-orbit'),s=svgAt(v,'svg',{viewBox:'0 0 140 30',preserveAspectRatio:'none'});v.setAttribute('aria-hidden','true');
+ c.forEach((n,j)=>{if(n)svgAt(s,'rect',{x:j*5+.5,y:30-28*n/m,width:4.4,height:28*n/m})});return v;
 }
-function nodePosition(g){
- if(g.parent){const a=nodePosition(lookup(g.parent));return {x:Math.min(91,a.x+12+((Number(g.id.split('-')[1])%3)*6)),y:Math.min(89,a.y+12)}}
- const i=shocks.indexOf(g.shock), j=areas.indexOf(g.areas);
- return analysis.group==='Shock first'?{x:12+i*24,y:13+j*18}:{x:11+j*19,y:15+i*22};
-}
-function drawGrouping(svg,visible){
- const map=new Map(), byShock=analysis.group==='Shock first';
- for(const g of visible){if(g.parent)continue;const k=byShock?g.shock:g.areas;if(!map.has(k))map.set(k,[]);map.get(k).push({...nodePosition(g),id:g.id});}
- for(const arr of map.values()){
-  if(arr.length<2)continue;
-  arr.sort((a,b)=>a.y-b.y);
-  const x=arr[0].x,y1=arr[0].y,y2=arr.at(-1).y, rail=x-5;
-  const p=document.createElementNS(svg.namespaceURI,'path');
-  p.setAttribute('d','M '+rail+' '+y1+' V '+y2+' '+arr.map(v=>'M '+rail+' '+v.y+' H '+v.x).join(' '));p.classList.add('settingsLink');p.dataset.nodes=arr.map(v=>v.id).join(' ');p.setAttribute('vector-effect','non-scaling-stroke');svg.prepend(p);
+let xk={},xcustom=new Map();
+/* The controls are made once and only shown, hidden or updated, so an open panel stays open. */
+function explorerControls(){
+ const redraw=()=>exploring(),options=(name,list,act)=>{const f=pick(labside,name,list,null,act);f.set=v=>all('input',f).forEach((r,i)=>{r.checked=list[i][0]===v});return f};
+ if(!xk.metric){
+  const settings=(shock,n)=>{const g=groups.find(g=>!g.parent&&g.shock===shock&&g.areas===n);if(g){openedGroup=g.id;chartRun=null;redraw();storeRoute('replace')}},cur=()=>{const g=lookup(openedGroup)||lookup('A03');return g};
+  xk.shock=options('True shock',shocks.map(v=>[v,v?String(v):'none']),v=>settings(v,cur().areas));
+  xk.areas=options('Areas',areas.map(v=>[v,v.toLocaleString('en-US')]),v=>settings(cur().shock,v));
+  xk.view=options('Show',[['canvas','map'],['list','list']],v=>{mapMode=v;clusterFocus=v==='list'?null:clusterFocus;redraw();if(v!=='list')driftEnter()});
+  xk.group=options('Group by',[['Settings','areas'],['Shock first','true shock']],v=>{analysis.group=v;redraw()});
+  xk.sort=options('Sort by',[['Cohort','name'],['Median','highest median']],v=>{analysis.sort=v;redraw()});
+  xk.metric=options('Metric',[['Gain CV','gain CV'],['Squared gain CV','squared']],v=>{analysis.metric=v;analysis.threshold=0;redraw()});
+  const shift=slider(labside,{name:'Shift from A03',min:0,max:1,step:.01,value:analysis.threshold,show:v=>v?v.toFixed(2)+' or more':'any',act:v=>{if(v!==analysis.threshold){analysis.threshold=v;redraw()}}});xk.shift=shift.box;xk.shift.set=v=>{if(shift.value!==v)shift.set(v)};
+  const action=(k,text,act)=>{xk[k]=labside.appendChild(button(text,act))};
+  action('back','Back to groups',()=>{clusterFocus=null;activeBand=null;previewRun=null;runPage=0;renderMap(true)});
+  action('clear','Clear run',()=>{chartRun=null;redraw();storeRoute('replace')});
+  action('onMap','Show on map',()=>{const id=(lookup(openedGroup)||lookup('A03')).id;activeNode=id;pinned=true;clusterFocus=null;activeBand=null;previewRun=null;runPage=0;enterExplorer('nodes')});
+  action('base','Start over',()=>{openedGroup='A03';chartRun=null;redraw();storeRoute()});
+  action('batch','New batch',()=>planBatch(mode==='nodes'?activeNode:openedGroup));
+  action('add','Add control',()=>customDialog());
+  action('edit','Edit controls',()=>customList());
+  action('undo','Undo removal',()=>{customs.push(undoControl);if(undoControl.bind==='minimum')analysis.minimum=undoControl.val;undoControl=null;save('sliders',customs);redraw()});
  }
+ const inNodes=mode==='nodes',band=inNodes&&mapMode!=='list'&&!!clusterFocus,g=lookup(openedGroup)||lookup('A03'),show=(k,on)=>{if(xk[k].hidden===on)xk[k].hidden=!on};
+ show('shock',!inNodes);show('areas',!inNodes);show('view',inNodes);show('group',inNodes&&mapMode!=='list'&&!band);show('sort',inNodes&&mapMode==='list');show('shift',inNodes&&!band);show('back',band);show('clear',!inNodes&&!!chartRun);show('onMap',!inNodes);show('base',!inNodes&&g.id!=='A03');show('add',inNodes);show('edit',inNodes&&customs.length>0);show('undo',inNodes&&!!undoControl);
+ xk.batch.disabled=!!running;xk.shock.set(g.shock);xk.areas.set(g.areas);xk.view.set(mapMode);xk.group.set(analysis.group);xk.sort.set(analysis.sort);xk.metric.set(analysis.metric);xk.shift.set(analysis.threshold);
+ const live=new Set();
+ for(const c of customs){
+  const key=[c.id,c.name,c.bind,c.min,c.max,c.step].join('|'),val=c.bind==='minimum'?analysis.minimum:c.val;live.add(key);
+  if(!xcustom.has(key)){const s=slider(labside,{name:c.name,min:c.min,max:c.max,step:c.step,value:val,show:v=>Math.round(v).toLocaleString('en-US')+(c.bind==='minimum'?' runs':' pairs'),act:v=>{const item=customs.find(x=>x.id===c.id);if(!item||item.val===v&&(c.bind!=='minimum'||analysis.minimum===v))return;item.val=v;save('sliders',customs);if(c.bind==='minimum'){analysis.minimum=v;redraw()}}}).count(true);xk.back.before(s.box);xcustom.set(key,s)}
+  const s=xcustom.get(key);s.box.hidden=!inNodes;if(s.value!==val)s.set(val);
+ }
+ for(const [k,s] of xcustom)if(!live.has(k)){s.box.remove();xcustom.delete(k)}
+}
+const explorerAnswer=()=>{if(mode==='nodes'){const g=lookup(pinned?activeNode:'')||null;return g?{name:g.id+' median '+metricName(),value:short(statCard(g).mid)}:{name:'groups shown',value:String(visibleGroups.size)}}const g=lookup(openedGroup)||lookup('A03');return {name:'median '+metricName(),value:short(statCard(g).mid)}};
+let batchWidth=0;
+function renderBatchChart(){
+ const g=lookup(openedGroup)||lookup('A03');mapPanel.remove();if(!batchPanel.isConnected)lab.replaceChildren(batchPanel);
+ const answer=node('div','labAnswer'),big=node('span','labBig'),unit=node('span','labUnit'),seat=node('div','histSeat');arrivalTag=null;
+ batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);explorerControls();
+ const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420))),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
+ const slots=index.bands(g).flat(),place=()=>chartRun?.group===g.id?slots.indexOf(chartRun.position):-1;
+ const paint=()=>{const m=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;box.mark(m);big.textContent=short(m?m.value:statCard(g).mid);unit.textContent=m?metricName()+', seed '+m.seed:'median '+metricName();svg.setAttribute('aria-valuenow',String(place()+1));svg.setAttribute('aria-valuetext',m?'Seed '+m.seed+', '+metricName()+' '+short(m.value):'No run chosen, median '+short(statCard(g).mid));xk.clear.hidden=!m};
+ if(slots.length){
+  const value=i=>index.run(g,i,analysis.metric).value,take=k=>{chartRun={group:g.id,position:slots[Math.max(0,Math.min(slots.length-1,k))]};paint()},near=x=>{const v=box.at(x);let k=0;slots.forEach((s,i)=>{if(Math.abs(value(s)-v)<Math.abs(value(slots[k])-v))k=i});take(k)};
+  for(const [k,v] of Object.entries({role:'slider',tabindex:0,'aria-valuemin':1,'aria-valuemax':slots.length}))svg.setAttribute(k,v);svg.setAttribute('aria-label','Runs of '+g.id+' in order of '+metricName());
+  let held=false;svg.addEventListener('pointerdown',e=>{if(e.button)return;held=true;svg.setPointerCapture(e.pointerId);near(e.clientX)});svg.addEventListener('pointermove',e=>{if(held)near(e.clientX)});
+  for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{if(held){held=false;storeRoute('replace')}});
+  svg.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10,Home:-1e9,End:1e9}[e.key];if(!d)return;e.preventDefault();take((place()<0?slots.length>>1:place())+d);storeRoute('replace')});
+ }
+ paint();
+}
+let mapNarrow=false;
+/* Where each group sits: one column a setting, one row the other. Saved batches get rows of their own below. */
+function mapPlan(){
+ const byShock=mapNarrow||analysis.group==='Shock first',cols=byShock?shocks:areas,rows=byShock?areas:shocks,at=new Map(),used=cols.map(()=>0);let R=rows.length;
+ for(const g of groups){const c=cols.indexOf(byShock?g.shock:g.areas);let r=rows.indexOf(byShock?g.areas:g.shock);if(g.parent){r=rows.length+used[c]++;R=Math.max(R,r+1)}at.set(g.id,[c,r])}
+ const head=mapNarrow?36:32,cell=mapNarrow?96:rows.length>4?80:94,H=head+R*cell+6,left=mapNarrow?0:92;
+ return {byShock,cols,rows,R,at,head,cell,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
 }
 let suppressPeek=false;
 function closePreview(refocus=false){
@@ -4573,65 +4659,37 @@ function reveal(id,pin){
   status(id+' pinned. Open in chart applies this variation.');
  }else motion?.reveal('hover-cue',[q('.nodePreview h3',lab)],{duration:.28,y:4,alpha:.67});
 }
-const clusterSprites=new Map();
-const bandNames=['Lower gain','Middle gain','Higher gain'];
-function clusterSprite(key,nodes=22){
- const key2=key+'|'+nodes;
- if(clusterSprites.has(key2))return clusterSprites.get(key2);
- let seed=0;for(const c of key)seed=((seed*31)+c.charCodeAt(0))>>>0;
- const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 69">';
- for(let j=0;j<nodes;j++){
-  const a=next()*Math.PI*2,r=Math.sqrt(next()),x=(55+45*r*Math.cos(a)).toFixed(1),y=(34+26*r*Math.sin(a)).toFixed(1);
-  svg+='<circle fill="white" opacity="'+(.40+next()*.60).toFixed(2)+'" cx="'+x+'" cy="'+y+'" r="'+(.55+next()*1.2).toFixed(2)+'"/>';
- }
- const src='url("data:image/svg+xml,'+encodeURIComponent(svg+'</svg>')+'")';
- clusterSprites.set(key2,src);return src;
-}
-function bubble(key,count){
- const v=node('span','cluster-orbit');v.setAttribute('aria-hidden','true');
- const dots=node('span','cluster-dots');dots.style.setProperty('--speckles',clusterSprite(key,Math.min(count,22)));v.append(dots);return v;
-}
+const bandNames=['Lower third','Middle third','Upper third'];
 function renderPreview(){
- if(!previewEl)return;const id=pinned?activeNode:peek;const g=lookup(id||'');previewEl.hidden=!g;const fallback=q('.peekEmpty',previewEl.parentNode);if(fallback)fallback.hidden=!!g;if(!g){q('.preview-leader',previewEl.parentNode)?.remove();return;}
+ if(!previewEl)return;const id=pinned?activeNode:peek;const g=lookup(id||'');previewEl.hidden=!g;if(!g){q('.preview-leader',previewEl.parentNode)?.remove();return;}
  const focus=previewEl.contains(document.activeElement),filtered=!visibleGroups.has(g.id),priorRunScroll=q('.run-rows',previewEl)?.scrollTop||0;previewEl.replaceChildren();
- const header=node('div','figurehead');header.append(node('strong','',g.id+' · '+(pinned?'Pinned variation':'Preview')),button('Close',()=>closePreview(true),'minor'));
+ const header=node('div','figurehead');header.append(node('strong','',g.id+' · '+short(statCard(g).mid)),button('Close',()=>closePreview(true),'minor'));
  const runRow=pinned&&previewMode==='runs'&&previewRun!=null?index.run(g,previewRun,analysis.metric):null;
- previewEl.append(header,node('h3','','Bar chart · '+analysis.metric),hist(g,true,runRow),node('p','quiet',settingsText(g)),node('p','quiet',validCount(g)+' valid / '+g.values.length));
- if(pinned&&!filtered){
-  const modes=node('div','mapModes');modes.setAttribute('aria-label','Preview detail');
+ previewEl.append(header,node('p','nodeFacts',settingsText(g)+' · '+runsText(g)),hist(g,{w:270,h:132,bins:24,marker:runRow}));
+ if(g.parent)previewEl.append(node('p','nodeFacts','Median change from '+g.parent+' '+(g.result.m<0?'−':'+')+Math.abs(g.result.m).toFixed(4)+' · '+g.result.n.toLocaleString('en-US')+' pairs'));
+ const openChart=button('Open in chart',()=>{rememberEntry();arrivalTag=g.id;openedGroup=g.id;chartRun=runRow?{group:g.id,position:runRow.index}:null;mode='chart';motion?.reset('drift-lanes');renderDesk();storeRoute();title.focus({preventScroll:true});settleWorkspace('switch')},'primary');
+ if(filtered)previewEl.append(button('Show this group',clearAnalysis,'minor'));
+ else if(pinned){
+  const actions=node('div','previewActions');actions.append(openChart,button('New batch from '+g.id,()=>planBatch(g.id),'minor'));
+  if(mapMode==='canvas'&&clusterFocus!==g.id)actions.append(button('Explore gain bands',()=>{clusterFocus=g.id;activeBand=null;previewRun=null;runPage=0;pinned=false;peek=null;renderMap();q('[data-band="1"]',graph)?.focus({preventScroll:true})},'minor'));
+  if(g.parent)actions.append(button('Export result',()=>shareBranch(g),'minor'));
+  const modes=node('div','mapModes');modes.setAttribute('role','group');modes.setAttribute('aria-label','Detail');
   const changeMode=value=>{previewMode=value;renderPreview();q('[data-detail='+value+']',previewEl)?.focus({preventScroll:true})};
-  for(const [value,label] of [['cohort','Cohort summary'],['runs','Individual runs']]){
-   const b=button(label,()=>changeMode(value),'minor');b.dataset.detail=value;mark(b,previewMode===value);modes.append(b);
-  }
-  previewEl.append(modes);
+  for(const [value,label] of [['cohort','Summary'],['runs','Single runs']]){const b=button(label,()=>changeMode(value),'minor');b.dataset.detail=value;mark(b,previewMode===value);modes.append(b)}
+  previewEl.append(actions,modes);
   if(previewMode==='runs'){
-   const subset=activeBand!=null&&clusterFocus===g.id?index.bands(g)[activeBand]:null;
-   const available=subset?subset.length:g.values.length;
-   if(subset)previewEl.append(node('p','quiet',bandNames[activeBand]+' band · '+available+' valid seed slots'));
+   const subset=activeBand!=null&&clusterFocus===g.id?index.bands(g)[activeBand]:null,available=subset?subset.length:g.values.length;
+   if(subset)previewEl.append(node('p','nodeFacts',bandNames[activeBand]+' · '+available+' runs'));
    const limit=20,pages=Math.max(1,Math.ceil(available/limit));runPage=Math.max(0,Math.min(runPage,pages-1));
-   const rows=node('div','run-rows');rows.setAttribute('aria-label','Individual seed results');
+   const rows=node('div','run-rows');rows.setAttribute('role','group');rows.setAttribute('aria-label','Single runs');
    for(let j=runPage*limit;j<Math.min(available,(runPage+1)*limit);j++){
-    const n=subset?subset[j]:j,r=index.run(g,n,analysis.metric), item=button('Seed '+r.seed+'  ·  '+(r.value?.toFixed(4)??'No result'),()=>{previewRun=n;renderPreview();q('[data-run-position="'+n+'"]',previewEl)?.focus({preventScroll:true})},'minor');
+    const n=subset?subset[j]:j,r=index.run(g,n,analysis.metric),item=button('Seed '+r.seed+' · '+(r.value?.toFixed(4)??'no result'),()=>{previewRun=n;renderPreview();q('[data-run-position="'+n+'"]',previewEl)?.focus({preventScroll:true})},'minor');
     item.dataset.runPosition=n;mark(item,previewRun===n);rows.append(item);
    }
-   const page=node('div','pager');
-   const turn=delta=>{runPage+=delta;renderPreview();q('[data-run-page="'+delta+'"]',previewEl)?.focus({preventScroll:true})};
-   const prev=button('Previous runs',()=>turn(-1),'minor'),next=button('More runs',()=>turn(1),'minor');prev.dataset.runPage=-1;next.dataset.runPage=1;
-   prev.disabled=runPage===0;next.disabled=runPage===pages-1;
-   page.append(prev,node('small','quiet',(runPage+1)+' / '+pages),next);previewEl.append(rows,page);rows.scrollTop=priorRunScroll;
+   const page=node('div','pager'),turn=delta=>{runPage+=delta;renderPreview();q('[data-run-page="'+delta+'"]',previewEl)?.focus({preventScroll:true})};
+   const prev=button('‹ Earlier',()=>turn(-1),'minor'),next=button('Later ›',()=>turn(1),'minor');prev.dataset.runPage=-1;next.dataset.runPage=1;prev.disabled=runPage===0;next.disabled=runPage===pages-1;
+   page.append(prev,node('small','',(runPage+1)+' / '+pages),next);previewEl.append(rows,page);rows.scrollTop=priorRunScroll;
   }
- }
- const openChart=button('Open in chart',()=>{rememberEntry();arrivalTag=g.id;openedGroup=g.id;chartRun=runRow?{group:g.id,position:runRow.index}:null;mode='chart';motion?.reset('drift-lanes');renderDesk();storeRoute();title.focus({preventScroll:true});settleWorkspace('switch')},'primary');
- if(pinned&&!filtered&&mapMode==='canvas'&&clusterFocus!==g.id){
-  previewEl.append(button('Explore gain bands',()=>{clusterFocus=g.id;activeBand=null;previewRun=null;runPage=0;renderMap();q('[data-band="1"]',graph)?.focus({preventScroll:true})},'minor'));
- }
- if(filtered){previewEl.append(node('p','filter-note','Pinned group is outside the current filters.'),button('Show pinned group',clearAnalysis,'minor'));}
- else {
-  const actions=node('div','previewActions');
-  if(pinned){actions.append(openChart);const detail=q('.mapModes',previewEl);if(detail)previewEl.insertBefore(actions,detail);else previewEl.append(actions);}
-  else {previewEl.append(node('small','quiet','Select this group to pin the preview and open its chart.'));}
-  if(pinned)previewEl.append(button('Test variation',()=>{if(running)return;draft={base:g.id,shock:g.shock,areas:g.areas,n:Math.min(g.values.length,CAP),seed:g.seed,limit:5};renderLabSide();q('#draft-title')?.focus()},'minor'));
  }
  previewEl.classList.toggle('pinned-preview',pinned);previewEl.classList.toggle('list-preview',mapMode==='list');placePreview(g);
  if(focus){if(filtered||!pinned)q('button.minor',previewEl)?.focus();else openChart.focus()}
@@ -4646,112 +4704,69 @@ function driftEnter(){
  ]);
 }
 function renderMap(focus=false){
- lab.replaceChildren();
- const listMode=mapMode==='list';
- const head=node('div','figurehead'), picks=node('div','mapModes');picks.setAttribute('aria-label','Nodes presentation');
- for(const [key,name] of [['canvas','Canvas'],['list','List']]){
-  const b=button(name,()=>{mapMode=key;renderMap();q('[data-map-mode="'+key+'"]',lab)?.focus({preventScroll:true});if(key!=='list')driftEnter();});b.dataset.mapMode=key;mark(b,key===mapMode);
-  picks.append(b);
- }
- const topLabel=node('div','kicker','SETTINGS MAP · '+groups.length+' GROUPS');
- head.append(topLabel,node('p','quiet graphHint',matchMedia('(hover: none)').matches?'Tap a node to pin its chart preview.':'Hover or focus for a chart preview. Click a node to pin.'));
- lab.append(head);const map=node('div','mapLayout');graph=node('div',listMode?'nodeList':'nodeGraph');graph.setAttribute('aria-label','Saved settings groups');
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');graph.append(svg);
- const valid=index.select(groups,analysis);
- visibleGroups=new Set(valid.map(g=>g.id));
+ batchPanel.remove();if(!mapPanel.isConnected)lab.replaceChildren(mapPanel);
+ const listMode=mapMode==='list',map=node('div','mapLayout');graph=node('div',listMode?'nodeList':'nodeGraph');graph.setAttribute('role','group');graph.setAttribute('aria-label','Groups of runs');
+ mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
+ const svg=svgAt(graph,'svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
+ const valid=index.select(groups,analysis);visibleGroups=new Set(valid.map(g=>g.id));
  const focusedCluster=!listMode&&clusterFocus&&visibleGroups.has(clusterFocus)?lookup(clusterFocus):null;
+ const x=c=>plan.left+(wide-plan.left)*(c+.5)/plan.cols.length,y=r=>plan.head+(r+.5)*plan.cell,pct2=(v,of)=>100*v/of;
  if(focusedCluster){
-  topLabel.textContent=focusedCluster.id+' · GAIN BANDS';
-  head.append(button('Back to cohorts',()=>{clusterFocus=null;activeBand=null;previewRun=null;runPage=0;renderMap(true)},'minor'));
-  graph.classList.add('bandsGraph');
+  graph.classList.add('bandsGraph');graph.append(node('b','mapHead bandHead',focusedCluster.id+' · '+settingsText(focusedCluster)));
   index.bands(focusedCluster).forEach((slots,i)=>{
-   const b=button('',()=>{pinned=true;activeBand=i;previewMode='runs';previewRun=null;runPage=0;renderMap();q('[data-band="'+i+'"]',graph)?.focus({preventScroll:true})},'cohort band');
-   b.dataset.band=i;b.setAttribute('aria-label',bandNames[i]+', '+slots.length+' valid seed slots');
-   b.style.setProperty('--x',[21,50,79][i]+'%');b.style.setProperty('--y',[58,36,58][i]+'%');
-   b.append(bubble(focusedCluster.id+'-'+i,slots.length),node('strong','',bandNames[i]),node('small','',String(slots.length)));
-   if(activeBand===i)b.classList.add('picked');graph.append(b);
+   const b=button('',()=>{activeNode=focusedCluster.id;pinned=true;activeBand=i;previewMode='runs';previewRun=null;runPage=0;renderMap();q('[data-band="'+i+'"]',graph)?.focus({preventScroll:true})},'cohort band'),v=slots.map(n=>index.run(focusedCluster,n,analysis.metric).value);
+   b.dataset.band=i;b.setAttribute('aria-label',bandNames[i]+', '+slots.length+' runs, '+short(v[0])+' to '+short(v.at(-1)));b.style.setProperty('--x',[18,50,82][i]+'%');b.style.setProperty('--y','50%');
+   b.append(glyphOf(v),node('strong','',bandNames[i]),node('small','',v.length?short(v[0])+' to '+short(v.at(-1)):'no runs'));if(activeBand===i)b.classList.add('picked');graph.append(b);
   });
- }
+ }else if(!listMode){
+  const label=(text,X,Y,cls)=>{const b=node('b','mapHead '+(cls||''),text);b.style.left=X+'px';b.style.top=Y+'px';graph.append(b)},areaName=v=>v.toLocaleString('en-US');
+  if(plan.byShock&&mapNarrow)label('True shock',4,0,'mapAxis');
+  plan.cols.forEach((v,c)=>label(plan.byShock?(mapNarrow?(v||'none'):shockName(v)):areaName(v)+' areas',x(c),mapNarrow?17:6,'mapCol'));
+  plan.rows.forEach((v,r)=>label(plan.byShock?areaName(v)+' areas':shockName(v),4,mapNarrow?plan.head+r*plan.cell:y(r)-16,'mapRow'));
+  if(plan.R>plan.rows.length)label('saved',4,mapNarrow?plan.head+plan.rows.length*plan.cell:y(plan.rows.length)-16,'mapRow');
+  /* one faint line joins the groups that share a setting */
+  const sets=new Map();for(const g of valid){if(g.parent)continue;const k=plan.at.get(g.id)[plan.across?1:0];if(!sets.has(k))sets.set(k,[]);sets.get(k).push(g)}
+  for(const set of sets.values())if(set.length>1){if(plan.across){const X=set.map(g=>x(plan.at.get(g.id)[0])),Y=y(plan.at.get(set[0].id)[1])-8;svgAt(svg,'path',{d:'M '+pct2(Math.min(...X),wide)+' '+pct2(Y,plan.H)+' H '+pct2(Math.max(...X),wide),class:'settingsLink','vector-effect':'non-scaling-stroke'})}else svgAt(svg,'path',{d:'M 0 0',class:'settingsLink','vector-effect':'non-scaling-stroke','data-nodes':set.map(g=>g.id).join(' ')})}
+ }else{const head=node('div','listHead');for(const t of ['Group','Settings','Median'])head.append(node('b','',t));graph.append(head)}
  for(const g of focusedCluster?[]:valid){
-  const xy=nodePosition(g);const count=validCount(g);
-  if(g.parent&&visibleGroups.has(g.parent)&&!listMode){const u=nodePosition(lookup(g.parent));const line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v] of Object.entries({x1:u.x,y1:u.y,x2:xy.x,y2:xy.y,'vector-effect':'non-scaling-stroke'}))line.setAttribute(k,v);svg.append(line)}
-  const b=button('',()=>reveal(g.id,true),'cohort');b.dataset.cohort=g.id;b.style.setProperty('--x',xy.x+'%');b.style.setProperty('--y',xy.y+'%');b.setAttribute('aria-label',g.id+', '+settingsText(g)+', '+count+' valid');
-  if(!listMode)b.append(bubble(g.id,count));
-  b.append(node('strong','',g.id),node('small','',listMode?settingsText(g):count+' valid'));
+  const [c,r]=plan.at.get(g.id),mid=short(statCard(g).mid);
+  if(g.parent&&visibleGroups.has(g.parent)&&!listMode){const [u,v]=plan.at.get(g.parent);svgAt(svg,'line',{x1:pct2(x(u),wide),y1:pct2(y(v),plan.H),x2:pct2(x(c),wide),y2:pct2(y(r),plan.H),'vector-effect':'non-scaling-stroke'})}
+  const b=button('',()=>reveal(g.id,true),'cohort');b.dataset.cohort=g.id;b.style.setProperty('--x',pct2(x(c),wide)+'%');b.style.setProperty('--y',pct2(y(r),plan.H)+'%');b.setAttribute('aria-label',g.id+', '+settingsText(g)+', median '+metricName()+' '+mid+', '+runsText(g));
+  b.append(glyphOf(statCard(g).a),node('strong','',g.id));if(listMode)b.append(node('span','nodeFacts',settingsText(g)));b.append(node('small','',mid));
   if(activeNode===g.id&&pinned)b.classList.add('picked');b.setAttribute('aria-pressed',String(pinned&&activeNode===g.id));b.setAttribute('aria-controls','tb-node-preview');
   b.addEventListener('pointerenter',e=>{clearTimeout(b._hide);if(e.pointerType==='mouse')reveal(g.id,false)});
   b.addEventListener('pointerleave',()=>{if(!pinned){clearTimeout(b._hide);b._hide=setTimeout(()=>{if(!pinned&&peek===g.id&&!b.matches(':hover')&&!previewEl.matches(':hover')&&!previewEl.contains(document.activeElement)){peek=null;renderPreview()}},280)}});
-  b.addEventListener('focus',()=>reveal(g.id,false));
- b.addEventListener('blur',()=>{setTimeout(()=>{if(!pinned&&peek===g.id&&!b.matches(':hover')&&!previewEl?.contains(document.activeElement)){peek=null;renderPreview()}},90)});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))reveal(g.id,false)});
+  b.addEventListener('blur',()=>{setTimeout(()=>{if(!pinned&&peek===g.id&&!b.matches(':hover')&&!previewEl?.contains(document.activeElement)){peek=null;renderPreview()}},90)});
   graph.append(b);
  }
- if(running&&!focusedCluster&&!listMode){
-  const queued=node('div','pending-cluster','Pending branch · no results yet');queued.setAttribute('role','status');graph.append(queued);
- }
- if(!valid.length){const empty=node('div','noNodes');empty.append(node('p','','No groups match those filters.'),button('Clear filters',clearAnalysis));graph.append(empty)}
- previewEl=node('aside','nodePreview sheet');previewEl.id='tb-node-preview';previewEl.setAttribute('aria-label','Variation preview');
+ if(running&&!focusedCluster&&!listMode){const queued=node('div','pending-cluster','Batch running');queued.setAttribute('role','status');graph.append(queued)}
+ if(!valid.length){const empty=node('div','noNodes');empty.append(node('p','','No group is that far from A03.'),button('Show all groups',clearAnalysis));graph.append(empty)}
+ previewEl=node('aside','nodePreview sheet');previewEl.id='tb-node-preview';previewEl.setAttribute('aria-label','Chosen group');
  previewEl.addEventListener('pointerleave',()=>{if(!pinned&&!graph?.matches(':hover')&&!previewEl.contains(document.activeElement)){peek=null;renderPreview()}});
-
- if(!listMode&&!focusedCluster)drawGrouping(svg,valid);
- map.classList.toggle('list-layout',listMode);
- map.append(graph,previewEl,node('p','peekEmpty quiet','Choose a settings group to preview its chart.'));
- const mapTools=node('div','mapBottom');mapTools.append(picks,button('Batch size',()=>{if(collapsed||originalControlsInNodes){collapsed=false;originalControlsInNodes=false;updateControls();}const action=(q('#tb-batch-settings')||q('#draft-title'));action?.focus({preventScroll:true});action?.scrollIntoView({block:'center',behavior:'instant'});},'minor'));
- requestAnimationFrame(()=>{if(graph?.isConnected)choreo?.links(graph)});
- lab.append(map,mapTools,node('p','quiet',focusedCluster?'Equal-count rank bands. Ties are ordered by seed. Dot patterns are illustrative; counts include every valid run.':valid.length+' of '+groups.length+' groups shown. Faint links group settings; highlighted links trace saved branches, not causation.'));
+ map.classList.toggle('list-layout',listMode);map.append(previewEl);
  graph.scrollTop=mapPositions[mapMode]||0;const viewMode=mapMode;graph.addEventListener('scroll',()=>{mapPositions[viewMode]=graph.scrollTop},{passive:true});
- if(rememberSource){const origin=shapes.find(f=>f.key===rememberSource.key);const sourceNote=node('div','nodeOrigin quiet');sourceNote.append(node('p','','Opened from '+names[rememberSource.id]+' · '+(origin?.title||'Original chart')+'. Nodes show saved Gain CV groups; your original chart and settings are unchanged.'),button('Back to '+(origin?.title||names[rememberSource.id]),backToSource,'minor'));lab.prepend(sourceNote)}
- renderPreview();renderLabSide();
+ requestAnimationFrame(()=>{if(graph?.isConnected)choreo?.links(graph)});
+ renderPreview();explorerControls();
  if(focus)q('[data-cohort="'+activeNode+'"]',graph)?.focus({preventScroll:true});
 }
-function sliderRow(c,value,update){
- const field=node('div','slideRow'), l=node('label','',c.name), row=node('div','slidePair'), r=node('input'), number=node('input');
- const identifier='slide-'+c.id;r.id=identifier;l.htmlFor=identifier;r.type='range';number.type='number';number.setAttribute('aria-label',c.name+' exact value');
- r.dataset.focusKey=c.id+' range';number.dataset.focusKey=c.id+' exact';
- const shown=Math.max(c.min,Math.min(c.max,value));
- for(const el of [r,number]){el.min=c.min;el.max=c.max;el.step=el===r||c.step>=1?c.step:'any';if(el===r)setExact(r,shown);else el.value=shown}
- r.oninput=()=>{number.value=r.value};
- const set=el=>{const val=el.valueAsNumber;el.setCustomValidity?.('');if(!Number.isFinite(val)||val<c.min||val>c.max||!el.validity.valid){if(el===number){el.setCustomValidity(`Enter ${c.step>=1?'a whole number from ':''}${c.min} to ${c.max}.`);el.reportValidity()}else el.value=shown;return}setExact(r,val);number.value=val;retainFocus(el,()=>update(val))};
- r.onchange=()=>set(r);number.onchange=()=>set(number);
- field.append(l,row);row.append(r,number);return field;
+/* A turned phone or a resized window gets a map and bars of the right shape. */
+new ResizeObserver(()=>{if(!usingBatch||screen!=='workspace')return;if(mode==='nodes'){if(graph?.isConnected&&graph.clientWidth&&Math.abs(graph.clientWidth-(mapPanel.wide||0))>1){const first=!mapPanel.wide;mapPanel.wide=graph.clientWidth;if(!first)requestAnimationFrame(()=>renderMap())}}else{const w=q('.histSeat',batchPanel)?.clientWidth;if(w&&Math.abs(w-batchWidth)>1)requestAnimationFrame(()=>renderBatchChart())}}).observe(lab);
+/* Plan and run a new batch: matched pairs against a group you choose. */
+function planBatch(id){
+ if(running)return;const from=lookup(id)||lookup('A03'),own=customs.find(c=>c.bind==='repeats');
+ draft={base:from.id,shock:from.shock,areas:from.areas,n:own?own.val:Math.min(from.values.length,CAP),seed:from.seed,limit:draft?.limit||5};
+ const d=dialog('New batch'),form=node('form'),line=node('p','batchLine'),go=node('button','primary','Run batch');go.type='submit';line.setAttribute('role','status');
+ const sizes=[...new Set([100,500,1000,10000,100000,1e6,1e9,1e12,draft.n])].sort((a,b)=>a-b),bytes=n=>n>=1e9?(n/1e9).toLocaleString('en-US')+' TB':n>=1e6?n/1e6+' GB':n/1e3+' MB';
+ const paint=()=>{const g=lookup(draft.base),same=draft.shock===g.shock,much=draft.n>CAP;line.textContent=much?'About '+bytes(draft.n)+'. This page runs up to '+CAP.toLocaleString('en-US')+'.':same?'Choose a different shock from '+g.id+'.':g.id+' '+shockName(g.shock)+' → '+shockName(draft.shock)+' · '+g.areas.toLocaleString('en-US')+' areas';go.disabled=much||same};
+ const time=makeField('input','Time limit, seconds',null,draft.limit,(v,f)=>{if(Number.isInteger(+v)&&+v>=1&&+v<=30)draft.limit=+v;else f.reportValidity()},{type:'number',min:1,max:30,required:true});
+ form.append(makeField('select','Compare with',groups.map(g=>[g.id,g.id+' · '+settingsText(g)]),draft.base,v=>{const g=lookup(v);draft.base=v;draft.areas=g.areas;draft.seed=g.seed;paint()}),makeField('select','True shock',shocks.map(v=>[v,v||'none']),draft.shock,v=>{draft.shock=+v;paint()}),makeField('select','Matched pairs',sizes.map(v=>[v,v.toLocaleString('en-US')]),draft.n,v=>{draft.n=+v;paint()}),time,line,go);
+ form.onsubmit=e=>{e.preventDefault();if(go.disabled)return;const data={...draft};d.close();runPairs(data)};d.append(form);paint();presentDialog(d);
 }
-function renderLabSide(){
- labside.replaceChildren();
- const dock=q('#tb-node-dock');dock.replaceChildren();
- const hd=node('div','figurehead');hd.append(node('strong','',draft?'Draft parameters and analysis filters':'Analysis filters · no run'),button('+ Add control',()=>customDialog(),'minor'));dock.append(hd);
- const sliders=node('div','parameterSliders');dock.append(sliders);
- sliders.append(sliderRow({id:'dev',name:'Median deviation threshold',min:0,max:1,step:.01},analysis.threshold,v=>{analysis.threshold=v;renderMap()}));
- const a=node('div','sideGroup');a.append(node('strong','','Node controls'),makeField('select','Metric',[['Gain CV','Gain CV'],['Squared gain CV','Squared gain CV']],analysis.metric,v=>{if(analysis.metric!==v){analysis.metric=v;analysis.threshold=0;status('Deviation threshold reset for the new metric units.');}renderMap()}),makeField('select','Group by',[['Settings','Areas first'],['Shock first','True shock first']],analysis.group,v=>{analysis.group=v;renderMap()}),makeField('select','Sort in list',[['Cohort','Cohort'],['Median','Median (high to low)']],analysis.sort,v=>{analysis.sort=v;renderMap()}));
- labside.append(a);
- const c=node('div','sideGroup');c.append(node('strong','','Custom controls'),node('p','quiet','Add, edit or remove sliders in the parameter tray.'));
- customs.forEach(item=>{
-  const write=v=>{if(item.bind==='minimum'){analysis.minimum=v;item.val=v;save('sliders',customs);renderMap()}else if(draft){draft.n=v;item.val=v;save('sliders',customs);renderLabSide()}};
-  const bar=sliderRow(item,item.bind==='minimum'?analysis.minimum:(draft?.n??item.val),write);if(item.bind==='repeats'&&!draft){all('input',bar).forEach(x=>x.disabled=true);bar.append(node('small','quiet','Start a variation draft to use this control.'))}
-  bar.append(button('Edit '+item.name,()=>customDialog(item),'minor'),button('Remove '+item.name,()=>{undoControl=item;customs=customs.filter(x=>x.id!==item.id);if(item.bind==='minimum')analysis.minimum=1;save('sliders',customs);renderMap()},'minor'));
-  sliders.append(bar);
- });
- if(undoControl)hd.append(button('Undo removal',()=>{customs.push(undoControl);if(undoControl.bind==='minimum')analysis.minimum=undoControl.val;undoControl=null;save('sliders',customs);renderMap()}));
- labside.append(c);
-
- if(!draft){
- const m=node('div','sideGroup'), start=button('Choose a group to plan batch',()=>{q('[data-cohort="'+activeNode+'"]',graph)?.focus({preventScroll:true});status('Select a group, then choose Test variation.');},'minor');start.id='tb-batch-settings';
- m.append(node('strong','','Batch size'),node('p','quiet','Plan a batch from a saved group. Targets above 1,000 are estimates only.'),start);labside.append(m);return;
- }
- const g=lookup(draft.base), b=node('div','sideGroup'), h=node('h3','','Draft variation');h.id='draft-title';h.tabIndex=-1;
- sliders.prepend(sliderRow({id:'shock-step',name:'True shock preset',min:0,max:3,step:1},shocks.indexOf(draft.shock),v=>{draft.shock=shocks[v];renderLabSide()}));
- const caption=node('p','quiet','Preset steps: 0 = none · 1 = 0.11 · 2 = 0.22 · 3 = 0.35. Areas '+g.areas+' remain fixed.');dock.append(caption);
- b.append(h,node('p','quiet','Baseline '+g.id+' · '+settingsText(g)),makeField('select','True shock',shocks.map(v=>[v,v||'none']),draft.shock,v=>{draft.shock=+v;renderLabSide()}),
- makeField('select','Areas (held fixed for matched shock test)',areas.map(v=>[v,v]),draft.areas,v=>{draft.areas=+v;renderLabSide()}, {disabled:true}),
- makeField('select','Batch target',[100,500,1000,10000,100000,1000000,1000000000,1000000000000].map(x=>[x,x.toLocaleString()]),draft.n,v=>{draft.n=+v;renderLabSide()}),
- makeField('input','Runtime limit (seconds)',null,draft.limit,(v,field)=>{if(Number.isInteger(+v)&&+v>=1&&+v<=30)draft.limit=+v;else{field.value=draft.limit;field.reportValidity();status('Runtime must be a whole number from 1 to 30 seconds. Retained '+draft.limit+' seconds.')}},{type:'number',min:1,max:30}),
- node('p','quiet',draft.n>CAP?'Capacity estimate only · '+(draft.n*1000).toLocaleString()+' bytes at 1 KB/run, before overhead.':'Run locally, explicitly, with aligned seed IDs. Raw Gain CV only. No paid compute.'),button('Review run',()=>reviewRun(),'primary'));
- if(![100,500,1000,10000,100000,1000000,1000000000,1000000000000].includes(draft.n)){const sel=all('select',b).at(-1);const o=node('option','',draft.n+' (custom)');o.value=draft.n;sel.append(o);sel.value=draft.n}
- if(running){all('select,input',b).forEach(el=>el.disabled=true);all('button',b).forEach(el=>el.disabled=true);b.append(node('p','quiet','Draft locked while the local run is active. Use the status card to cancel.'));}
- const branch=lookup(activeNode);
- if(branch?.parent){
-  const report=branch.result;const findings=node('div','sideGroup');
-  findings.append(node('strong','','Branch evidence'),node('p','quiet',branch.parent+' → '+branch.id+' · '+report.n+' matched seed pairs'),node('p','quiet','Median paired Δ Gain CV: '+report.m.toFixed(4)),button('Review and export result',()=>shareBranch(branch),'primary'));labside.append(findings);
- }
- labside.append(b);
+function customList(){
+ const d=dialog('Edit controls');
+ for(const c of customs){const row=node('div','customRow');row.append(node('b','',c.name),button('Edit',()=>{d.close();customDialog(c)},'minor'),button('Remove',()=>{undoControl=c;customs=customs.filter(x=>x.id!==c.id);if(c.bind==='minimum')analysis.minimum=1;save('sliders',customs);d.close();exploring()},'minor'));for(const b of all('button',row))b.setAttribute('aria-label',b.textContent+' '+c.name);d.append(row)}
+ presentDialog(d);
 }
 const announce=node('div','visually-hidden');announce.setAttribute('role','status');document.body.append(announce);
 const status=text=>{announce.textContent=text;};
@@ -4784,31 +4799,22 @@ function customDialog(edit=null){
  const form=node('form'), err=node('p','error'), f={};err.setAttribute('role','alert');
  const add=(name,label,type,value,min,max)=>{const row=node('label','field');const input=node('input');input.type=type;input.value=value;input.required=true;if(min!=null){input.min=min;input.max=max;input.step=1}row.append(node('span','',label),input);form.append(row);f[name]=input};
  add('label','Control name','text',edit?.name||'');f.label.maxLength=45;
- const binding=makeField('select','Bind to',[['minimum','Minimum valid runs (analysis filter)'],['repeats','Repeats (model input)']],edit?.bind||'minimum');f.bind=q('select',binding);form.append(binding);
+ const binding=makeField('select','Bind to',[['minimum','Fewest valid runs shown'],['repeats','Matched pairs in a new batch']],edit?.bind||'minimum');f.bind=q('select',binding);form.append(binding);
  add('min','Minimum','number',edit?.min??1,1,CAP);add('max','Maximum','number',edit?.max??100,1,CAP);add('step','Step','number',edit?.step??1,1,CAP);add('value','Default','number',edit?.val??50,1,CAP);
  const apply=node('button','primary',edit?'Save slider':'Add slider');apply.type='submit';
- form.append(node('p','quiet','Units: runs. Bindings use supported inputs or filters only. Adding a control never runs the model.'),err,apply);d.append(form);
+ form.append(err,apply);d.append(form);
  form.onsubmit=e=>{e.preventDefault();const min=+f.min.value,max=+f.max.value,step=+f.step.value,val=+f.value.value,name=f.label.value.trim(),bind=f.bind.value;
   if(!name||min>=max||step>max-min||(max-min)%step||val<min||val>max||(val-min)%step){err.textContent='Use a nonblank name and a range and default aligned to the step.';return}
   if(customs.some(x=>x.bind===bind&&x.id!==edit?.id)){err.textContent='A slider already uses this binding. Edit that slider instead.';return}
   const item={id:edit?.id||'custom-'+Date.now(),name,bind,min,max,step,val};customs=customs.filter(x=>x.id!==item.id);customs.push(item);
-  if(bind==='minimum')analysis.minimum=val;else if(draft)draft.n=val;
-  save('sliders',customs);d.close();renderMap();status(name+' saved.');
+  if(bind==='minimum')analysis.minimum=val;
+  save('sliders',customs);d.close();exploring();status(name+' saved.');
  };
- presentDialog(d);
-}
-function reviewRun(){
- if(running||!draft)return;
- const d=dialog('Review batch plan'), data={...draft}, g=lookup(data.base);
- d.append(node('p','','Baseline '+g.id+' · shock '+(g.shock||'none')+' → '+(data.shock||'none')+' · '+g.areas+' Areas.'),node('p','quiet',data.n.toLocaleString()+' planned pairs from seed '+data.seed+' · Raw Gain CV · '+data.limit+' second limit.'));
- if(data.n>CAP)d.append(node('p','quiet','Estimate only. Local execution is capped at '+CAP.toLocaleString()+' matched pairs; no remote compute is configured.'));
- else if(data.shock===g.shock)d.append(node('p','quiet','Change true shock before running a variation.'));
- else d.append(button('Run '+data.n.toLocaleString()+' matched pairs',()=>{d.close();runPairs(data)},'primary'));
  presentDialog(d);
 }
 async function runPairs(data){
  if(running||data.n>CAP||data.n<1||!Number.isInteger(data.n))return;
- const job={cancel:false};running=job;renderMap();status('Matched run started.');
+ const job={cancel:false};running=job;exploring();status('Batch started.');
  const v0=[],v1=[],diffs=[];
  const start=performance.now(),aborted=()=>job.cancel||performance.now()-start>data.limit*1000;
  const cancelled=()=>runStatus(job.cancel?'Run cancelled':'Runtime limit reached','No partial branch was saved. You can revise the draft and retry.');
@@ -4828,9 +4834,9 @@ async function runPairs(data){
   if(!diffs.length){runStatus('No valid pairs','No branch was saved. Check the input range and retry.');return}
   diffs.sort((a,b)=>a-b);const med=(diffs[(diffs.length-1)>>1]+diffs[diffs.length>>1])/2,id='BR-'+String(++runCounter).padStart(2,'0');
   const branch={id,parent:base.id,shock:data.shock,areas:base.areas,seed:data.seed,values:v1,comparisonBaseline:v0,result:{n:diffs.length,m:med,excluded:data.n-diffs.length}};
-  index.add(branch);groups.push(branch);peakRuns=Math.max(peakRuns,branch.values.length);activeNode=id;previewRun=null;runPage=0;clusterFocus=null;activeBand=null;pinned=true;runStatus(id+' complete',diffs.length+' matched seed pairs · '+branch.result.excluded+' excluded · saved in this session.');
+  index.add(branch);groups.push(branch);peakRuns=Math.max(peakRuns,branch.values.length);activeNode=id;if(usingBatch&&mode!=='nodes'){openedGroup=id;chartRun=null}previewRun=null;runPage=0;clusterFocus=null;activeBand=null;pinned=true;runStatus(id+' complete',diffs.length+' matched seed pairs · '+branch.result.excluded+' excluded · saved in this session.');
  }catch(e){runStatus('Run could not complete','No branch was saved. You can retry the draft.');console.error(e)}
- finally{running=null;if(usingBatch&&mode==='nodes')renderMap();}
+ finally{running=null;if(screen==='workspace')exploring();}
 }
 function download(label,type,text){
  window.TraceLab.saveFile(label,new Blob([text],{type})).catch(()=>{});
@@ -4849,6 +4855,7 @@ choreo?.reel(document.getElementById('cv2'));
 q('#tb-notes').onclick=e=>{const on=desk.classList.toggle('tc-notes');e.currentTarget.setAttribute('aria-expanded',on);if(on){const v=all('.scene:not([hidden]) :is(h2,.try,.must)',desk);choreo?.list('notes',v);v.find(x=>x.matches('.must'))?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}};
 q('#tb-save').onclick=()=>{const m=MATRIX[current]();window.TraceLab.keep({kind:'Gain CV',title:names[current],value:m.cv.toFixed(3),cv:m.cv,view:current,state:window.TraceLab.State.get()})};
 q('#tb-export').onclick=()=>{const key=selection[current],m=MATRIX[current]?.(),isM=['matrix','big8','soFar','oneStudy'].includes(key),c=isM?null:q('canvas',native[key]);window.TraceLab.exportSheet({title:shapes.find(f=>f.key===key).title,matrix:m,canvas:c})};
+exrail=window.TracePrecision?.mount({choreo,desk,figure:sheet,controls:labside,native:lab,readout:explorerAnswer,getSource:()=>'explorer-'+mode,isActive:()=>screen==='workspace'&&usingBatch});
 precision=window.TracePrecision?.mount({choreo,desk,figure:sheet,controls:ctrl,getSource:()=>current,isActive:()=>screen==='workspace'&&!usingBatch&&mode==='chart'&&!expanded,motion});
 const anchor=location.hash;
 lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab-')){lab2.load(k.slice(4),state);return}if(!isSim(k))return open(k);openSim(k.slice(4));if(state)sims.restore(simId,state)}});

@@ -66,7 +66,7 @@ function renderBatchChart(){
  const g=lookup(openedGroup)||lookup('A03');mapPanel.remove();if(!batchPanel.isConnected)lab.replaceChildren(batchPanel);
  const answer=node('div','labAnswer'),big=node('span','labBig'),unit=node('span','labUnit'),seat=node('div','histSeat');arrivalTag=null;
  batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);explorerControls();
- const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:Math.round(w<420?w*1.02:Math.max(260,Math.min(innerHeight-470,w*.45,420))),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
+ const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420))),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
  const slots=index.bands(g).flat(),place=()=>chartRun?.group===g.id?slots.indexOf(chartRun.position):-1;
  const paint=()=>{const m=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;box.mark(m);big.textContent=short(m?m.value:statCard(g).mid);unit.textContent=m?metricName()+', seed '+m.seed:'median '+metricName();svg.setAttribute('aria-valuenow',String(place()+1));svg.setAttribute('aria-valuetext',m?'Seed '+m.seed+', '+metricName()+' '+short(m.value):'No run chosen, median '+short(statCard(g).mid));xk.clear.hidden=!m};
  if(slots.length){

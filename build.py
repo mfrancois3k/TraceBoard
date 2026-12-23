@@ -243,6 +243,10 @@ sub("rememberEntry();current=k;if(key)selection[k]=key;usingBatch=false;","if(sc
 sub("rememberEntry();selection[current]=g.key;usingBatch=false;mode='chart';","if(!usingBatch&&mode==='chart')choreo?.hold(nbody,chartBox());rememberEntry();selection[current]=g.key;usingBatch=false;mode='chart';")
 # --- a dialog belongs to the page it was opened on: leaving that page closes it
 sub("window.addEventListener('popstate',e=>{\n motion?.dismiss();","const shutDialogs=()=>all('dialog[open]').forEach(d=>d.close());window.addEventListener('hashchange',shutDialogs);\nwindow.addEventListener('popstate',e=>{\n shutDialogs();motion?.dismiss();")
+# --- Chart, Nodes and Batch explorer hand over with the same fade as every other change of chart
+sub("function enterExplorer(nextMode){","const holdDesk=()=>{if(screen==='workspace')choreo?.hold(nbody.parentElement,usingBatch?q(mode==='nodes'?'#tb-map':'#tb-batch',lab):chartBox())};\nfunction enterExplorer(nextMode){\n holdDesk();")
+sub("function backToSource(){","function backToSource(){\n holdDesk();")
+sub("rememberEntry();mode='chart';motion?.reset('drift-lanes');","holdDesk();rememberEntry();mode='chart';motion?.reset('drift-lanes');")
 # --- while the page is still loading, charts take a provisional size; the observer gives them the real one before the first paint
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
