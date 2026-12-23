@@ -15,7 +15,15 @@ function gainCard(n){const f=shapes[0],b=figCard(f),c=b.cloneNode(true);delete c
 /* The other half of the Library: formulas, in chapters. A card shows the formula itself. */
 const FORMULAS=window.TraceFormulas,isChapter=k=>FORMULAS.CHAPTERS.some(c=>c[0]===k),chapterOf=e=>FORMULAS.CHAPTERS.find(c=>c[0]===e.ch)[1];
 const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'μ'),formulaText=e=>flat([e.name,e.also,FORMULAS.note(e),e.unit,e.answer,...Object.entries(e.inputs).flatMap(([k,i])=>[k,i.label,i.unit])].join(' '));
-function openFormula(id){window.TraceFormula.open(id)}
+const inkOf=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+function openFormula(id){const card=q('.simPic',libraryCards.get('formula-'+id)),from=card&&inkOf(card);if(window.TraceFormula.open(id)&&from?.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches)carryFormula(from)}
+/* The formula that was pressed travels from its card to its line on the page. */
+function carryFormula(from,tries=20){
+ const line=all('.formulaText').find(e=>e.getClientRects().length),first=line&&inkOf(line);if(!first?.width){if(tries)requestAnimationFrame(()=>carryFormula(from,tries-1));return}
+ /* the line is still settling in, so its place is read anew in every frame */
+ const g=node('div','formulaFlight'),k=from.width/first.width,how=getComputedStyle(line),t0=performance.now();g.setAttribute('aria-hidden','true');g.append(...[...line.childNodes].map(e=>e.cloneNode(true)));Object.assign(g.style,{color:how.color,fontSize:how.fontSize,fontFamily:how.fontFamily});document.body.append(g);line.classList.add('landing');
+ (function fly(){const u=Math.min(1,(performance.now()-t0)/570),e=1-(1-u)**3,to=inkOf(line);if(u===1||!to.width){g.remove();line.classList.remove('landing');return}g.style.transform=`translate(${from.left+(to.left-from.left)*e}px,${from.top+(to.top-from.top)*e}px) scale(${k+(1-k)*e})`;requestAnimationFrame(fly)})();
+}
 function formulaCard(e){let c=libraryCards.get('formula-'+e.id);if(c)return c;c=button('',()=>openFormula(e.id),'galleryRow simCard formulaCard');c.dataset.formula=e.id;const p=node('span','simPic');p.setAttribute('aria-hidden','true');c.append(p,node('strong','',e.name));fitMath.observe(c);libraryCards.set('formula-'+e.id,c);return c}
 /* A long formula is set smaller or on more lines, never cut. */
 const fitMath=new ResizeObserver(es=>FORMULAS.ready.then(()=>{const todo=[];for(const {target:c,contentRect:r} of es){if(!r.width||c.wide===r.width)continue;c.wide=r.width;const host=c.querySelector('.simPic');todo.push({host,text:FORMULAS.face(FORMULAS.LIST.find(e=>e.id===c.dataset.formula)),W:host.clientWidth-20,H:host.clientHeight-16,max:1.5*parseFloat(getComputedStyle(document.documentElement).fontSize)})}FORMULAS.fit(todo)}));

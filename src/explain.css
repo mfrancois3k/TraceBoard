@@ -30,3 +30,4 @@
 @media(max-height:480px) and (orientation:landscape){:is(#_,.simScreen) .figure:has(.askTool:not([hidden]))>.labTabs{--acts:min(319px,297px + max(0px,100vw - 740px))}}
 /* A narrower chart beside the panel keeps its height: the tabs stay on one line and a long name takes no more than the tools do. */
 @media(min-width:1021px){.simScreen .hasAsk .labTabs.shorts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.simScreen .hasAsk .labTabs.shorts button{flex:none}.simScreen .hasAsk .figure .figurehead h1{font-size:1.25rem;line-height:1.1}}
+.formulaFlight{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;white-space:nowrap}.formulaText.landing{opacity:0}
