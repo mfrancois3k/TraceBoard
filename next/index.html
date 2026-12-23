@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-Tq8kSnzOet1q8kR/8f2Z46+HqgxdeQXatqD/Ij1FF4Y=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-asD52iQEHcY8vr+bi7Xf1tGbQinOVINUHn6UUOUBEO4=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-KWbcuwZS9LeqmKD4s7WHhKCb6Fjw+4VDIZ5gQ1+nfDE=' 'sha256-4FJF+hIM/b9gdoq0lSF7oSuKlzses/m7SH6Fabb+8bo=' 'sha256-Y4OJrcXm2NSZJb3+lXRuBYoknY2nbBSJdf2k6qS9UrQ=' 'sha256-WAoIsIJVbTx+UqBgE7OI0my4d3BjfshvGprRLIFEp2U=' 'sha256-Ocz1jLF/HCEFcwwpvUf9z3FoDGIenofSTFV2NnH+wQQ=' 'sha256-bIrEJFvJ34GgCSRQlqboYijcg18EEKvX3YbTvaKXxeY=' 'sha256-POwCVF9vI/XnOruNpZ4fl3Q5K+E/sbXlDWs33BFsyxQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUH9a8NIFR1QO5oYPisGeSa5fCA2PNHfdZVWH5BFQOk=' 'sha256-vYsu31hu3C46/DYS/3zHlFCIghnxdchRlYdjdSOdGNA=' 'sha256-PDRLekduKAYDQ0Qq5KTIHy/CSrrBk7jj7c3h4ZMr+oo=' 'sha256-o1NwRvp6H+NhEYnB1IHZ4QmUyqIMv69Xm83kavv/86Q=' 'sha256-vnL81tGTcHxQK2BkSnHg854jtuEVyKnf+Ai8dEZ+p/A=' 'sha256-JkNhcHKk5mlevm1Df5ctqKpybR9KkASRL7BPYNPt7G4=' 'sha256-KyXDSKHwoAf+Pkc07fdJNUD/APQCqimgYudSnySUeQI=' 'sha256-wAgVJhmOZYqMKQsko10Wtn+EuNn8ZUJ8YbE5B6KJMvk=' 'sha256-oZWjKxJAdajN8o+55oZy7qJAlDe4202wpTt83JVtUd8=' 'sha256-z+zf+KWvSnlcYT+Ga8K3Z/dlZZaBJ8xfS1n/cHrR37E=' 'sha256-JlE8jPmvbGhlrVmmV3IEvWbXlq57Tq8IAUUQEiJGTZg=' 'sha256-KWbcuwZS9LeqmKD4s7WHhKCb6Fjw+4VDIZ5gQ1+nfDE=' 'sha256-4FJF+hIM/b9gdoq0lSF7oSuKlzses/m7SH6Fabb+8bo=' 'sha256-Y4OJrcXm2NSZJb3+lXRuBYoknY2nbBSJdf2k6qS9UrQ=' 'sha256-WAoIsIJVbTx+UqBgE7OI0my4d3BjfshvGprRLIFEp2U=' 'sha256-Ocz1jLF/HCEFcwwpvUf9z3FoDGIenofSTFV2NnH+wQQ=' 'sha256-bIrEJFvJ34GgCSRQlqboYijcg18EEKvX3YbTvaKXxeY=' 'sha256-XPk70D1nf2DLNZLNklwRpY0kC8FHJstPPIguBRQjcNI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traceboard V4 · Gain Lab</title>
 <style>
@@ -760,6 +760,94 @@ input.labType{font:inherit;font-size:clamp(2.6rem,7vw,4.4rem);font-weight:680;le
 body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-tab.tc-goal::before{transform:scaleY(1)}.simField.tc-goal input{border-color:var(--tb-accent);box-shadow:0 0 0 2px var(--tb-accent)}
 .simGoal[hidden]{display:none}.simGoal{color:var(--tb-ink)}.labOr{margin:0;color:var(--tb-quiet)}
 @media(max-width:400px){body .labScreen .figure>.labTabs>button.do,body .labScreen .figure>.labTabs>button{padding-inline:9px!important}.labScreen .tc-tab .tc-name{font-size:.71rem;letter-spacing:-.035em}body .labScreen .tc-rail button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{padding-block:5px;min-height:50px}}
+/* Short screens: the whole chart and its controls end above the dock on arrival. Nothing here applies at 412x915, 768x1024 or 1440x900. */
+@media(max-width:740px) and (max-height:840px),(max-height:820px){
+ .tb-head{padding-block:4px}.brand.brand small{margin-top:1px}body>main{padding-top:6px}
+ .deskScreen .workgrid .figure.figure{padding-top:6px;row-gap:4px}
+ .deskScreen .figure>.figurehead{margin-bottom:0!important;padding-bottom:0!important}
+ .deskScreen .figure>#tb-shortcuts,.deskScreen .figure>.labTabs.shorts{margin-block:2px}
+ .deskScreen #tb-native .bench{margin-top:0}
+ .deskScreen .labBig,.deskScreen .labAnswer .tc-reel{font-size:2.3rem}.deskScreen .labUnit{font-size:.98rem;line-height:1.2}.deskScreen .labPanel.labPanel{gap:4px}.deskScreen .labSub{line-height:1.3;min-height:1.3em;font-size:.9rem}
+ body::after{height:76px}
+ .labTouch.live{padding-block:8px;margin-block:-8px}.labTouch.live::after{bottom:5px}.labTouch.live::before{inset:-2px -4px}
+ .deskScreen .labFoot{margin-top:2px}.deskScreen .labPanel>.labPlot{margin-top:2px}
+ /* The rail keeps the chart's height. Its controls close up first: name, then the small picture and the value on one line. */
+ .tc-rail.tc-tight .tc-sets{grid-auto-rows:minmax(44px,auto)!important;align-content:stretch!important}
+ body .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px!important;padding-block:4px!important;grid-template-columns:minmax(0,1fr) auto;gap:1px 7px!important}
+ .tc-tight .tc-tab .tc-name{grid-column:1/-1}.tc-tight .tc-tab .tc-mini.tc-mini{width:100%;min-width:14px;height:14px}
+ .tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab small{font-size:.76rem!important;font-weight:500!important;color:var(--tb-quiet)!important;max-width:58px;white-space:nowrap}
+ .tc-rail.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) .tc-mini{display:none}.tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab:has(.tc-radio,.tc-presets) small{grid-column:1/-1;max-width:100%}
+ /* Then, if there are still more than fit, the rail itself scrolls, with the next control showing at its edge. */
+ .tc-rail.tc-roll{overflow-y:auto!important;overscroll-behavior-y:auto;scrollbar-width:none}.tc-rail.tc-roll>*{flex:none}
+ .tc-rail.tc-roll:not(.tc-end){-webkit-mask:linear-gradient(#000 calc(100% - 40px),#0003);mask:linear-gradient(#000 calc(100% - 40px),#0003)}
+}
+@media(max-width:740px) and (max-height:840px){
+ .labPanel.labPanel{padding-block:8px!important}.tb-precision-active #tb-native :is(.panel,.eq){padding-block:7px!important}
+ .deskScreen .figure>.figurehead{gap:3px}
+ :is(.labScreen .figure>.figurehead,.figure>.figurehead:has(#tb-export[hidden])){grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center}
+ :is(.labScreen .figure>.figurehead,.figure>.figurehead:has(#tb-export[hidden])) .figActions{width:auto!important;gap:3px!important}
+ .labScreen .figurehead h1,.figure>.figurehead:has(#tb-export[hidden]) h2{font-size:1rem;line-height:1.12;text-wrap:balance}
+ .deskScreen .labBig,.deskScreen .labAnswer .tc-reel{font-size:2rem}
+ .tb-precision-active #tb-native .read{margin-top:5px}.tb-precision-active #tb-native .read .big,.tb-precision-active #tb-native .read .tc-reel{font-size:2rem}.tb-precision-active #tb-native .read small{line-height:1.25}
+ .deskScreen .labFoot{min-height:2.7em;line-height:1.3}
+ .tc-rail.tc-tight .tc-tab small{letter-spacing:-.03em}
+ /* the matrix of one study keeps its two copies beside the answer */
+ .tb-precision-active #tb-native .panel#oneStudy:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:0 8px}
+ #tb-native #oneStudy>.cells{grid-column:1/-1;margin:0!important}#tb-native #oneStudy>.read{margin:8px 0 0!important;align-self:start;max-width:84px}#tb-native #oneStudy>:last-child{margin:8px 0 0!important;gap:8px!important}#oneStudy>:last-child small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#oneStudy>:last-child>div{flex:1;min-width:0}#oneStudy>:last-child canvas{width:100%!important;max-width:58px;height:auto!important;aspect-ratio:1}#oneStudy>:last-child small{font-size:12px!important;line-height:1.2!important;margin-top:2px!important}
+}
+@media(max-width:740px) and (max-height:600px){
+ .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:22px!important}#oneArea>.touch.touch i{height:22px!important}
+ .tb-precision-active :is(#big8,#oneStudy) .cells.cells i{height:20px!important}
+ .tb-precision-active #shape .cells.cells{grid-template-columns:repeat(2,30px)!important}.tb-precision-active #shape .cells.cells i{height:30px!important}.tb-precision-active #shape .eq.eq{gap:4px 2px}.tb-precision-active #shape .eq .read{margin:0}.tb-precision-active #shape .mat small .f{line-height:1.1}
+ .labPanel:has(.simField~.simField) .labSub:not(.simKept,.simGoal){display:none}.labGrid .cells.cells i{height:28px!important}#tb-native #big8 .read p{font-size:12.5px!important;line-height:1.2}.tb-precision-active #tb-native #big8 .read.read{margin-top:3px!important}#tb-native #big8 .read>small~small{margin-top:3px!important}.labPanel.labPanel:has(.labTable){padding-block:5px!important}
+}
+@media(max-width:340px){.deskScreen.deskScreen .labBig,.deskScreen.deskScreen .labAnswer .tc-reel{font-size:1.75rem}#tb-native #oneStudy>.read{max-width:62px}.tb-precision-active #tb-native #oneStudy .read :is(.big,.tc-reel){font-size:1.5rem}#oneStudy>:last-child small{font-size:11.5px!important;letter-spacing:-.04em}#oneArea>.touch.touch{letter-spacing:-.085em}}
+@media(min-width:741px) and (max-height:820px){
+ .deskScreen .labPanel:has(>.labTable)>.labAnswer{margin:8px 20px 2px}.deskScreen .labPanel:has(>.labTable)>.labData{margin:4px 20px 8px}
+ .labPanel.labPanel{padding:10px 18px!important}
+}
+@media(max-height:480px) and (orientation:landscape),(min-width:741px) and (max-height:680px){
+ .tb-precision-active #tb-native .panel:is(#big8,#oneStudy,#oneArea,#soFar):not([hidden]){display:grid;grid-template:1fr auto auto 1fr/auto auto;justify-content:center;align-items:center;gap:0 18px}
+ #tb-native :is(#big8,#oneStudy,#oneArea,#soFar)>:is(.cells,.touch){grid-area:1/1/5/2;margin:0!important;zoom:1}#tb-native :is(#big8,#oneStudy,#oneArea,#soFar)>:not(.cells,.touch){grid-area:2/2;margin:0!important}#tb-native #oneStudy>:last-child{grid-area:3/2}
+}
+/* A phone on its side: title, tabs and tools share one row, the dock sits in the header, answers stand beside the chart, controls take two columns. */
+@media(max-height:480px) and (orientation:landscape){
+ :root{--tc-rail:232px}
+ .dock.dock{z-index:9;top:4px;bottom:auto;left:calc(188px + env(safe-area-inset-left));transform:none;box-shadow:none;padding:0;border:0;background:var(--tb-surface);max-height:44px}.dock.dock.tc-away{translate:none!important}
+ body:has(.tb-search:focus-within) .dock{visibility:hidden}body::after{display:none}
+ .tb-head{padding-block:4px}.tb-head .tb-search{margin-left:232px;width:auto}
+ body>main{padding-bottom:16px}
+ .tc-rail:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(44px,1fr)}.tc-rail :is(.tc-sets,.tc-acts){display:contents}.tc-rail button.tc-tab,.tc-rail button.tc-act{box-shadow:-1px 0 var(--tb-line)}
+ .tc-rail .tc-sets>button.tc-tab.tc-tab.tc-tab.tc-tab:nth-child(2),.tc-rail .tc-acts:first-child>button.tc-act.tc-act.tc-act.tc-act:nth-child(2){border-top:0!important}
+ .deskScreen .labPanel:has(>.labPlot){display:grid;grid-template-columns:minmax(118px,31%) minmax(0,1fr);grid-template-rows:repeat(8,auto) minmax(0,1fr);gap:0 14px!important}.deskScreen .labPanel:has(>.labPlot)>:not(.labPlot,.labFoot){margin-bottom:4px}
+ .deskScreen .labPanel>.labPlot{grid-column:2;grid-row:1/-1;align-self:center;margin:0}.deskScreen .labPanel:has(>.labPlot)>:not(.labPlot){grid-column:1}
+ .labPanel .simField{flex-wrap:wrap}.deskScreen .labBig,.deskScreen .labAnswer .tc-reel{font-size:1.8rem}.labPanel.labPanel{padding-block:7px!important}.deskScreen .labSub{font-size:.86rem}
+ .labGrid .cells.cells i{height:26px!important}body .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{padding-block:1px!important}.tc-tight .tc-tab :is(.tc-name,small){line-height:1.15}
+ .tb-precision-active #shape .eq.eq{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-content:center}.tb-precision-active #shape .cells.cells{grid-template-columns:repeat(2,36px)!important;font-size:13px!important}.tb-precision-active #shape .cells.cells i{height:36px!important}.tb-precision-active #shape .eq .op{padding-bottom:26px}.tb-precision-active #shape .eq .read{flex-basis:100%;justify-items:center;margin:0}
+ .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:26px!important}#oneArea>.touch.touch i{height:23px!important}
+}
+@media(max-height:480px) and (orientation:landscape) and (max-width:740px){
+ :root{--tc-rail:176px}
+ .deskScreen .figure>.figurehead{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.deskScreen .figure>.figurehead .figActions{width:auto!important}.figure>.figurehead :is(h1,h2){font-size:1rem;line-height:1.12}
+ .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:20px!important}#oneArea>.touch.touch i{height:18px!important}.tb-precision-active #shape .cells.cells i{height:26px!important}#tb-native #oneStudy>.read{max-width:none}.tb-precision-active #shape .cells.cells{grid-template-columns:repeat(2,30px)!important;font-size:12px!important}.tb-precision-active #shape .eq.eq{gap:2px 6px}.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells{width:236px}#tb-native #big8 .read p{font-size:12px!important;line-height:1.15}
+ .tb-head .tb-search{margin-left:0}.dock.dock{left:172px}.tb-head .tb-search:focus-within{margin:0}
+}
+@media(max-height:480px) and (orientation:landscape) and (min-width:741px){
+ .tb-precision-active .figure>.figurehead{grid-row:1!important}.tb-precision-active .figure>:is(#tb-shortcuts,.labTabs.shorts){grid-column:1/-1;grid-row:1;align-self:center;margin:0 var(--acts,216px) 0 218px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .figure>.shorts>button{flex:none}
+ .tb-precision-active .figure.figure>:is(#tb-native,#tb-lab,.labNative,.tc-rail){grid-row:2}
+ .tb-precision-active .figure>#tb-shortcuts{--acts:326px}.figure>.figurehead:has(#tb-export[hidden])~#tb-shortcuts{--acts:160px}
+ .figure>.figurehead :is(h1,h2){max-width:206px;font-size:1.02rem!important;line-height:1.15;text-wrap:balance}
+ .figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:17px!important}#oneArea>.touch.touch i{height:15px!important}
+}
+@media(max-width:740px) and (max-height:840px),(max-height:820px){
+ #tb-lab .nodeGraph .cohort .cluster-orbit{height:var(--glyph,36px)}#tb-lab .nodeGraph.bandsGraph .cohort .cluster-orbit{height:clamp(60px,18vh,150px)}
+ #tb-lab .nodeGraph.bare:not(.bandsGraph) button.cohort strong{display:none}#tb-lab .nodeGraph button.cohort :is(strong,small){line-height:1.2}
+ #tb-lab .mapPanel.panel{padding-block:4px 2px!important}#tb-lab button.cohort.cohort.cohort{padding-block:0!important}
+}
 </style>
 </head>
 <body>
@@ -1152,6 +1240,9 @@ function tapPoint(plot, act) { let x0 = 0, y0 = 0; plot.c.classList.add('tap'); 
 const sideways = plot => plot.c.classList.add('sideways');
 
 /* A canvas with a coordinate system. */
+const caption = (e, t) => { if (e.dataset.t === t) return; e.dataset.t = t; const [a, b] = t.split(':'), s = document.createElement('span'); s.textContent = ':' + b; e.replaceChildren(a, s); };
+const traceRoom = at => { let y = 0; for (let e = at; e; e = e.offsetParent) y += e.offsetTop; const d = document.querySelector('.dock'), h = document.documentElement.clientHeight; return h - (traceRoom.side() || !d ? 0 : d.offsetHeight + 12) - 8 - y; };
+{ const short = matchMedia('(max-width:740px) and (max-height:840px),(max-height:820px)'), side = matchMedia('(max-height:480px) and (orientation:landscape)'); traceRoom.short = () => short.matches; traceRoom.side = () => side.matches; }
 class Plot {
   constructor(host, { height, label, grab = false }) {
     this.host = host; this.c = host.appendChild(make('canvas', { role: 'img', 'aria-label': label })); if (grab) this.c.classList.add('grab'); this.g = this.c.getContext('2d'); this.height = height; this.points = []; this.said = []; this.spots = []; this.c.plot = this;
@@ -1161,7 +1252,9 @@ class Plot {
     const s = getComputedStyle(this.host), w = Math.max(120, this.host.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), h = this.above(typeof this.height === 'function' ? this.height(w) : this.height), d = Math.min(3, devicePixelRatio || 1);
     if (w === this.w && h === this.h && d === this.d) return; if (!this.fresh && this.c.width && this.c.height) { const s = this.snap ||= document.createElement('canvas'); s.width = this.c.width; s.height = this.c.height; s.getContext('2d').drawImage(this.c, 0, 0); } Object.assign(this, { w, h, d, fresh: true }); this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.c.style.height = h + 'px'; if (this.snap) this.g.drawImage(this.snap, 0, 0, this.c.width, this.c.height);
   }
-  above(h) { const lab = this.host.closest('.labPanel'); if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; for (let e = this.host.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) top += e.offsetHeight + 8; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
+  above(h) { const lab = this.host.closest('.labPanel');
+    if (traceRoom.short()) { const at = this.host, side = traceRoom.side(), wide = innerWidth > 740; if (side && lab?.querySelector('.labThree')) return Math.min(h, 128); if (h < 200 || !at.offsetParent || !lab && !at.closest('#tb-native') || lab?.querySelector('.labTable,.labThree')) return h; let foot = 0; if (!side) for (let e = at.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) foot += e.offsetHeight + 6; const box = lab || at.closest('.panel') || at, r = Math.floor(traceRoom(at) - foot - 6 - parseFloat(getComputedStyle(box).paddingBottom)); return r < 40 ? h : Math.min(wide && lab ? Math.max(h, 440) : h, Math.max(side || innerHeight < 600 ? 120 : 150, r)); }
+    if (innerWidth < 741 || h < 250 || !lab && !this.host.closest('#tb-native') || lab?.querySelector('.labTable') || !this.host.offsetParent) return h; let top = 0; for (let e = this.host; e; e = e.offsetParent) top += e.offsetTop; for (let e = this.host.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetHeight) top += e.offsetHeight + 8; return Math.min(h, Math.max(240, Math.floor(innerHeight - (lab ? 98 : 164) - top))); }
   clear() { this.fresh = false; this.bold = (this.tags || []).filter(q => q[4]); this.tags = []; this.g.setTransform(this.d, 0, 0, this.d, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.points.length = this.said.length = this.spots.length = 0; }
   axes(x0, x1, y0, y1, [t, r, b, l]) {
     const { w, h } = this, kx = (w - l - r) / (x1 - x0), ky = (h - t - b) / (y1 - y0); Object.assign(this, { x0, x1, y0, y1, box: [l, t, w - r, h - b], kx, ky, x: v => l + (v - x0) * kx, y: v => h - b - (v - y0) * ky, ix: p => x0 + (p - l) / kx, iy: p => y0 + (h - b - p) / ky });
@@ -1620,7 +1713,7 @@ function setWorld(o) { document.dispatchEvent(new Event('tb-world'));  for (cons
     edit(dt);
     if (going) { if (hold > 0) hold -= dt; else { const end = performance.now() + (fast ? 11 : 3); do { if (!job) { job = E.study(rng, E.world(0, 0, shocks[si]), KS[ki]); if (!fast) { done = null; } } const r = job.next(); if (!fast) now = r.value; if (r.done) { job = null; now = r.value; done = finish(now); if (!fast) { hold = tally.n < 4 ? 2600 : 1500; break; } } } while (fast && performance.now() < end); } }
     else if (!now) { job = E.study(rng, E.world(0, 0, shocks[si]), KS[ki]); let r; do r = job.next(); while (!r.done); job = null; now = r.value; done = finish(now); }   // paused: still show one whole study
-    if (!now) return; const top = clamp(2.6 / Math.sqrt(KS[ki]) + .12, .12, .6), M = now.e.M; grid.set((i, j) => M[ix[i][j]], (x, i, j) => toneError(x - (i === j ? 1 : 0), top)); const nb = now.cb.length, nt = now.ct.length; if (nb && !nt) paint(boot, now.latest.M); if (nt) paint(twin, now.latest.M); say(boot.n, `bootstrap ${nb} of 100: areas drawn again`); say(twin.n, `blank ${nt} of 199: independent records`); say($('#oneOf'), `${KS[ki].toLocaleString('en-US')} areas`); say(cvRun, num(E.gainCV(M), 3));
+    if (!now) return; const top = clamp(2.6 / Math.sqrt(KS[ki]) + .12, .12, .6), M = now.e.M; grid.set((i, j) => M[ix[i][j]], (x, i, j) => toneError(x - (i === j ? 1 : 0), top)); const nb = now.cb.length, nt = now.ct.length; if (nb && !nt) paint(boot, now.latest.M); if (nt) paint(twin, now.latest.M); caption(boot.n, `bootstrap ${nb} of 100: areas drawn again`); caption(twin.n, `blank ${nt} of 199: independent records`); say($('#oneOf'), `${KS[ki].toLocaleString('en-US')} areas`); say(cvRun, num(E.gainCV(M), 3));
 
     const raw = first(now.c), bs = now.cb.map(first), ts = now.ct.map(first), floor = done ? done.floor : ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length : NaN;
     { const p = judge, most = Math.max(raw, ...bs, ...ts, 1e-4), least = Math.min(raw, ...bs, ...ts, 0), reach = done ? raw + 1.96 * done.se2 : 0, need = [done ? Math.min(0, raw - 1.96 * done.se2) : 0, Math.max(most, reach) * 1.04]; view[0] = ease(view[0], Math.min(need[0], least), dt, fast ? 500 : 200); view[1] = ease(view[1], Math.max(need[1], view[1] * (fast ? .9 : .7)), dt, fast ? 500 : 200);
@@ -2053,11 +2146,15 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  /* Chart and controls are one matched pair: same top, same bottom. Whichever needs more room sets the height;
     it only grows while a view is open, so nothing jumps during a drag. */
  const native=nativeHost||q('#tb-native',figure),charts=all('.scene .eq,.scene .panel,.labPanel',native);let need=0,needFor='';
+ const edge=()=>rail.classList.toggle('tc-end',rail.scrollTop+rail.clientHeight>=rail.scrollHeight-4);rail.addEventListener('scroll',edge,{passive:true});
  function align(){
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
-  const key=rail.dataset.signature+innerWidth;if(needFor!==key){needFor=key;need=0}
-  rail.style.height='auto';need=Math.max(need,rail.offsetHeight);native.style.setProperty('--tc-pair',need+'px');
-  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';
+  const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight:''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
+  rail.classList.remove('tc-tight','tc-roll');rail.style.height='auto';let own=rail.offsetHeight;
+  /* A short screen: close the controls up, and if they still do not fit above the dock, let the rail scroll. */
+  if(lean){const room=Math.max(176,traceRoom(c));if(own>room){rail.classList.add('tc-tight');own=rail.offsetHeight;if(own>room){rail.classList.add('tc-roll');own=room}}}
+  need=lean?own:Math.max(need,own);native.style.setProperty('--tc-pair',need+'px');
+  rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';if(lean){const more=rail.scrollHeight-rail.clientHeight;rail.classList.toggle('tc-roll',more>1);if(at)rail.scrollTop=at;edge()}
  }
  /* asking for the answer may itself redraw it, so that change is not news */
  const news=new MutationObserver(()=>{panel?.live?.();news.takeRecords()});news.observe(native,{subtree:true,childList:true,characterData:true});
@@ -5205,11 +5302,12 @@ function explorerControls(){
 }
 const explorerAnswer=()=>{if(mode==='nodes'){const g=lookup(pinned?activeNode:'')||null;return g?{name:g.id+' median '+metricName(),value:short(statCard(g).mid)}:{name:'groups shown',value:String(visibleGroups.size)}}const g=lookup(openedGroup)||lookup('A03');return {name:'median '+metricName(),value:short(statCard(g).mid)}};
 let batchWidth=0;
+const batchHeight=(w,seat)=>{const h=Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420)));return traceRoom.short()?Math.max(120,Math.min(w<420?h:Math.max(h,400),Math.floor(traceRoom(seat)-10))):h};
 function renderBatchChart(){
  const g=lookup(openedGroup)||lookup('A03');mapPanel.remove();if(!batchPanel.isConnected)lab.replaceChildren(batchPanel);
  const answer=node('div','labAnswer'),big=node('span','labBig'),unit=node('span','labUnit'),seat=node('div','histSeat');arrivalTag=null;
- batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);explorerControls();
- const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420))),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
+ batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);big.textContent=short(statCard(g).mid);unit.textContent='median '+metricName();explorerControls();
+ const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:batchHeight(w,seat),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
  const slots=index.bands(g).flat(),place=()=>chartRun?.group===g.id?slots.indexOf(chartRun.position):-1;
  const paint=()=>{const m=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;box.mark(m);big.textContent=short(m?m.value:statCard(g).mid);unit.textContent=m?metricName()+', seed '+m.seed:'median '+metricName();svg.setAttribute('aria-valuenow',String(place()+1));svg.setAttribute('aria-valuetext',m?'Seed '+m.seed+', '+metricName()+' '+short(m.value):'No run chosen, median '+short(statCard(g).mid));xk.clear.hidden=!m};
  if(slots.length){
@@ -5226,8 +5324,8 @@ let mapNarrow=false;
 function mapPlan(){
  const byShock=mapNarrow||analysis.group==='Shock first',cols=byShock?shocks:areas,rows=byShock?areas:shocks,at=new Map(),used=cols.map(()=>0);let R=rows.length;
  for(const g of groups){const c=cols.indexOf(byShock?g.shock:g.areas);let r=rows.indexOf(byShock?g.areas:g.shock);if(g.parent){r=rows.length+used[c]++;R=Math.max(R,r+1)}at.set(g.id,[c,r])}
- const head=mapNarrow?36:32,cell=mapNarrow?96:rows.length>4?80:94,H=head+R*cell+6,left=mapNarrow?0:92;
- return {byShock,cols,rows,R,at,head,cell,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
+ const head=mapNarrow&&!traceRoom.short()?36:32,roomy=mapNarrow?96:rows.length>4?80:94,cell=traceRoom.short()?Math.max(mapNarrow?58:44,Math.min(roomy,Math.floor((traceRoom(graph)-head-20)/R))):roomy,bare=mapNarrow&&cell<68,H=head+R*cell+(bare?2:6),left=mapNarrow?0:92;
+ return {byShock,cols,rows,R,at,head,cell,bare,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
 }
 let suppressPeek=false;
 function closePreview(refocus=false){
@@ -5317,11 +5415,11 @@ function driftEnter(){
 function renderMap(focus=false){
  batchPanel.remove();if(!mapPanel.isConnected)lab.replaceChildren(mapPanel);
  const listMode=mapMode==='list',map=node('div','mapLayout');graph=node('div',listMode?'nodeList':'nodeGraph');graph.setAttribute('role','group');graph.setAttribute('aria-label','Groups of runs');
- mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
+ mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.classList.toggle('bare',plan.bare);graph.style.setProperty('--glyph',Math.max(16,Math.min(36,plan.cell-(mapNarrow?plan.bare?30:44:24)))+'px');graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
  const svg=svgAt(graph,'svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
  const valid=index.select(groups,analysis);visibleGroups=new Set(valid.map(g=>g.id));
  const focusedCluster=!listMode&&clusterFocus&&visibleGroups.has(clusterFocus)?lookup(clusterFocus):null;
- const x=c=>plan.left+(wide-plan.left)*(c+.5)/plan.cols.length,y=r=>plan.head+(r+.5)*plan.cell,pct2=(v,of)=>100*v/of;
+ const x=c=>plan.left+(wide-plan.left)*(c+.5)/plan.cols.length,y=r=>plan.head+(r+.5)*plan.cell+(plan.bare?6:0),pct2=(v,of)=>100*v/of;
  if(focusedCluster){
   graph.classList.add('bandsGraph');graph.append(node('b','mapHead bandHead',focusedCluster.id+' · '+settingsText(focusedCluster)));
   index.bands(focusedCluster).forEach((slots,i)=>{
