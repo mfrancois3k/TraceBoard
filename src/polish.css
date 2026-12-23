@@ -395,7 +395,7 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 .tc-sets:not(:has(>:nth-child(5))) .tc-range{height:var(--k,12px)}.tc-sets:not(:has(>:nth-child(5))) .tc-line{inset:calc((var(--k,12px) - 3px)/2) 0 auto;height:3px}
 .tc-sets:not(:has(>:nth-child(5))) .tc-range .tc-knob{width:calc(100% - var(--k,10px));height:var(--k,10px)}.tc-sets:not(:has(>:nth-child(5))) .tc-range .tc-knob::after{width:var(--k,10px);height:var(--k,10px)}
 .simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab{gap:clamp(8px,1.5vh,18px)}
-.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.15rem;font-weight:640;color:var(--tb-ink)}.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-pip{height:9px;border-radius:5px}
+.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.15rem;font-weight:640;color:var(--tb-ink)}@media(max-width:400px){.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.03rem;letter-spacing:-.02em}}.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-pip{height:9px;border-radius:5px}
 @media(min-width:741px) and (min-height:481px){.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab{gap:clamp(8px,1.5vh,16px);padding-inline:12px}
  .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-name{font-size:.98rem}.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:.95rem}.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-pip{height:10px;max-width:none;border-radius:5px}
  .simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.5rem;letter-spacing:-.02em}}
@@ -434,6 +434,8 @@ body button.simCard.simCard.simCard{align-items:stretch!important}
 @media(max-width:400px) and (orientation:portrait){.simScreen .figActions>:first-child:not(.undoLast){display:none!important}}
 @media(max-width:345px){#tb-batch-open{display:none!important}}
 @media(max-width:450px) and (orientation:portrait){.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
+/* Room for the words, though not for their pictures too, and still for Undo. */
+@media(min-width:410px) and (max-width:450px) and (orientation:portrait){.tb-precision-active .figurehead #tb-mode#tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode#tb-mode button{width:auto;min-width:44px;padding:0 8px!important;font-size:.9rem!important}#tb-mode#tb-mode .tb-icon{display:none}}
 @media(prefers-reduced-motion:reduce){.figActions>.undoLast{animation:none}}
 /* A library formula's limit and source, one line under it in the same frame */
 .formulaBox{margin:6px 0 2px;border:1px solid var(--tb-edge);border-radius:10px;overflow:hidden}.formulaBox .formulaRow{margin:0;border:0;border-radius:0}.formulaNote{position:relative;display:flex;align-items:center;gap:12px;height:28px;padding:0 12px 4px;font:500 13px/24px var(--tb-font);color:var(--tb-quiet)}.formulaNote[hidden]{display:none}.formulaWords{flex:1;min-width:0;overflow:hidden;white-space:nowrap}

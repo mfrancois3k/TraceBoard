@@ -42,7 +42,9 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   return '';
  }
  /* A tab shows only the short value; the full sentence is in the panel and in the tab's accessible name. */
- const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const n=v.match(/[±−+-]?\$?[\d.,]*\d[×%°]?/g);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
+ /* One number, with its sign and its power of ten; of a value that starts with a number it is that one, never a number inside the unit, and a range keeps both ends. */
+ const NUMBER='[±−+-]?\\$?[\\d.,]*\\d(?:e[-−+]?\\d+|\\s*×\\s*10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?[×%°]?',LEADS=new RegExp('^'+NUMBER+'(?:\\s*(?:to|of|in|–)\\s*'+NUMBER+')?'),NUMBERS=new RegExp(NUMBER,'g');
+ const brief=(d,tight)=>{const v=valueOf(d);if(!d.range||v==='Off'||(!tight&&/^[±−+-]?\$?\d/.test(v)))return v;const first=v.match(LEADS);if(first)return first[0].replace(/(\.\d*?)0+(?=\s*×\s*10)/,'$1').replace(/\.?\s*×\s*(?=10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])/,'×');const n=v.match(NUMBERS);if(!n)return v;const who=v.match(/^(?:group (\d)|([AB])) (?:has|is)/);return (who?(who[1]?'G'+who[1]:who[2])+' ':'')+n[n.length-1]};
  const fraction=r=>{const a=+r.min,b=+r.max;return b>a?Math.min(1,Math.max(0,(+r.value-a)/(b-a))):0};
  /* The miniature shows the kind of control and where it stands now. */
  function mini(d){
@@ -105,8 +107,8 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight:''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
   rail.classList.remove('tc-tight','tc-roll');rail.style.height='auto';let own=rail.offsetHeight;
-  /* A short screen: close the controls up, and if they still do not fit above the dock, let the rail scroll. */
-  if(lean){const room=Math.max(176,traceRoom(c));if(own>room){rail.classList.add('tc-tight');own=rail.offsetHeight;if(own>room){rail.classList.add('tc-roll');own=room}}}
+  /* A short screen: close the controls up, and if they still do not fit above the dock, let the rail scroll; in the Lab, which has the most of them, the page scrolls instead. */
+  if(lean){const room=Math.max(176,traceRoom(c));if(own>room){rail.classList.add('tc-tight');own=rail.offsetHeight;if(own>room&&!nativeHost){rail.classList.add('tc-roll');own=room}}}
   else if(q('.tc-sets>:nth-child(11)',rail)&&own>traceRoom(c)){rail.classList.add('tc-tight');own=rail.offsetHeight}
   need=lean?own:Math.max(need,own);native.style.setProperty('--tc-pair',need+'px');
   rail.style.marginTop=Math.round(c.getBoundingClientRect().top-native.getBoundingClientRect().top)+'px';const split=nativeHost&&getComputedStyle(c).getPropertyValue('--split').trim()==='1',tall=c.matches('.labRuns')&&c.offsetHeight>need*1.35;rail.classList.toggle('tc-stick',!!tall);rail.style.height=(split?parseFloat(getComputedStyle(c,'::before').height):c.offsetHeight)+'px';if(lean){const more=rail.scrollHeight-rail.clientHeight;rail.classList.toggle('tc-roll',more>1);if(at)rail.scrollTop=at;edge()}
