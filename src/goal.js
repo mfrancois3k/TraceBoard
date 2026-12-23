@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 /* Touch the answer: drag or type the big number and the page finds the setting that gives it. One control moves at a time; the others stay as they are. */
-const { amount, exactly, tidy } = window.TraceSims.fn, el = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const { amount, exactly, inWords, tidy } = window.TraceSims.fn, el = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /* The control that most naturally answers for the number, in every simulation whose answer is exact. */
 const FIRST = { pvalue: 't', belief: 'k', groups: 'd', manytests: 'a', distributions: 'hi', birthday: 'n', epidemic: 'r', predators: 'a', dose: 'D', enzyme: 'S', spring: 'c', throw: 'v', orbit: 'v', equation: 'a', fourier: 'n', matrix: 'a', taylor: 'n', saving: 'm', prices: 'mu', queue: 'l' };
 const SIG = { equation: 4, taylor: 2 }, PLACES = { pvalue: 4, distributions: 2 };
@@ -15,7 +15,7 @@ function simModel(s) {
   const put = (w, x) => w.text ? plain(x) : x;
   return { id: s.d.id, first: FIRST[s.d.id], title: s.d.title, coarse: s.d.id === 'groups' ? 30 : 120, answer: () => s.answer(), dead: () => !!s.data || !!s.err,
     ways: () => [...s.d.params.filter(q => q[0] !== 'z' && (!q[7] || q[7](s))).map(([k, name, lo, hi, step, , show]) => ({ k, name, lo, hi, step, count: show === whole })), ...(s.d.pair ? s.d.fields.map(([k, name]) => { const [l, r, n] = s.d.span(s); return { k, name, lo: l, hi: r, step: n ? 1 : .01, count: n, text: true }; }) : [])],
-    at: w => w.text ? (w.k === 'lo' ? s.a : s.b) : s.p[w.k], value: (w, x) => exactly(s, w.k, put(w, x)), context: k => JSON.stringify(Object.entries(s.p).filter(q => q[0] !== k)) + s.seed + (s.x ?? '') + (s.o ?? ''),
+    at: w => w.text ? (w.k === 'lo' ? s.a : s.b) : s.p[w.k], value: (w, x) => exactly(s, w.k, put(w, x)), words: (w, x) => inWords(s, w.k, put(w, x)), context: k => JSON.stringify(Object.entries(s.p).filter(q => q[0] !== k)) + s.seed + (s.x ?? '') + (s.o ?? ''),
     move(w, x, held) { s.got = { ...s.got, [w.k]: x }; s.set(w.k, put(w, x)); if (held && w.k in s.v) s.v[w.k] = s.p[w.k]; } };
 }
 const ways = s => as(s).ways(), way = (s, k) => { const m = as(s), w = m.ways(); return w.find(q => q.k === k) || w.find(q => q.k === m.first) || w[0]; }, at = (s, w) => as(s).at(w), value = (s, w, x) => as(s).value(w, x);
@@ -69,7 +69,7 @@ const typed = t => { t = t.trim().replace(/−/g, '-').replace(/[$%°<>\s]/g, ''
 /* ---------- the number itself ---------- */
 function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live = () => {}, wrote = () => {} }) {
   const m = model, hold = el('span', 'labTouch'), next = big.nextElementSibling; big.replaceWith(hold); hold.append(big); if (next?.matches('.tc-reel')) hold.append(next);
-  const name = big.matches('.labBig') ? null : hold.appendChild(el('small', 'visually-hidden')); let quiet = 0, k = m.first, g = null, grab = null, warm = false, field = null, can = false, known = false, before = null, recent = []; const tables = new Map(), ready = () => can && !m.dead(), W = () => way(m, k), sign = () => m.context(null), text = y => m.text ? m.text(y) : m.answer()[0] + (m.answer()[1] === 'seconds in line' ? ' seconds' : '');
+  const name = big.matches('.labBig') ? null : hold.appendChild(el('small', 'visually-hidden')); let quiet = 0, k = m.first, g = null, grab = null, warm = false, field = null, can = false, known = false, before = null, recent = []; const tables = new Map(), ready = () => can && !m.dead(), W = () => way(m, k), sign = () => m.context(null), text = (y, x) => { if (m.text) return m.text(y); /* as it reads once the number has come to rest */ const a = m.words(W(), x); return a[0] + (a[1] === 'seconds in line' ? ' seconds' : ''); };
   const mark = () => { const w = g && W(), n = w?.name; for (const t of rail().querySelectorAll('.tc-tab')) { const on = !!n && !w.text && t.querySelector('.tc-name')?.textContent === n; if (t.classList.contains('tc-goal') !== on) t.classList.toggle('tc-goal', on); } for (const [q, i] of fields) i.parentElement.classList.toggle('tc-goal', !!g && w.text === true && q === w.k); };
   const say2 = t => { if (note.textContent === t) return; /* where it takes the place of another line, it takes its height too, so nothing below moves */ if (over && t && note.hidden) { note.style.minHeight = over.offsetHeight + 'px'; over.style.display = 'none'; } note.textContent = t; note.hidden = !t; if (over && !t) over.style.display = ''; wrote(); }, stop = () => { if (!g) return; g = grab = null; say2(''); mark(); };
   /* The control changed last gives the answer, as long as it has a say in it; then the one before; then the most natural one. */
@@ -79,7 +79,7 @@ function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live 
   const watch = () => { const now = Object.fromEntries(m.ways().map(w => [w.k, at(m, w)])); if (before && !same(before, now) && !(g && sign() === g.mine)) { quiet = performance.now(); const c = Object.keys(now).filter(q => q in before && before[q] !== now[q]); recent = c.length > 2 ? [] : [...c, ...recent.filter(q => !c.includes(q))].slice(0, 4); } before = now; };
   /* Move the control and leave everything else alone. While a finger is on the number the chart keeps up with it. */
   const move = (w, x) => { if (ROUNDED.size > 4000) ROUNDED.clear(); if (!w.count) ROUNDED.add(x); m.move(w, x, !!grab); g.mine = sign(); }, table = (M, w, budget) => { const T = reach(M, tables.get(M), w, budget); tables.set(M, T); return T; };
-  const limit = (T, y, goal) => say2(`${goal > T.hi ? 'Highest' : goal < T.lo ? 'Lowest' : 'Nearest'} possible: ${text(y)}`);
+  const limit = (T, y, goal, x) => say2(`${goal > T.hi ? 'Highest' : goal < T.lo ? 'Lowest' : 'Nearest'} possible: ${text(y, x)}`);
   const other = () => { if (!g.typed || g.chosen) return null; g.tried ||= [k]; return order().slice(0, recent.length + 1).find(q => !g.tried.includes(q) && !idle(way(m, q))); };
   const solve = () => {
     const slow = m.slow?.(), M = slow ? m.quick : m, w = W(), T = table(M, w, 10); if (!T.done) return; const raw = g.goal, unit = digit(m, m.answer(), raw), end = grab ? Infinity : performance.now() + 14; let r; if (!Number.isFinite(T.lo)) { g.due = false; return; }
@@ -87,13 +87,13 @@ function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live 
     const y = r.y ?? T.memo.get(r.x) ?? value(M, w, r.x), off = !r.met && Math.abs(y - raw) > .5 * unit;
     /* a typed answer this control cannot reach: another one may */
     if (off && g.typed && !g.chosen) { const more = other(); if (more) { g.tried.push(more); k = more; g.from = at(m, W()); mark(); live(); return; } if (k !== g.tried[0]) { k = g.tried[0]; g.from = at(m, W()); g.chosen = true; mark(); live(); return; } }
-    if (Number.isFinite(r.x) && r.x !== at(m, w)) move(w, r.x); g.due = false; if (off && g.typed || grab?.over) limit(T, y, grab?.over ? g.wish : raw); else say2(''); if (grab && M !== m) m.show(text(raw));
+    if (Number.isFinite(r.x) && r.x !== at(m, w)) move(w, r.x); g.due = false; if (off && g.typed || grab?.over) limit(T, y, grab?.over ? g.wish : raw, at(m, w)); else say2(''); if (grab && M !== m) m.show(text(raw, at(m, w)));
   };
   const aim = goal => { start(); g.goal = goal; g.typed = true; g.due = true; g.tried = null; live(); };
   /* One step up or down: the next digit shown, or the next whole setting that moves the answer that way. */
   const step = n => {
     start(); const w = W(), x0 = at(m, w), y = value(m, w, x0); if (!Number.isFinite(y)) return; const u = m.stride?.() ?? digit(m, m.answer(), y);
-    if (w.count && !w.every && !m.slow?.()) { let x = x0, was = y; const most = 60; for (let i = 0; i < Math.abs(n); i++) { let c = null; for (let d = 1; d <= most && c == null; d++) for (const q of [x - d, x + d]) if (q >= w.lo && q <= w.hi) { const v = value(m, w, q); if (n > 0 ? v > was + .5 * finer(u, was) : v < was - .5 * finer(u, was)) { c = q; was = v; break; } } if (c == null) break; x = c; } g.typed = g.due = false; if (x !== x0) { move(w, x); say2(''); } else say2(`${n > 0 ? 'Highest' : 'Lowest'} possible: ${text(y)}`); return; }
+    if (w.count && !w.every && !m.slow?.()) { let x = x0, was = y; const most = 60; for (let i = 0; i < Math.abs(n); i++) { let c = null; for (let d = 1; d <= most && c == null; d++) for (const q of [x - d, x + d]) if (q >= w.lo && q <= w.hi) { const v = value(m, w, q); if (n > 0 ? v > was + .5 * finer(u, was) : v < was - .5 * finer(u, was)) { c = q; was = v; break; } } if (c == null) break; x = c; } g.typed = g.due = false; if (x !== x0) { move(w, x); say2(''); } else say2(`${n > 0 ? 'Highest' : 'Lowest'} possible: ${text(y, x0)}`); return; }
     const base = g.due ? g.goal : Math.round(y / u) * u; g.goal = +(base + n * u).toPrecision(12); g.typed = true; g.chosen = true; g.due = true;
   };
   const edit = first => {
@@ -111,7 +111,7 @@ function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live 
   /* From the pixels moved to the answer wanted: the whole reach of the control is one hand's width, in even ratios when the range is wide. A control with few settings goes through its answers in order. */
   const pull = () => {
     const M = m.slow?.() ? m.quick : m, w = W(), T = table(M, w, 10); if (!T.done || !Number.isFinite(T.lo)) return; grab.due = false; const u = (grab.now - grab.x) / 340, y0 = grab.y0 ??= T.memo.get(at(m, w)) ?? value(M, w, at(m, w));
-    if (w.count && !w.every && T.xs.length === w.hi - w.lo + 1 && T.xs.length <= 130) { const now = at(m, w), L = grab.list ||= T.pts.filter(q => Number.isFinite(q[1])).sort((a, b) => a[1] - b[1] || Math.abs(a[0] - now) - Math.abs(b[0] - now)).filter((q, i, l) => !i || q[1] - l[i - 1][1] > 1e-9 * Math.abs(q[1])), i0 = grab.i0 ??= L.reduce((b, q, i) => Math.abs(q[1] - y0) < Math.abs(L[b][1] - y0) ? i : b, 0), i = i0 + Math.round(u * Math.max(12, L.length)), q = L[clamp(i, 0, L.length - 1)]; grab.over = i < 0 || i >= L.length; g.goal = q[1]; if (q[0] !== now && !(i === i0)) move(w, q[0]); else if (i === i0 && grab.x0 != null) move(w, grab.x0); grab.x0 ??= now; if (grab.over) say2(`${i < 0 ? 'Lowest' : 'Highest'} possible: ${text(q[1])}`); else say2(''); return; }
+    if (w.count && !w.every && T.xs.length === w.hi - w.lo + 1 && T.xs.length <= 130) { const now = at(m, w), L = grab.list ||= T.pts.filter(q => Number.isFinite(q[1])).sort((a, b) => a[1] - b[1] || Math.abs(a[0] - now) - Math.abs(b[0] - now)).filter((q, i, l) => !i || q[1] - l[i - 1][1] > 1e-9 * Math.abs(q[1])), i0 = grab.i0 ??= L.reduce((b, q, i) => Math.abs(q[1] - y0) < Math.abs(L[b][1] - y0) ? i : b, 0), i = i0 + Math.round(u * Math.max(12, L.length)), q = L[clamp(i, 0, L.length - 1)]; grab.over = i < 0 || i >= L.length; g.goal = q[1]; if (q[0] !== now && !(i === i0)) move(w, q[0]); else if (i === i0 && grab.x0 != null) move(w, grab.x0); grab.x0 ??= now; if (grab.over) say2(`${i < 0 ? 'Lowest' : 'Highest'} possible: ${text(q[1], q[0])}`); else say2(''); return; }
     const many = T.lo >= 0 && y0 > 0 && T.mid < T.hi / 8, lo = many ? Math.max(T.lo, T.hi * 1e-4) : T.lo; let y = many ? y0 * (T.hi / lo) ** u : y0 + u * (T.hi - T.lo); grab.over = y < T.lo || y > T.hi; g.wish = y; y = clamp(y, T.lo, T.hi); const p = digit(m, m.answer(), y), c = Math.max(p, 10 ** (Math.floor(Math.log10(Math.abs(y) || 1)) - 2)); if (!grab.over) y = clamp(+(Math.round(y / c) * c).toPrecision(12), T.lo, T.hi); g.goal = y; solve();
   };
   /* Tap another control and that one gives the answer instead; the first goes back to where it was. */
