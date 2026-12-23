@@ -372,3 +372,4 @@ body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:
 @media(max-width:740px){#tb-lab .nodeList .listHead{grid-template-columns:1fr auto}#tb-lab .nodeList .listHead b:first-child{grid-column:auto}.nodeList .listHead b:nth-child(2){display:none}#tb-lab .nodeList button.cohort.cohort.cohort{grid-template-columns:34px 1fr auto}#tb-lab .nodeList .cohort .nodeFacts{grid-column:1/-1;grid-row:2}}
 .tc-rail button:focus-visible{outline-offset:-3px!important;border-radius:12px}
 .tc-tile[data-chart="matrix"] img{object-fit:contain;object-position:50% 50%!important}
+@media(max-width:400px){body .labScreen .figure>.labTabs>button.do,body .labScreen .figure>.labTabs>button{padding-inline:9px!important}.labScreen .tc-tab .tc-name{font-size:.71rem;letter-spacing:-.035em}body .labScreen .tc-rail button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{padding-block:5px;min-height:50px}}

@@ -32,17 +32,22 @@ const Any = {
   shares(d, e) { const { K, G, n } = d, Z = Array.from({ length: G }, (_, g) => { const r = new Float64Array(2 * G); r[g] = e.n[g]; r[G + g] = 1; return r; }), a = new Float64Array(K); for (let c = 0; c < K; c++) { for (let g = 0; g < G; g++) a[c] += n[c * G + g]; for (let g = 0; g < G; g++) for (let h = 0; h < G; h++) Z[g][h] -= n[c * G + g] * n[c * G + h] / a[c]; }
     const used = []; for (let i = 0; i < G; i++) { const v = Z[i][i]; if (v < 1e-9 * e.n[i]) continue; used.push(i); for (let k = 0; k < 2 * G; k++) Z[i][k] /= v; for (let j = 0; j < G; j++) if (j !== i) { const w = Z[j][i]; if (w) for (let k = 0; k < 2 * G; k++) Z[j][k] -= w * Z[i][k]; } }
     return Float64Array.from(a, (m, c) => { let h = 1; for (let g = 0; g < G; g++) h -= n[c * G + g] / e.n[g]; for (const i of used) for (const j of used) h += Z[i][G + j] * ((i === j ? n[c * G + i] : 0) - n[c * G + i] * n[c * G + j] / m); return h; }); },
-  // Squares between areas over what each area's own noise would give: 1 on average when areas share nothing, whatever their noise.
-  ratio(d, e) { const { K, G, n, y, yy } = d, h = d.share ||= this.shares(d, e); let sum = 0, df = 0, own = 0, lone = 0; for (let c = 0; c < K; c++) { let a = 0, t = 0, q = 0; for (let g = 0; g < G; g++) { const o = c * G + g, m = e.m[g]; a += n[o]; t += y[o] - m * n[o]; q += yy[o] - 2 * m * y[o] + m * m * n[o]; } if (a < 2) { lone += h[c]; continue; } q = Math.max(0, q - t * t / a); sum += q; df += a - 1; own += h[c] * q / (a - 1); } return (this.left(d, e, () => 0) - this.left(d, e, a => 1 / a)) / (own + lone * sum / df); },
+  // Squares between areas, and the noise of each area (an area with one record borrows the pooled noise).
+  squares(d, e) { const { K, G, n, y, yy } = d, h = d.share ||= this.shares(d, e), size = new Float64Array(K), noise = new Float64Array(K); let sum = 0, df = 0, own = 0; for (let c = 0; c < K; c++) { let a = 0, t = 0, q = 0; for (let g = 0; g < G; g++) { const o = c * G + g, m = e.m[g]; a += n[o]; t += y[o] - m * n[o]; q += yy[o] - 2 * m * y[o] + m * m * n[o]; } size[c] = a; if (a < 2) continue; q = Math.max(0, q - t * t / a); sum += q; df += a - 1; noise[c] = q / (a - 1); } for (let c = 0; c < K; c++) { if (size[c] < 2) noise[c] = sum / df; own += h[c] * noise[c]; } return { between: this.left(d, e, () => 0) - this.left(d, e, a => 1 / a), own, sum, df, size, noise, h }; },
+  // The first over what the second would give: 1 on average when areas share nothing, whatever their noise.
+  ratio(d, e) { const { between, own } = this.squares(d, e); return between / own; },
   // Do areas differ in noise? Brown and Forsythe's test on distances from each area's median.
   uneven(d, e) { const at = new Map(d.areas.map((a, i) => [a, i])), g = new Map(d.groups.map((x, i) => [x, i])), v = d.areas.map(() => []); for (const [a, b, x] of d.raw) v[at.get(a)].push(x - e.m[g.get(b)]); let N = 0, K = 0, all = 0, own = 0, mid = 0; for (const x of v) { if (x.length < 3) continue; x.sort((a, b) => a - b); const h = x.length >> 1, m = x.length % 2 ? x[h] : (x[h - 1] + x[h]) / 2; let s = 0, q = 0; for (const y of x) { const z = Math.abs(y - m); s += z; q += z * z; } N += x.length; K++; all += s; mid += s * s / x.length; own += q - s * s / x.length; } return K < 2 || !(own > 0) ? 1 : 1 - window.TraceSims.fn.fcdf((mid - all * all / N) / (K - 1) / (own / (N - K)), K - 1, N - K); },
-  // Intraclass correlation (group averages removed), its interval and the design effect. Areas are judged after the groups are fitted (Henderson's method 3), and the interval inverts the exact F pivot (Wald; Harville and Fenech), so neither minds unequal areas.
-  parts({ K, G, n }) { const up = Array.from({ length: K + G }, (_, i) => i), root = i => { while (up[i] !== i) i = up[i]; return i; }; for (let c = 0; c < K; c++) for (let g = 0; g < G; g++) if (n[c * G + g]) up[root(c)] = root(K + g); const m = new Map(); for (let c = 0; c < K; c++) { let a = 0; for (let g = 0; g < G; g++) a += n[c * G + g]; const k = root(c), o = m.get(k) || [0, 0]; o[0] += a; o[1] += a * a; m.set(k, o); } return [...m.values()]; },
-  // Squares left over once the group averages are fitted, when an area of n records is weighted by phi(n): 0 ignores areas, 1/n removes them, t/(1+nt) is the best fit when areas vary t times as much as records.
+  // Areas that hang together through the groups they share: one part when every area holds every group, one per group when each holds one.
+  parts({ K, G, n }) { const up = Array.from({ length: K + G }, (_, i) => i), root = i => { while (up[i] !== i) i = up[i]; return i; }; for (let c = 0; c < K; c++) for (let g = 0; g < G; g++) if (n[c * G + g]) up[root(c)] = root(K + g); const m = new Map(); for (let c = 0; c < K; c++) { let a = 0; for (let g = 0; g < G; g++) a += n[c * G + g]; const k = root(c), o = m.get(k) || [0, 0]; o[0] += a; o[1] += a * a; m.set(k, o); } return Object.assign([...m.values()], { at: Array.from({ length: K }, (_, c) => [...m.keys()].indexOf(root(c))) }); },
+  // Squares left over once the group averages are fitted, when an area of n records is weighted by phi(n): 0 ignores areas, 1/n removes them.
   left({ K, G, n, y, yy }, e, phi) { const A = Array.from({ length: G }, (_, g) => { const r = new Float64Array(G); r[g] = e.n[g]; return r; }), b = new Float64Array(G), z = new Float64Array(G); let q = 0; for (let c = 0; c < K; c++) { let a = 0, t = 0; const o = c * G; for (let g = 0; g < G; g++) { const k = n[o + g], m = e.m[g]; a += k; t += z[g] = y[o + g] - m * k; q += yy[o + g] - 2 * m * y[o + g] + m * m * k; } if (!a) continue; const f = phi(a); q -= f * t * t; for (let g = 0; g < G; g++) { const k = n[o + g]; if (!k) continue; b[g] += z[g] - f * k * t; for (let h = 0; h < G; h++) A[g][h] -= f * k * n[o + h]; } }
     for (let i = 0; i < G; i++) { const p = A[i][i]; if (p < 1e-9 * e.n[i]) continue; for (let j = i + 1; j < G; j++) { const r = A[j][i] / p; for (let k = i; k < G; k++) A[j][k] -= r * A[i][k]; b[j] -= r * b[i]; } q -= b[i] ** 2 / p; } return q; },
-  icc(d, e, more = false) { const { K, G, n } = d, P = d.parts ||= this.parts(d); let N = 0, sq = 0, own = 0; for (let c = 0; c < K; c++) { let a = 0; for (let g = 0; g < G; g++) { const k = n[c * G + g]; a += k; own += k * k / e.n[g]; } N += a; sq += a * a; } const v1 = K - P.length, v2 = N - K - G + P.length, sse = this.left(d, e, a => 1 / a), msw = sse / v2, over = t => (this.left(d, e, a => t / (1 + a * t)) - sse) / v1 / msw, F = over(0), n0 = (N - own) / v1, icc = (F - 1) / (F + n0 - 1); if (!more) return { icc };
-    const q = window.TraceSims.fn, edge = u => { const x = q.fq(u, v1, v2); if (F <= x) return 0; let a = 0, b = 1 - 1e-9; for (let i = 0; i < 40; i++) { const r = (a + b) / 2; over(r / (1 - r)) > x ? a = r : b = r; } return (a + b) / 2; }; return { icc, lo: edge(.975), hi: edge(.025), F, v1, v2, n0, nested: P.length === G && G > 1, size: N / K, uneven: Math.sqrt(Math.max(0, K * sq / N / N - 1)), deff: Math.max(1, 1 + (sq / N - 1) * Math.max(0, icc)), N }; },
+  // Intraclass correlation (group averages removed). Every area keeps its own noise: the squares between areas, less what each area's noise adds to them, give the spread of the areas. The interval compares those squares with what a given spread would make of them, on an F scale with Satterthwaite's degrees of freedom.
+  icc(d, e, more = false) { const { K, G, n } = d, P = d.parts ||= this.parts(d), { between, own, sum, df, size, noise, h } = this.squares(d, e); let N = 0, sq = 0, held = 0, all = 0; for (let c = 0; c < K; c++) { const a = size[c]; N += a; sq += a * a; all += a * noise[c]; for (let g = 0; g < G; g++) held += n[c * G + g] ** 2 / e.n[g]; }
+    all /= N; const reach = N - held, v1 = K - P.length, v2 = N - K - G + P.length, spread = (between - own) / reach, icc = spread / (spread + all); if (!more) return { icc };
+    const q = window.TraceSims.fn, past = (r, u) => { const t = all * r / (1 - r), E = own + reach * t, w = new Float64Array(P.length); let tr = 0, f2 = 0, lone = 0; for (let c = 0; c < K; c++) { const x = size[c] * t + noise[c], f = 1 - h[c]; tr += x * x * (1 - 2 * f); w[P.at[c]] += x * f; const own = (h[c] + reach * r / (1 - r) * size[c] / N) * noise[c]; if (size[c] > 1) f2 += own * own / (size[c] - 1); else lone += own; } for (const x of w) tr += x * x; f2 += lone * lone / df; return between / E > q.fq(u, E * E / tr, E * E / f2); }, edge = u => { if (!past(0, u)) return 0; let a = 0, b = 1 - 1e-9; for (let i = 0; i < 40; i++) { const r = (a + b) / 2; past(r, u) ? a = r : b = r; } return (a + b) / 2; };
+    return { icc, lo: edge(.975), hi: edge(.025), F: between / v1 / ((this.left(d, e, a => 1 / a)) / v2), v1, v2, noise: all, spread, nested: P.length === G && G > 1, size: N / K, uneven: Math.sqrt(Math.max(0, K * sq / N / N - 1)), deff: Math.max(1, 1 + (sq / N - 1) * Math.max(0, icc)), N }; },
   build({ n, s2, M }, c, h, d) { return M.map((r, i) => Array.from(r, (x, j) => (d ? x : i === j ? 1 : 0) * Math.sqrt((h ? s2[i] * s2[j] : 1) / (c ? n[i] * n[j] : 1)))); },
   versions(e) { return Array.from({ length: 8 }, (_, q) => this.cv(this.build(e, q >> 2 & 1, q >> 1 & 1, q & 1))); }
 };
@@ -146,25 +151,15 @@ def cv(S):
 def gain(y):  # gain CV of the covariance of the group averages
     return cv([[sum(s[i] * s[j] for s in y) / N[i] / N[j] * K / (K - 1) for j in range(G)] for i in range(G)])
 
-v1 = ${d.K - d.parts.length}; v2 = len(rows) - G - v1; n0 = (len(rows) - sum(n[c][g] ** 2 / N[g] for c in range(K) for g in range(G))) / v1
-y = sums(); within = left(y, lambda m: 1 / m)
-def F(rho): t = rho / (1 - rho); return (left(y, lambda m: t / (1 + m * t)) - within) / v1 / (within / v2)
-def edge(u):  # the exact F pivot, inverted
-    x = stats.f.ppf(u, v1, v2); a, b = 0, 1 - 1e-9
-    if F(0) <= x: return 0
-    for _ in range(40):
-        r = (a + b) / 2
-        if F(r) > x: a = r
-        else: b = r
-    return (a + b) / 2
-
-def ratio(y):  # squares between areas over what each area's own noise would give
-    m = [sum(s[g] for s in y) / N[g] for g in range(G)]; own = lone = both = 0
-    for r, s, q, k, h in zip(n, y, square, size, share):
+def squares(y):  # squares between areas, what the areas' own noise adds to them, and the noise of each area
+    m = [sum(s[g] for s in y) / N[g] for g in range(G)]; noise = []; both = 0
+    for r, s, q, k in zip(n, y, square, size):
         t = sum(s) - sum(a * b for a, b in zip(m, r)); q = max(0, sum(q[g] - 2 * m[g] * s[g] + m[g] ** 2 * r[g] for g in range(G)) - t * t / k)
-        if k > 1: both += q; own += h * q / (k - 1)
-        else: lone += h
-    return (left(y, lambda m: 0) - left(y, lambda m: 1 / m)) / (own + lone * both / (len(rows) - K))
+        both += q; noise.append(q / (k - 1) if k > 1 else None)
+    noise = [both / (len(rows) - K) if v is None else v for v in noise]
+    return left(y, lambda m: 0) - left(y, lambda m: 1 / m), sum(h * v for h, v in zip(share, noise)), noise
+
+def ratio(y): between, own, _ = squares(y); return between / own
 
 square = [[0.0] * G for _ in range(K)]; Z = np.diag(np.array(N, float)); D = []
 for g in range(G):
@@ -172,7 +167,25 @@ for g in range(G):
 for r, k in zip(n, size): D.append(np.diag(r) - np.outer(r, r) / k); Z -= np.outer(r, r) / k
 Z = np.linalg.pinv(Z, rcond=1e-9, hermitian=True) if abs(Z).max() > 1e-9 * max(N) else Z * 0
 share = [1 - sum(x / y for x, y in zip(r, N)) + float((Z * q).sum()) for r, q in zip(n, D)]
-y = sums(); real = ratio(y); start = [list(x) for x in value]; u = uniform(SEED + 1); above = 0
+part = ${JSON.stringify(d.parts.at).replace(/,/g, ', ')}  # areas that share a group
+y = sums(); between, own, noise = squares(y); usual = sum(k * v for k, v in zip(size, noise)) / len(rows)
+reach = len(rows) - sum(n[c][g] ** 2 / N[g] for c in range(K) for g in range(G)); between_sd2 = (between - own) / reach
+def past(r, u):  # squares between areas against what this ICC would make of them, on an F scale
+    t = usual * r / (1 - r); E = own + reach * t; x = [k * t + v for k, v in zip(size, noise)]; w = [0] * (max(part) + 1)
+    for q, h, a in zip(x, share, part): w[a] += q * (1 - h)
+    each = [(h + reach * r / (1 - r) * k / len(rows)) * v for h, k, v in zip(share, size, noise)]; lone = sum(e for e, k in zip(each, size) if k < 2)
+    below = sum(e * e / (k - 1) for e, k in zip(each, size) if k > 1) + lone ** 2 / (len(rows) - K)
+    return between / E > stats.f.ppf(u, E * E / (sum(q * q * (2 * h - 1) for q, h in zip(x, share)) + sum(q * q for q in w)), E * E / below)
+def edge(u):
+    a, b = 0, 1 - 1e-9
+    if not past(0, u): return 0
+    for _ in range(40):
+        r = (a + b) / 2
+        if past(r, u): a = r
+        else: b = r
+    return (a + b) / 2
+
+real = ratio(y); start = [list(x) for x in value]; u = uniform(SEED + 1); above = 0
 for _ in range(B):  # blanks for the test: every record keeps its area and its distance from the group average, on a random side
     value = [[-v if next(u) < .5 else v for v in x] for x in start]; above += ratio(sums()) >= real * (1 - 1e-9)
 value = start; real = gain(y); u = uniform(SEED); extra = 0
@@ -182,7 +195,7 @@ for _ in range(B):  # blanks for the gain CV: your records dealt again at random
             j = int(next(u) * (i + 1)); x[i], x[j] = x[j], x[i]
     extra += gain(sums()) ** 2 / B
 extra -= cv([[sum(v * v for v in value[i]) / N[i] ** 2 if i == j else 0 for j in range(G)] for i in range(G)]) ** 2
-print("ICC", round((F(0) - 1) / (F(0) + n0 - 1), 3)); print("95% interval", round(edge(.975), 2), "to", round(edge(.025), 2), "(if noise is normal and equal)")
+print("ICC", round(between_sd2 / (between_sd2 + usual), 3)); print("95% interval", round(edge(.975), 2), "to", round(edge(.025), 2), "(if noise is normal)")
 print("p", round((1 + above) / (B + 1), 3), "(areas may differ in noise)"); print("gain CV, blanks removed", round(math.sqrt(max(0, real ** 2 - extra)), 3))
 `; }
 function recordsR(d, blanks) { const ai = new Map(d.areas.map((a, i) => [a, i + 1])), gi = new Map(d.groups.map((g, i) => [g, i + 1])); return `# area number, group number, value. Groups: ${d.groups.map((g, i) => i + 1 + ' ' + g.replace(/[\r\n]/g, ' ')).join(', ')}
@@ -195,21 +208,26 @@ left <- function(r, phi) {                         # squares left once group ave
   t <- rowSums(s); f <- phi(size); b <- colSums(s) - colSums(f * n * t); x <- qr.coef(qr(diag(N) - crossprod(n, f * n)), b); x[is.na(x)] <- 0
   sum(r^2) - sum(f * t^2) - sum(b * x)
 }
-v1 <- ${d.K - d.parts.length}; v2 <- nrow(d) - G - v1; n0 <- (nrow(d) - sum(t(n^2) / N)) / v1
-within <- left(r, function(m) 1 / m)
-F <- function(rho) { t <- rho / (1 - rho); (left(r, function(m) t / (1 + m * t)) - within) / v1 / (within / v2) }
-edge <- function(u) { x <- qf(u, v1, v2); if (F(0) <= x) 0 else uniroot(function(p) F(p) - x, c(0, 1 - 1e-9), tol = 1e-9)$root }   # the exact F pivot, inverted
 D <- diag(N, G) - crossprod(n / sqrt(size)); e <- eigen(D, symmetric = TRUE); ok <- e$values > 1e-9 * max(N)
 W <- e$vectors[, ok, drop = FALSE] %*% (t(e$vectors[, ok, drop = FALSE]) / e$values[ok])
 share <- sapply(seq_len(nrow(n)), function(i) 1 - sum(n[i, ] / N) + sum(W * (diag(n[i, ], G) - outer(n[i, ], n[i, ]) / size[i])))
 area <- as.integer(factor(d$area))
-ratio <- function(r) {                             # squares between areas over what each area's own noise would give
-  r <- r - ave(r, d$group); q <- pmax(0, rowsum(r^2, area)[, 1] - rowsum(r, area)[, 1]^2 / size); some <- size > 1
-  (left(r, function(m) 0 * m) - left(r, function(m) 1 / m)) / (sum((share * q / (size - 1))[some]) + sum(share[!some]) * sum(q) / sum(size - 1))
+squares <- function(r) {                           # squares between areas, and the noise of each area
+  r <- r - ave(r, d$group); q <- pmax(0, rowsum(r^2, area)[, 1] - rowsum(r, area)[, 1]^2 / size)
+  list(between = left(r, function(m) 0 * m) - left(r, function(m) 1 / m), noise = ifelse(size > 1, q / pmax(1, size - 1), sum(q) / sum(size - 1)))
 }
+ratio <- function(r) { s <- squares(r); s$between / sum(share * s$noise) }   # over what each area's own noise would give
+part <- c(${d.parts.at.map(x => x + 1).join(', ')})   # areas that share a group
+s <- squares(r); own <- sum(share * s$noise); usual <- sum(size * s$noise) / sum(size); reach <- nrow(d) - sum(t(n^2) / N); spread <- (s$between - own) / reach
+past <- function(p, u) {                           # squares between areas against what this ICC would make of them, on an F scale
+  t <- usual * p / (1 - p); E <- own + reach * t; x <- size * t + s$noise; each <- (share + reach * p / (1 - p) * size / sum(size)) * s$noise; one <- size < 2
+  below <- sum((each^2 / (size - 1))[!one]) + sum(each[one])^2 / sum(size - 1)
+  s$between / E - qf(u, E^2 / (sum(x^2 * (2 * share - 1)) + sum(tapply(x * (1 - share), part, sum)^2)), E^2 / below)
+}
+edge <- function(u) if (past(0, u) <= 0) 0 else uniroot(function(p) past(p, u), c(0, 1 - 1e-9), tol = 1e-9)$root
 set.seed(1); real <- ratio(r)                      # blanks: every record keeps its area and its distance from the group average, on a random side
 above <- sum(replicate(${blanks}, ratio(r * sample(c(-1, 1), length(r), TRUE)) >= real * (1 - 1e-9)))
-cat("ICC", round((F(0) - 1) / (F(0) + n0 - 1), 3), "\\n95% interval", round(edge(.975), 2), "to", round(edge(.025), 2), "(if noise is normal and equal)",
+cat("ICC", round(spread / (spread + usual), 3), "\\n95% interval", round(edge(.975), 2), "to", round(edge(.025), 2), "(if noise is normal)",
     "\\np", round((1 + above) / ${blanks + 1}, 3), "(areas may differ in noise; R deals its own blanks, so the last digits can differ)\\n")
 `; }
 /* A matrix changed by hand is no longer an estimate, so its scripts hold that matrix and leave the records out. */
@@ -223,72 +241,272 @@ function exportSheet({ title, matrix, canvas, csv, texts = {} }) {
 }
 
 /* ---------- 1. plan: how many areas do I need? ---------- */
-/* The curve and the answer are exact when areas are equal, and use the average area when sizes or losses differ. The dots are whole studies simulated record by record, so the two check each other. */
+/* The curve and the answer are exact when areas are equal, and use the average area when sizes or losses differ. Yes/no plans are worked out from the exact counts. The dots are whole studies simulated record by record, so the two check each other. */
+/* Yes/no outcomes. The rate seen in an area has an exact distribution (beta-binomial, over the area sizes and the records lost), and a study draws one per area. Its power is the share of 20,011 evenly spread draws of a whole study (a lattice) in which the t test finds the difference, so it is the same every time and in every language. Beyond 300 areas it is a normal curve that allows for skewed rates. */
+const Rates = {
+  n: 20011, step: 1234, turn: 12347, most: 300, bins: 8192,
+  // The chance of each number of records left in an area.
+  left(L, miss) { const F = window.TraceSims.fn, W = new Map(), add = (k, p) => W.set(k, (W.get(k) || 0) + p / L.length), n = new Map(); for (const m of L) n.set(m, (n.get(m) || 0) + 1); for (const [m, c] of n) if (!miss) add(m, c); else for (let k = 0; k <= m; k++) { const p = Math.exp(F.lgam(m + 1) - F.lgam(k + 1) - F.lgam(m - k + 1) + k * Math.log(1 - miss) + (m - k) * Math.log(miss)); if (p > 1e-12) add(k, p * c); } return W; },
+  // The distribution of an area's rate, in narrow bins that keep their own average.
+  spread(W, p, icc) { const { lgam } = window.TraceSims.fn, B = this.bins, r = Math.max(icc, 1e-7), a = p * (1 - r) / r, b = (1 - p) * (1 - r) / r, top = Math.max(...W.keys()), w = new Float64Array(B + 1), z = new Float64Array(B + 1), f = Array.from({ length: top + 1 }, (_, x) => lgam(x + 1)), u = f.map((_, x) => lgam(x + a)), v = f.map((_, x) => lgam(x + b)); for (const [k, q] of W) { if (!k) continue; const c = f[k] - lgam(k + a + b) + lgam(a + b) - u[0] - v[0]; for (let x = 0; x <= k; x++) { const t = q * Math.exp(c - f[x] - f[k - x] + u[x] + v[k - x]), i = Math.floor(x / k * B); w[i] += t; z[i] += t * x / k; } } return { w, z }; },
+  table({ w, z }) { const R = this.n, T = new Float64Array(R); let i = 0, c = w[0]; for (let t = 0; t < R; t++) { while (i <= this.bins && c < (t + .4) / R) c += w[++i]; T[t] = i > this.bins ? -1 : z[i] / w[i]; } return T; },
+  moments({ w, z }) { let n = 0, m = 0, a = 0, b = 0, c = 0; w.forEach((q, i) => { n += q; m += z[i]; }); m /= n; w.forEach((q, i) => { if (!q) return; const e = z[i] / q - m; a += q * e * e; b += q * e ** 3; c += q * e ** 4; }); return [m, a / n, b / n, c / n, n]; },
+  plan(L, miss, P) { const alpha = P.alpha ?? .05, W = this.left(L, miss), arms = [P.p1, P.p2].map(p => this.spread(W, p, P.icc)), M = arms.map(q => this.moments(q)).sort((x, y) => y[0] - x[0]); let T;
+    const close = n => { n *= M[0][4]; const F = window.TraceSims.fn, [x, y] = M, sd = Math.sqrt((x[1] + y[1]) / n), far = (x[0] - y[0]) / sd, lean = (x[2] - y[2]) / n / n / sd ** 3, wide = (x[3] - x[1] ** 2 + y[3] - y[1] ** 2) / n ** 3 / sd ** 4; return n <= 1.01 ? 0 : F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - F.tq(1 - alpha / 2, 2 * n - 2)) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))); };
+    return { close, power: n => 2 * n > this.most ? close(n) : this.lattice(n, T ||= arms.map(q => this.table(q)), alpha) }; },
+  // Both arms inside each area: an area that is high in one arm is as high in the other. Areas are laid out on the same lattice (their rate, size, losses and counts), and their differences, in order, make the table that studies draw from.
+  spot: (R, i) => { let a = 1; for (let k = 0; k <= i; k++) a = a * 8087 % R; const b = (i + 1) * Rates.turn % R; return t => ((t * a + b) % R + .5) / R; },
+  // Rates at the points u of a beta distribution, read off its curve on a scale that suits both narrow and extreme shapes.
+  beta(p, icc) { if (icc < 1e-6) return () => p; const { ibeta, lgam } = window.TraceSims.fn, h = (1 - icc) / icc, a = p * h, b = (1 - p) * h, mid = Math.log(p / (1 - p)), wide = Math.sqrt(icc / p / (1 - p)), t = [], F = [], f = [], top = lgam(a + b) - lgam(a) - lgam(b), soft = x => x > 0 ? Math.log1p(Math.exp(-x)) : Math.log1p(Math.exp(x)) - x; for (let j = -400; j <= 400; j++) { const x = mid + wide * Math.sinh(j / 66), y = 1 / (1 + Math.exp(-x)); t.push(x); f.push(Math.exp(top - a * soft(x) - b * soft(-x))); F.push(x < 0 ? ibeta(a, b, y) : 1 - ibeta(b, a, 1 / (1 + Math.exp(x)))); } return u => { let i = 0, j = t.length - 1; if (u <= F[0]) return 1 / (1 + Math.exp(-t[0])); if (u >= F[j]) return 1 / (1 + Math.exp(-t[j])); while (j - i > 1) { const k = (i + j) >> 1; F[k] < u ? i = k : j = k; } const w = F[j] - F[i], s = (u - F[i]) / w, line = lerp(t[i], t[j], s), bent = s * s * (3 - 2 * s) * (t[j] - t[i]) + t[i] + w * s * (1 - s) * ((1 - s) / f[i] - s / f[j]); return 1 / (1 + Math.exp(-(bent > t[i] && bent < t[j] ? bent : line))); }; },
+  // The number of successes in m tries at the point u of its distribution.
+  tries(m, p, u) { if (p > .5) return m - this.tries(m, 1 - p, 1 - u); if (p <= 0) return 0; if (m * -Math.log(1 - p) > 700) return clamp(Math.round(m * p + Math.sqrt(m * p * (1 - p)) * window.TraceSims.fn.tq(u, 1e9)), 0, m); let k = 0, q = Math.exp(m * Math.log(1 - p)), c = q; const o = p / (1 - p); while (c < u && k < m) { q *= (m - k) / ++k * o; c += q; } return k; },
+  pairs(L, miss, P) { const alpha = P.alpha ?? .05, F = window.TraceSims.fn, R = this.n, at = [0, 1, 2, 3, 4, 5].map(i => this.spot(R, i)), B = [P.p1, P.p2].map(p => this.beta(p, P.icc)), D = []; for (let t = 0; t < R; t++) { const u = at[0](t), size = L[Math.floor(at[1](t) * L.length)], x = [0, 1].map(j => { const m = miss ? this.tries(size[j], 1 - miss, at[2 + j](t)) : size[j]; return m ? this.tries(m, B[j](u), at[4 + j](t)) / m : NaN; }), d = x[0] - x[1]; if (d === d) D.push(d); }
+    D.sort((x, y) => x - y); const T = new Float64Array(R).fill(NaN); T.set(D); const m = D.reduce((x, y) => x + y, 0) / D.length, [v, k3, k4] = [2, 3, 4].map(k => D.reduce((x, y) => x + (y - m) ** k, 0) / D.length), close = n => { n *= D.length / R; if (n <= 1.01) return 0; const sd = Math.sqrt(v / n), far = Math.abs(m) / sd, lean = Math.sign(m) * k3 / n / n / sd ** 3, wide = (k4 - v * v) / n ** 3 / sd ** 4; return F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - F.tq(1 - alpha / 2, n - 1)) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))); };
+    return { close, power: n => n > this.most ? close(n) : this.single(n, T, alpha) }; },
+  single(n, T, alpha) { const F = window.TraceSims.fn, R = this.n, N = new Uint16Array(R), S = new Float64Array(R), Q = new Float64Array(R), bar = []; let a = 1, hit = 0; for (let i = 0; i < n; i++) { a = a * this.step % R; for (let k = 0, j = i * this.turn % R; k < R; k++) { const x = T[j]; if (x === x) { S[k] += x; Q[k] += x * x; N[k]++; } j += a; if (j >= R) j -= R; } } for (let k = 0; k < R; k++) { const c = N[k]; if (c > 1 && (S[k] / c) ** 2 > (bar[c] ??= F.tq(1 - alpha / 2, c - 1) ** 2) * Math.max(0, Q[k] - S[k] ** 2 / c) / (c - 1) / c + 1e-12) hit++; } return hit / R; },
+  lattice(n, T, alpha) { const F = window.TraceSims.fn, R = this.n, S = [0, 1].map(() => new Float64Array(R)), Q = [0, 1].map(() => new Float64Array(R)), N = [0, 1].map(() => new Uint16Array(R)), bar = []; let a = 1, hit = 0; for (let i = 0; i < 2 * n; i++) { a = a * this.step % R; const g = i % 2, t = T[g], s = S[g], q = Q[g], m = N[g]; for (let k = 0, j = i * this.turn % R; k < R; k++) { const x = t[j]; if (x >= 0) { s[k] += x; q[k] += x * x; m[k]++; } j += a; if (j >= R) j -= R; } }
+    for (let k = 0; k < R; k++) { const u = N[0][k], v = N[1][k], f = u + v - 2; if (!u || !v || f < 1) continue; const w = Math.max(0, Q[0][k] - S[0][k] ** 2 / u + Q[1][k] - S[1][k] ** 2 / v); if ((S[0][k] / u - S[1][k] / v) ** 2 > (bar[f] ??= F.tq(1 - alpha / 2, f) ** 2) * w / f * (1 / u + 1 / v) + 1e-12) hit++; } return hit / R; }
+};
+const inside = kind => kind === 'within' || kind === 'both', yesNo = kind => kind === 'rate' || kind === 'both';
 const Study = {
   // Record counts per area: gamma spread with the chosen unevenness, held as 60 equally likely sizes.
   sizes(m, v, low = 1) { const f = x => Math.max(low, Math.round(x)); if (v < .01) return [f(m)]; const { igam } = window.TraceSims.fn, k = 1 / v / v; return Array.from({ length: 60 }, (_, i) => { let a = 0, b = m * (2 + 12 * v); const u = (i + .5) / 60; for (let j = 0; j < 40; j++) { const c = (a + b) / 2; igam(k, c * k / m) < u ? a = c : b = c; } return f((a + b) / 2); }); },
-  arms: (m, kind) => kind === 'within' ? [Math.ceil(m / 2), Math.floor(m / 2)] : [m],
+  // Sizes taken from data: a number per area, or a pair where the area holds both arms.
+  own: (from, kind) => from.map(x => inside(kind) ? x.length ? x : [Math.ceil(Math.max(2, x) / 2), Math.floor(Math.max(2, x) / 2)] : x.length ? x[0] + x[1] : x),
+  arms: (m, kind) => inside(kind) ? [Math.ceil(m / 2), Math.floor(m / 2)] : [m],
   // Of m records, each lost with chance q: the chance that any is left and, given that, the averages of k, k squared and 1/k.
   left(m, q) { if (!q) return [1, m, m * m, 1 / m]; const top = Math.round(m * (1 - q)), odds = (1 - q) / q, s = [0, 0, 0, 0], add = (k, p) => { s[0] += p; s[1] += p * k; s[2] += p * k * k; s[3] += p / k; }; let zero = 0; for (let k = top, p = 1; k >= 0 && p > 1e-18; p *= k / (m - k + 1) / odds, k--) k ? add(k, p) : zero = p; for (let k = top + 1, p = (m - top) / (top + 1) * odds; k <= m && p > 1e-18; p *= (m - k) / (k + 1) * odds, k++) add(k, p); return [s[0] / (s[0] + zero), s[1] / s[0], s[2] / s[0], s[3] / s[0]]; },
   make(P) {
-    const F = window.TraceSims.fn, { kind, d, icc: r, goal, gone = 0, miss = 0 } = P, tau = kind === 'within' ? P.tau || 0 : 0, L = this.sizes(P.m, kind === 'dep' ? 0 : P.v, kind === 'within' ? 2 : 1), mean = L.reduce((s, x) => s + x, 0) / L.length, [step, base] = { between: [2, 4], rate: [2, 4], within: [1, 3], dep: [1, 2] }[kind], side = step;
-    let c = 0, mu = 0, sq = 0, h = 0; for (const m of L) { const q = this.arms(m, kind).map(u => this.left(u, miss)), w = q.reduce((s, x) => s * x[0], 1); c += w; for (const x of q) { mu += w * x[1]; sq += w * x[2]; h += w * x[3]; } } mu /= c; sq /= c; h /= c; const empty = 1 - c / L.length;
+    const F = window.TraceSims.fn, { kind, d, icc: r, goal, gone = 0, miss = 0, alpha = .05 } = P, tau = kind === 'within' ? P.tau || 0 : 0, from = P.from && kind !== 'dep', L = from ? this.own(P.from, kind) : this.sizes(P.m, kind === 'dep' ? 0 : P.v, inside(kind) ? 2 : 1).map(m => inside(kind) ? this.arms(m, kind) : m), whole = L.map(x => x.length ? x[0] + x[1] : x), mean = whole.reduce((s, x) => s + x, 0) / L.length, met = new Map(), [step, base] = { between: [2, 4], rate: [2, 4], within: [1, 3], both: [1, 3], dep: [1, 2] }[kind], side = step;
+    let c = 0, mu = 0, sq = 0, h = 0; for (const m of L) { const key = String(m); if (!met.has(key)) met.set(key, [m].flat().map(u => this.left(u, miss))); const q = met.get(key), w = q.reduce((s, x) => s * x[0], 1); c += w; for (const x of q) { mu += w * x[1]; sq += w * x[2]; h += w * x[3]; } } mu /= c; sq /= c; h /= c; const empty = 1 - c / L.length;
     // Loss: the chosen share of areas goes from each arm, rounded up; then areas left with no records, at their expected number, which need not be whole.
     const stay = n => Math.floor(n * (1 - gone) + 1e-9), kept = K => side * stay(K / side) * (1 - empty);
-    const V = kind === 'within' ? tau * tau + (1 - r) * h : r + (1 - r) * h, [one, two] = [P.p1, P.p2].map(p => p * (1 - p)), chance = k => k < base - .5 ? 0 : kind === 'rate' ? F.ncpow(Math.abs(P.p1 - P.p2) * Math.sqrt(k / 2 / (one + two) / V), (k / 2 - 1) * (one + two) ** 2 / (one * one + two * two), .05) : kind === 'between' ? F.ncpow(d * Math.sqrt(k / 4 / V), k - 2, .05) : kind === 'within' ? F.ncpow(d * Math.sqrt(k / V), k - 1, .05) : (v => 1 - F.fcdf(F.fq(.95, k - 1, v) / (1 + (mu - (sq / mu - mu) / (k - 1)) * r / (1 - r)), k - 1, v))(k * (mu - 1));
-    const known = new Map(), power = K => { if (!known.has(K)) known.set(K, chance(kept(K))); return known.get(K); }; let low = base; while (kept(low) < base - .5) low += step;
+    const V = kind === 'within' ? tau * tau + (1 - r) * h : r + (1 - r) * h, yes = kind === 'rate' ? Rates.plan(whole, miss, P) : kind === 'both' && Rates.pairs(L, miss, P), chance = k => k < base - .5 ? 0 : kind === 'between' ? F.ncpow(d * Math.sqrt(k / 4 / V), k - 2, alpha) : kind === 'within' ? F.ncpow(d * Math.sqrt(k / V), k - 1, alpha) : (v => 1 - F.fcdf(F.fq(1 - alpha, k - 1, v) / (1 + (mu - (sq / mu - mu) / (k - 1)) * r / (1 - r)), k - 1, v))(k * (mu - 1));
+    const known = new Map(), power = K => { if (!known.has(K)) known.set(K, kept(K) < base - .5 ? 0 : yes ? yes.power(stay(K / side)) : chance(kept(K))); return known.get(K); }; let low = base; while (kept(low) < base - .5) low += step;
     let hi = low; while (power(hi) < goal && hi < 2e5) hi *= 2; let lo = Math.max(low, hi / 2); while (hi - lo > step) { const c = lo + step * Math.floor((hi - lo) / 2 / step); power(c) >= goal ? hi = c : lo = c; } const need = power(lo) >= goal ? lo : hi;
+    // The sizes at which whole studies are simulated. A yes/no curve is exact there and follows the approximation in between.
+    const at = [...new Set([.35, .5, .7, 1, 1.4, 2, 2.8].map(f => Math.max(low, step * Math.round(need * f / step))))]; let bend; const near = K => yes.close(K / side * (1 - gone)), follow = K => { bend ??= [...new Set([low, ...at])].map(k => [Math.log(k), power(k) - near(k)]); const x = Math.log(K), i = bend.findIndex(q => q[0] >= x), [a, b] = i < 0 ? [bend.at(-1), bend.at(-1)] : [bend[Math.max(0, i - 1)], bend[i]]; return clamp(near(K) + (b[0] > a[0] ? lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])) : b[1]), 0, 1); };
     // Between two sizes that can be recruited the curve runs straight, so it passes through every one of them.
-    const curve = gone || empty > 1e-4 ? K => { const a = low + step * Math.floor((K - low) / step + 1e-9), t = (K - a) / step, y = power(a); return t > 1e-9 ? lerp(y, power(a + step), t) : y; } : chance;
-    return { L, cv: Math.sqrt(L.reduce((s, x) => s + (x - mean) ** 2, 0) / L.length) / mean, h, mean, mu, empty, gone, miss, tau, loss: gone > 0 || miss > 0, stay: K => side * stay(K / side), kept, power, curve, need, step, low, capped: need >= 2e5 };
+    const curve = yes ? follow : gone || empty > 1e-4 ? K => { const a = low + step * Math.floor((K - low) / step + 1e-9), t = (K - a) / step, y = power(a); return t > 1e-9 ? lerp(y, power(a + step), t) : y; } : chance;
+    return { L, at, from, exact: !!yes && need <= Rates.most, span: [Math.min(...whole), Math.max(...whole)], cv: Math.sqrt(whole.reduce((s, x) => s + (x - mean) ** 2, 0) / L.length) / mean, h, mean, mu, empty, gone, miss, tau, loss: gone > 0 || miss > 0, stay: K => side * stay(K / side), kept, power, curve, need, step, low, capped: need >= 2e5 };
   },
   // The rate of one area: beta around p, spread so that two of its records correlate by r. Worked in logs, since the shapes can be tiny.
   rate(rng, p, r) { if (r < 1e-9) return p; const g = a => { let k = 0; if (a < 1) { k = Math.log(rng.uniform()) / a; a++; } const d = a - 1 / 3, c = 1 / Math.sqrt(9 * d); for (;;) { const x = rng.normal(), v = (1 + c * x) ** 3; if (v > 0 && Math.log(rng.uniform()) < x * x / 2 + d - d * v + d * Math.log(v)) return k + Math.log(d * v); } }, s = (1 - r) / r; return 1 / (1 + Math.exp(g((1 - p) * s) - g(p * s))); },
   // One whole study, record by record, losing records at random. True when its test finds what is there.
   one(rng, P, S, K, crit) {
-    const yes = P.kind === 'rate', a = Math.sqrt(P.icc), b = Math.sqrt(1 - P.icc), N = S.stay(K), n = [0, 0], s = [0, 0], q = [0, 0]; let w = 0, all = 0, sum = 0, ssb = 0, t, tt, m; const read = (size, mid) => { t = tt = m = 0; for (let j = 0; j < size; j++) if (!S.miss || rng.uniform() >= S.miss) { const x = yes ? +(rng.uniform() < mid) : mid + b * rng.normal(); t += x; tt += x * x; m++; } return m; };
+    const yes = yesNo(P.kind), pull = P.kind === 'both' && (S.pull ||= [P.p1, P.p2].map(p => Rates.beta(p, P.icc))), a = Math.sqrt(P.icc), b = Math.sqrt(1 - P.icc), N = S.stay(K), n = [0, 0], s = [0, 0], q = [0, 0]; let w = 0, all = 0, sum = 0, ssb = 0, t, tt, m; const read = (size, mid) => { t = tt = m = 0; for (let j = 0; j < size; j++) if (!S.miss || rng.uniform() >= S.miss) { const x = yes ? +(rng.uniform() < mid) : mid + b * rng.normal(); t += x; tt += x * x; m++; } return m; };
     for (let i = 0; i < N; i++) { const size = S.L.length > 1 ? S.L[rng.below(S.L.length)] : S.L[0]; let g = 0, x;
-      if (P.kind === 'within') { const [u, v] = this.arms(size, P.kind), one = read(u, P.d + (S.tau && S.tau * rng.normal())) && t / m, two = m && read(v, 0); if (!two) continue; x = one - t / m; }
+      if (inside(P.kind)) { const [u, v] = size, w = pull && rng.uniform(), one = read(u, pull ? pull[0](w) : P.d + (S.tau && S.tau * rng.normal())) && t / m, two = m && read(v, pull ? pull[1](w) : 0); if (!two) continue; x = one - t / m; }
       else { g = P.kind === 'dep' ? 0 : i % 2; if (!read(size, yes ? this.rate(rng, g ? P.p2 : P.p1, P.icc) : a * rng.normal() + g * P.d)) continue; x = t / m; w += tt - t * t / m; all += m; sum += t; ssb += t * t / m; }
       n[g]++; s[g] += x; q[g] += x * x; }
     if (P.kind === 'dep') return n[0] > 1 && all > n[0] && (ssb - sum * sum / all) / (n[0] - 1) / (w / (all - n[0])) > crit(n[0] - 1, all - n[0]);
-    if (P.kind === 'within') return n[0] > 1 && Math.abs(s[0] / n[0]) / Math.sqrt((q[0] - s[0] ** 2 / n[0]) / (n[0] - 1) / n[0]) > crit(n[0] - 1);
-    const v = n[0] + n[1] - 2; return n[0] > 0 && n[1] > 0 && v > 0 && Math.abs(s[1] / n[1] - s[0] / n[0]) / Math.sqrt((q[0] - s[0] ** 2 / n[0] + q[1] - s[1] ** 2 / n[1]) / v * (1 / n[0] + 1 / n[1])) > crit(v); },
+    if (inside(P.kind)) return n[0] > 1 && Math.abs(s[0] / n[0]) / Math.sqrt(Math.max(0, q[0] - s[0] ** 2 / n[0]) / (n[0] - 1) / n[0]) > crit(n[0] - 1);
+    const v = n[0] + n[1] - 2; return n[0] > 0 && n[1] > 0 && v > 0 && Math.abs(s[1] / n[1] - s[0] / n[0]) / Math.sqrt(Math.max(0, q[0] - s[0] ** 2 / n[0] + q[1] - s[1] ** 2 / n[1]) / v * (1 / n[0] + 1 / n[1])) > crit(v); },
   // The bar a study must clear, by its own degrees of freedom.
-  crit(P) { const F = window.TraceSims.fn, known = new Map(); return (v, u = 0) => { const k = v + ' ' + u; if (!known.has(k)) known.set(k, P.kind === 'dep' ? F.fq(.95, v, u) : F.tq(.975, v)); return known.get(k); }; }
+  crit({ kind, alpha = .05 }) { const F = window.TraceSims.fn, known = new Map(); return (v, u = 0) => { const k = v + ' ' + u; if (!known.has(k)) known.set(k, kind === 'dep' ? F.fq(1 - alpha, v, u) : F.tq(1 - alpha / 2, v)); return known.get(k); }; }
 };
-const TESTS = { between: 't test on area averages, 5% two-sided', rate: 't test on area rates, 5% two-sided', within: 'paired t test, 5% two-sided', dep: 'F test, 5% one-sided' }, KINDS = { between: 'whole areas', rate: 'whole areas, yes or no', within: 'inside each area', dep: 'find the dependence' };
+const TESTS = { between: 't test on area averages', rate: 't test on area rates', within: 'paired t test', both: 'paired t test on area rates', dep: 'F test' }, KINDS = { between: 'whole areas', rate: 'yes or no', within: 'inside each area', both: 'inside, yes or no', dep: 'find the dependence' };
 function planTool(page, ctrl) {
-  const P = { kind: 'between', d: .4, p1: .3, p2: .2, tau: 0, icc: .05, m: 30, v: 0, goal: .8, gone: 0, miss: 0 }, NUMS = ['d', 'p1', 'p2', 'tau', 'icc', 'm', 'v', 'goal', 'gone', 'miss'], panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')), unit = top.appendChild(el('span', 'labUnit', 'areas')), sub = panel.appendChild(el('p', 'labSub')), box = panel.appendChild(el('div', 'labPlot')), plot = new Plot(box, { height: w => w < 420 ? 360 : clamp(w * .62, 250, clamp(innerHeight - 510, 250, 420)), label: 'Chance of finding the effect, by number of areas', grab: true }), foot = panel.appendChild(el('p', 'labFoot'));
+  const P = { kind: 'between', d: .4, p1: .3, p2: .2, tau: 0, icc: .05, m: 30, v: 0, goal: .8, alpha: .05, gone: 0, miss: 0 }, NUMS = ['d', 'p1', 'p2', 'tau', 'icc', 'm', 'v', 'goal', 'alpha', 'gone', 'miss'], panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')), unit = top.appendChild(el('span', 'labUnit', 'areas')), sub = panel.appendChild(el('p', 'labSub')), box = panel.appendChild(el('div', 'labPlot')), plot = new Plot(box, { height: w => w < 240 ? 344 : w < 420 ? 360 : clamp(w * .62, 250, clamp(innerHeight - 510, 250, 420)), label: 'Chance of finding the effect, by number of areas', grab: true }), foot = panel.appendChild(el('p', 'labFoot'));
   let S, seed = 41, rng, dots, total = 0, going = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = '', X = null, curve, stale = true, rows = {}, limits = {}; window.TraceChoreo?.reel(big);
-  const sl = (k, name, min, max, step, show) => { slider(ctrl, { name, min, max, step, value: P[k], show, act: x => { P[k] = x; stale = true; delete limits[k]; } }).count(show === whole); rows[k] = ctrl.lastElementChild; }, share = v => v ? pct(v) : 'none', rate = v => precise(+(v * 100).toFixed(1) + '%', v), told = (v, d) => precise(num(v, d), v), part = v => precise(pct(v), v), pair = () => P.kind === 'between' || P.kind === 'rate';
+  let filling = false, moved = 0, cost = 0; const retell = k => { const r = rows[k].querySelector('input'), t = precise(r.show(+r.value), +r.value); rows[k].querySelector('output').textContent = t; r.setAttribute('aria-valuetext', t); };
+  const sl = (k, name, min, max, step, show) => { slider(ctrl, { name, min, max, step, value: P[k], show, act: x => { P[k] = x; stale = true; moved = performance.now(); if (filling) return; delete limits[k]; if (P.guess && (k === 'd' || k === 'p2')) delete P.guess; if (P.from && (k === 'm' || k === 'v')) { delete P.from; retell('m'); retell('v'); } } }).count(k === 'm'); rows[k] = ctrl.lastElementChild; }, share = v => v ? pct(v) : 'none', rate = v => precise(+(v * 100).toFixed(1) + '%', v), level = () => rate(P.alpha), tested = () => `${TESTS[P.kind]}, ${level()} ${P.kind === 'dep' ? 'one' : 'two'}-sided`, told = (v, d) => precise(num(v, d), v), part = v => precise(pct(v), v), pair = () => P.kind === 'between' || P.kind === 'rate';
   rows.kind = pick(ctrl, 'Compare', Object.entries(KINDS), P.kind, v => { P.kind = v; stale = true; hide(); });
-  sl('d', 'Effect', .05, 1.5, .01, v => num(v, 2) + ' SD'); for (const [k, n] of [['p1', 'Rate in arm 1'], ['p2', 'Rate in arm 2']]) sl(k, n, .005, .995, .005, rate); sl('tau', 'Effect varies by', 0, .6, .01, v => v ? num(v, 2) + ' SD' : 'same everywhere'); sl('icc', 'ICC', 0, .99, .001, v => num(v, 3)); sl('m', 'Records per area', 2, 500, 1, whole); sl('v', 'Uneven sizes', 0, 2, .01, v => v ? num(v, 2) + ' CV' : 'equal'); sl('goal', 'Chance to find it', .5, .99, .01, v => pct(v)); for (const k of ['icc', 'm']) rows[k].querySelector('input').dataset.curve = 3; sl('gone', 'Areas lost', 0, .5, .01, share); sl('miss', 'Records lost', 0, .5, .01, share);
+  sl('d', 'Effect', .05, 1.5, .01, v => num(v, 2) + ' SD'); for (const [k, n] of [['p1', 'Arm 1 rate'], ['p2', 'Arm 2 rate']]) sl(k, n, .005, .995, .005, rate); sl('tau', 'Effect spread', 0, .6, .01, v => v ? num(v, 2) + ' SD' : 'same everywhere'); sl('icc', 'ICC', 0, .99, .001, v => num(v, 3)); sl('m', 'Area size', 2, 500, 1, v => whole(P.from ? P.from.flat().reduce((s, x) => s + x, 0) / P.from.length : v)); sl('v', 'Uneven sizes', 0, 2, .01, v => P.from ? 'from data' : v ? num(v, 2) + ' CV' : 'equal'); sl('goal', 'Power', .5, .99, .01, v => pct(v)); sl('alpha', 'Significance', .001, .2, .001, rate); for (const k of ['icc', 'm', 'alpha']) rows[k].querySelector('input').dataset.curve = 3; sl('gone', 'Areas lost', 0, .5, .01, share); sl('miss', 'Records lost', 0, .5, .01, share);
   const play = button(ctrl, going ? 'Pause' : 'Run', () => { going = !going; play.textContent = going ? 'Pause' : 'Run'; ctrl.dispatchEvent(new CustomEvent('tb-controls', { bubbles: true })); });
-  const hide = () => { rows.d.hidden = P.kind === 'dep' || P.kind === 'rate'; rows.v.hidden = P.kind === 'dep'; rows.p1.hidden = rows.p2.hidden = P.kind !== 'rate'; rows.tau.hidden = P.kind !== 'within'; ctrl.dispatchEvent(new CustomEvent('tb-controls', { bubbles: true })); };
-  function redo() { stale = false; if (P.kind === 'dep' ? P.icc < .001 : P.kind === 'rate' && Math.abs(P.p1 - P.p2) < 1e-9) { S = null; return; } S = Study.make(P); rng = E.makeRng(seed); total = 0; const at = [.35, .5, .7, 1, 1.4, 2, 2.8].map(f => Math.max(S.low, S.step * Math.round(S.need * f / S.step))); dots = [...new Set(at)].filter(k => k <= 4000 && k * S.mean <= 8e5).map(k => ({ k, n: 0, hit: 0, crit: Study.crit(P) })); }
+  const hide = () => { rows.d.hidden = P.kind === 'dep' || yesNo(P.kind); rows.v.hidden = P.kind === 'dep'; rows.p1.hidden = rows.p2.hidden = !yesNo(P.kind); rows.tau.hidden = P.kind !== 'within'; ctrl.dispatchEvent(new CustomEvent('tb-controls', { bubbles: true })); };
+  function redo() { stale = false; if (P.kind === 'dep' ? P.icc < .001 : yesNo(P.kind) && Math.abs(P.p1 - P.p2) < 1e-9) { S = null; return; } const t0 = performance.now(); S = Study.make(P); S.curve(S.need); cost = performance.now() - t0; rng = E.makeRng(seed); total = 0; dots = S.at.filter(k => k <= 4000 && k * S.mean <= 8e5).map(k => ({ k, n: 0, hit: 0, crit: Study.crit(P) })); }
   const pull = (x, y) => { const v = Math.round(clamp(plot.iy(y), .5, .99) * 100) / 100, r = rows.goal.querySelector('input'); if (+r.value !== v) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } }; dragOn(plot, pull); sideways(plot);
-  const records = () => whole(S.need * S.mean), after = () => `${whole(S.kept(S.need))} areas and ${whole(S.kept(S.need) * S.mu)} records`, line = () => `${Object.values(limits).map(t => t + ' · ').join('')}${pair() ? `${whole(S.need / 2)} in each arm · ` : P.kind === 'within' ? 'Both arms in every area · ' : ''}${records()} records · ${S.loss ? `${after()} left after loss · ` : ''}${TESTS[P.kind]}`;
-  const lossText = () => { if (!S.loss) return ', and no loss of areas or records'; const a = `${part(P.gone)} of areas ${pair() ? 'in each arm ' : ''}(rounded up) to be lost`, b = `each record to be lost independently with probability ${part(P.miss)}`; return `. We allow for ${P.gone && P.miss ? `${a} and, in the areas that stay, ${b}` : P.gone ? a : b}${S.empty >= .0005 ? `; an area left with no records${P.kind === 'within' ? ' in one of its arms' : ''} (${pct(S.empty, 1)} of areas) counts as lost` : ''}. This leaves ${after()} to analyse, and the power is worked out for those. We assume that loss is unrelated to the outcome and to the arm`; };
-  function methods() { const w = pair() ? `We ${S.loss ? 'will recruit' : 'plan'} ${whole(S.need)} areas, ${whole(S.need / 2)} in each of two arms, with areas assigned as a whole` : `We ${S.loss ? 'will recruit' : 'plan'} ${whole(S.need)} areas${P.kind === 'within' ? `, each containing both arms in equal numbers${S.L.some(m => m % 2) ? ' (one apart where the count is odd)' : ''}` : ''}`, best = dots.find(q => q.k === S.need); return `${w} and ${P.v && P.kind !== 'dep' ? `an average of ${num(S.mean, 1)} records per area (coefficient of variation of area size ${num(S.cv, 2)})` : `${whole(S.mean)} records per area`}, ${records()} records in all. ${P.kind === 'dep' ? `This gives ${pct(S.power(S.need), 1)} power to detect an intraclass correlation of ${told(P.icc, 3)} with a one-way analysis of variance F test at the one-sided 5% level.` : P.kind === 'rate' ? `This gives ${pct(S.power(S.need), 1)} power to detect a difference between rates of ${rate(P.p1)} and ${rate(P.p2)} with a t test on area rates at the two-sided 5% level, assuming an intraclass correlation of ${told(P.icc, 3)} in both arms.` : `This gives ${pct(S.power(S.need), 1)} power to detect a difference of ${told(P.d, 2)} standard deviations with a ${P.kind === 'between' ? 't test on area averages' : 'paired t test on the within-area differences'} at the two-sided 5% level, assuming an intraclass correlation of ${told(P.icc, 3)}.`} ${P.kind === 'rate' ? 'The power uses the normal approximation for area rates, with Satterthwaite degrees of freedom; it can be several percentage points too high when the rates are far apart and areas are few, so check it against the simulation' : 'We assume normally distributed records with the same variance throughout'}${P.kind === 'within' ? S.tau ? `, an effect that varies normally between areas with a standard deviation of ${told(S.tau, 2)}` : ', the same effect in every area' : ''}${lossText()}.${S.miss ? ' The power uses the average precision of an area, which can be slightly optimistic (under one percentage point) when many records are lost from small areas.' : ''}${best?.n > 100 ? ` In ${whole(best.n)} studies simulated record by record with this design${P.kind === 'rate' ? ' (area rates from a beta distribution)' : ''}, ${pct(best.hit / best.n, 1)} found it (Monte Carlo standard error ${pct(Math.sqrt(best.hit / best.n * (1 - best.hit / best.n) / best.n), 1)}).` : ''}`; }
+  const records = () => whole(S.need * S.mean), after = () => `${whole(S.kept(S.need))} areas and ${whole(S.kept(S.need) * S.mu)} records`, line = () => `${Object.values(limits).map(t => t + ' · ').join('')}${P.guess && P.kind !== 'dep' ? `${yesNo(P.kind) ? 'Arm 2 rate' : 'Effect'} is an example · ` : ''}${pair() ? `${whole(S.need / 2)} in each arm · ` : inside(P.kind) ? 'Both arms in every area · ' : ''}${records()} records · ${S.loss ? `${after()} left after loss · ` : ''}${tested()}`;
+  const lossText = () => { if (!S.loss) return 'We assume no loss of areas or records.'; const a = `${part(P.gone)} of areas ${pair() ? 'in each arm ' : ''}(rounded up) to be lost`, b = `each ${P.gone ? 'remaining ' : ''}record to be lost independently with probability ${part(P.miss)}`; return `We allow for ${P.gone && P.miss ? `${a} and for ${b}` : P.gone ? a : b}. ${S.empty >= .0005 ? `An area left with no records${inside(P.kind) ? ' in one of its arms' : ''} (${pct(S.empty, 1)} of areas) also counts as lost. ` : ''}This leaves ${after()} to analyse, and the power is for those. We assume that loss is unrelated to the outcome${P.kind === 'dep' ? '' : ' and to the arm'}.${S.miss && !yesNo(P.kind) ? ' The power uses the average precision of an area, which can be slightly optimistic (under one percentage point) when many records are lost from small areas.' : ''}`; };
+  function methods() {
+    const k = P.kind, n = whole(S.need), best = dots.find(q => q.k === S.need), power = pct(S.power(S.need), 1), odd = !S.from && S.L.some(m => m[0] !== m[1]);
+    const plan = `We ${S.loss ? 'will recruit' : 'plan'} ${n} areas${pair() ? `, ${whole(S.need / 2)} in each of two arms. Each area is assigned to one arm as a whole.` : inside(k) ? `. Each area contains both arms${S.from ? P.from.some(x => x.length) ? ', split as in our data' : '' : `, with equal numbers of records in each${odd ? ' (one apart where the count is odd)' : ''}`}.` : '.'}`;
+    const sizes = S.from ? `The areas average ${num(S.mean, 1)} records, ${records()} in all. Their sizes are drawn from the ${whole(S.L.length)} areas in our data, which hold ${S.span[0] === S.span[1] ? whole(S.span[0]) + ' records each' : `${whole(S.span[0])} to ${whole(S.span[1])} records`}.` : P.v && k !== 'dep' ? `The areas average ${num(S.mean, 1)} records, ${records()} in all. Their sizes are assumed to follow a gamma distribution, with a coefficient of variation of ${num(S.cv, 2)}.` : `Each area has ${whole(S.mean)} records, ${records()} in all.`;
+    const find = k === 'dep' ? `an intraclass correlation of ${told(P.icc, 3)} with a one-way analysis of variance F test at the one-sided ${level()} level.` : k === 'rate' ? `a difference between rates of ${rate(P.p1)} and ${rate(P.p2)} with a t test on area rates at the two-sided ${level()} level, assuming an intraclass correlation of ${told(P.icc, 3)} in both arms.` : k === 'both' ? `a difference between rates of ${rate(P.p1)} and ${rate(P.p2)} with a paired t test on the differences in rate within areas at the two-sided ${level()} level, assuming an intraclass correlation of ${told(P.icc, 3)} in each arm.` : `a difference of ${told(P.d, 2)} standard deviations with a ${k === 'between' ? 't test on area averages' : 'paired t test on the differences within areas'} at the two-sided ${level()} level, assuming an intraclass correlation of ${told(P.icc, 3)}.`;
+    const guess = !P.guess || k === 'dep' ? '' : yesNo(k) ? ` The rate of ${rate(P.p2)} in arm 2 is an example and does not come from our data.` : ` The difference of ${told(P.d, 2)} standard deviations is an example and does not come from our data.`;
+    const model = yesNo(k) ? `We assume that the rate varies between areas as a beta distribution${k === 'both' ? ', and that an area with a high rate in one arm has an equally high rate in the other' : ''}. The power is worked out from the resulting distribution of ${k === 'both' ? 'the difference within an area' : 'area rates'}${S.exact ? '' : ', with a normal approximation that allows for its skewness'}.` : `We assume normally distributed records with the same variance throughout${k !== 'within' ? '' : S.tau ? `, and an effect that varies normally between areas with a standard deviation of ${told(S.tau, 2)}` : ', and the same effect in every area'}.`;
+    return `${plan} ${sizes} This gives ${power} power to detect ${find}${guess} ${model} ${lossText()}${best?.n > 100 ? ` In ${whole(best.n)} studies simulated record by record with this design, ${pct(best.hit / best.n, 1)} found it (Monte Carlo standard error ${pct(Math.sqrt(best.hit / best.n * (1 - best.hit / best.n) / best.n), 1)}).` : ''}`; }
   /* The same sum as on the page, in the two languages. Without loss the scripts stay as short as the design allows. */
-  const py = () => { const k = P.kind, yes = k === 'rate', two = k === 'within', side = S.step, head = `from scipy import stats\nimport math\n\n${k === 'dep' ? '' : yes ? `p1, p2 = ${P.p1}, ${P.p2}  # rates in the two arms\n` : `d = ${P.d}; `}${two ? `varies = ${S.tau}  # SD of the effect between areas\n` : ''}icc, goal = ${P.icc}, ${P.goal}\nsizes = [${S.L.join(', ')}]  # records recruited per area, equally likely\n`;
-    const loss = !S.loss ? (k === 'dep' ? 'm = sizes[0]\n' : `h = sum(${two ? '1 / (m // 2) + 1 / (m - m // 2)' : '1 / m'} for m in sizes) / len(sizes)\n`) : `areas_lost, records_lost = ${P.gone}, ${P.miss}  # loss is unrelated to the outcome and to the arm\n\nstay = h = mean = square = 0  # over areas with records left\nfor m in sizes:\n    arms = []\n    for u in ${two ? '(m - m // 2, m // 2)' : '(m,)'}:\n        p = [stats.binom.pmf(j, u, 1 - records_lost) for j in range(1, u + 1)]\n        arms.append([sum(p)] + [sum(q * f(j) for j, q in enumerate(p, 1)) / sum(p) for f in (lambda j: 1 / j, lambda j: j, lambda j: j * j)])\n    w = math.prod(a[0] for a in arms); stay += w\n    h += w * sum(a[1] for a in arms); mean += w * sum(a[2] for a in arms); square += w * sum(a[3] for a in arms)\nh, mean, square, empty = h / stay, mean / stay, square / stay, 1 - stay / len(sizes)\n\ndef kept(K):  # areas left to analyse${side > 1 ? ', in equal arms' : ''}\n    n = math.floor(K / ${side} * (1 - areas_lost) + 1e-9)\n    return ${side} * n * (1 - empty)\n`;
-    return `${head}${loss}\ndef power(K):\n${S.loss ? `    K = kept(K)\n    if K < ${{ between: 3.5, rate: 3.5, within: 2.5, dep: 1.5 }[k]}: return 0\n` : ''}${k === 'dep' ? `    ${S.loss ? 'm = mean - (square / mean - mean) / (K - 1); v = K * (mean - 1)' : 'v = K * (m - 1)'}\n    return stats.f.sf(stats.f.ppf(.95, K - 1, v) / (1 + m * icc / (1 - icc)), K - 1, v)` : yes ? `    a, b = p1 * (1 - p1), p2 * (1 - p2); v = (K / 2 - 1) * (a + b) ** 2 / (a * a + b * b)\n    nc = abs(p1 - p2) * math.sqrt(K / 2 / (a + b) / (icc + (1 - icc) * h)); c = stats.t.ppf(.975, v)\n    return stats.nct.sf(c, v, nc) + stats.nct.cdf(-c, v, nc)` : `    v = K - ${side}; nc = d * math.sqrt(${two ? 'K / (varies ** 2 + (1 - icc) * h)' : 'K / 4 / (icc + (1 - icc) * h)'}); c = stats.t.ppf(.975, v)\n    return stats.nct.sf(c, v, nc) + stats.nct.cdf(-c, v, nc)`}\n\nK = ${S.low}\nwhile power(K) < goal:\n    K += ${S.step}\nprint(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4))\n`; };
-  const rr = () => { const k = P.kind, yes = k === 'rate', two = k === 'within', side = S.step, head = `${k === 'dep' ? '' : yes ? `p1 <- ${P.p1}; p2 <- ${P.p2}  # rates in the two arms\n` : `d <- ${P.d}; `}${two ? `varies <- ${S.tau}  # SD of the effect between areas\n` : ''}icc <- ${P.icc}; goal <- ${P.goal}\nsizes <- c(${S.L.join(', ')})  # records recruited per area, equally likely\n`;
-    const loss = !S.loss ? (k === 'dep' ? 'm <- sizes[1]\n' : `h <- mean(${two ? '1 / (sizes %/% 2) + 1 / (sizes - sizes %/% 2)' : '1 / sizes'})\n`) : `areas_lost <- ${P.gone}; records_lost <- ${P.miss}  # loss is unrelated to the outcome and to the arm\n\narm <- function(u) { j <- 1:u; p <- dbinom(j, u, 1 - records_lost); c(sum(p), sum(p / j) / sum(p), sum(p * j) / sum(p), sum(p * j^2) / sum(p)) }\neach <- sapply(sizes, function(m) { a <- sapply(${two ? 'c(m - m %/% 2, m %/% 2)' : 'm'}, arm); w <- prod(a[1, ]); c(w, w * rowSums(a[-1, , drop = FALSE])) })\nstay <- sum(each[1, ]); h <- sum(each[2, ]) / stay; mean_left <- sum(each[3, ]) / stay; square <- sum(each[4, ]) / stay; empty <- 1 - stay / length(sizes)\nkept <- function(K) { n <- floor(K / ${side} * (1 - areas_lost) + 1e-9); ${side} * n * (1 - empty) }  # areas left to analyse${side > 1 ? ', in equal arms' : ''}\n`;
-    return `${head}${loss}power <- function(K) {\n${S.loss ? `  K <- kept(K); if (K < ${{ between: 3.5, rate: 3.5, within: 2.5, dep: 1.5 }[k]}) return(0)\n` : ''}${k === 'dep' ? `  ${S.loss ? 'm <- mean_left - (square / mean_left - mean_left) / (K - 1); v <- K * (mean_left - 1)' : 'v <- K * (m - 1)'}\n  pf(qf(.95, K - 1, v) / (1 + m * icc / (1 - icc)), K - 1, v, lower.tail = FALSE)` : yes ? `  a <- p1 * (1 - p1); b <- p2 * (1 - p2); v <- (K / 2 - 1) * (a + b)^2 / (a^2 + b^2)\n  nc <- abs(p1 - p2) * sqrt(K / 2 / (a + b) / (icc + (1 - icc) * h)); cr <- qt(.975, v)\n  pt(cr, v, nc, lower.tail = FALSE) + pt(-cr, v, nc)` : `  v <- K - ${side}; nc <- d * sqrt(${two ? 'K / (varies^2 + (1 - icc) * h)' : 'K / 4 / (icc + (1 - icc) * h)'}); cr <- qt(.975, v)\n  pt(cr, v, nc, lower.tail = FALSE) + pt(-cr, v, nc)`}\n}\nK <- ${S.low}\nwhile (power(K) < goal) K <- K + ${S.step}\ncat(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4), "\\n")\n`; };
+  // The sizes as a short list: runs of the same size are written once.
+  const list = (lang, arm) => { const L = S.L.map(x => arm == null ? x.length ? `(${x.join(', ')})` : x : x[arm]), runs = []; for (const x of L) runs.at(-1)?.[0] === x ? runs.at(-1)[1]++ : runs.push([x, 1]); const plain = runs.length > L.length / 2; return lang === 'py' ? plain ? `[${L.join(', ')}]` : runs.map(([x, n]) => `[${x}]${n > 1 ? ` * ${n}` : ''}`).join(' + ') : plain ? `c(${L.join(', ')})` : `rep(c(${runs.map(r => r[0]).join(', ')}), c(${runs.map(r => r[1]).join(', ')}))`; };
+  const pyHead = () => `import math
+import numpy as np
+from scipy import stats
+
+p1, p2 = ${P.p1}, ${P.p2}  # rates in the two arms${P.guess ? '; p2 is an example, not from the data' : ''}
+icc, goal, alpha = ${P.icc}, ${P.goal}, ${P.alpha}
+sizes = ${list('py')}  # records recruited per area, equally likely
+areas_lost, records_lost = ${P.gone}, ${P.miss}  # loss is unrelated to the outcome and to the arm
+
+BINS = 8192
+left = np.zeros(max(sizes) + 1)  # chance of each number of records left in an area
+for m in set(sizes): left[:m + 1] += stats.binom.pmf(np.arange(m + 1), m, 1 - records_lost) * sizes.count(m) / len(sizes)
+
+def spread(p):  # distribution of an area's rate (beta-binomial), in narrow bins that keep their average
+    r = max(icc, 1e-7); w = np.zeros(BINS + 1); z = np.zeros(BINS + 1)
+    for k in range(1, len(left)):
+        if left[k] > 1e-13:
+            x = np.arange(k + 1); q = left[k] * stats.betabinom.pmf(x, k, p * (1 - r) / r, (1 - p) * (1 - r) / r); i = (x / k * BINS).astype(int)
+            np.add.at(w, i, q); np.add.at(z, i, q * x / k)
+    return w, z / np.where(w > 0, w, 1)
+`, pyTail = () => `
+low = ${S.exact ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
+high = low
+while power(high) < goal: high *= 2
+low = max(low, high // 2)
+while high - low > ${S.step}:
+    mid = low + ${S.step > 1 ? '2 * ((high - low) // 4)' : '(high - low) // 2'}
+    if power(mid) >= goal: high = mid
+    else: low = mid
+K = low if power(low) >= goal else high
+print(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4))
+`;
+  const pyYes = () => `${pyHead()}
+R = 20011  # evenly spread draws of a whole study: a lattice, so the answer is the same every time
+def table(p):
+    w, z = spread(p); i = np.searchsorted(np.cumsum(w), (np.arange(R) + .4) / R); return np.append(z, np.nan)[i]
+tables = table(p1), table(p2)
+
+def power(K):  # share of the draws in which a t test on area rates finds the difference
+    n = math.floor(K / 2 * (1 - areas_lost) + 1e-9); N, S, Q = np.zeros((3, 2, R)); a = 1
+    for i in range(2 * n):
+        a = a * 1234 % R; x = tables[i % 2][(np.arange(R) * a + i * 12347) % R]; ok = ~np.isnan(x); x = np.where(ok, x, 0)
+        N[i % 2] += ok; S[i % 2] += x; Q[i % 2] += x * x
+    ok = (N.min(0) > 0) & (N.sum(0) > 2); N, S, Q = N[:, ok], S[:, ok], Q[:, ok]; v = N.sum(0) - 2
+    noise = np.maximum(0, (Q - S * S / N).sum(0)) / v * (1 / N).sum(0)
+    return float(((S[0] / N[0] - S[1] / N[1]) ** 2 > stats.t.isf(alpha / 2, v) ** 2 * noise + 1e-12).sum() / R)
+${pyTail()}`;
+  const pyMany = () => `${pyHead()}
+def moments(p):
+    w, z = spread(p); w = w / w.sum(); m = (w * z).sum(); return [m] + [(w * (z - m) ** j).sum() for j in (2, 3, 4)]
+a, b = sorted((moments(p1), moments(p2)), reverse=True)
+
+def power(K):  # normal curve for the t statistic, allowing for skewed area rates
+    n = math.floor(K / 2 * (1 - areas_lost) + 1e-9) * (1 - left[0]); sd = math.sqrt((a[1] + b[1]) / n); far = (a[0] - b[0]) / sd
+    lean = (a[2] - b[2]) / n ** 2 / sd ** 3; wide = (a[3] - a[1] ** 2 + b[3] - b[1] ** 2) / n ** 3 / sd ** 4
+    return stats.norm.cdf((far * (1 + 3 / 8 * wide) - lean / 2 - stats.t.isf(alpha / 2, 2 * n - 2)) / math.sqrt(max(.05, 1 - far * lean + far ** 2 / 4 * wide)))
+${pyTail()}`;
+  const rHead = () => `p1 <- ${P.p1}; p2 <- ${P.p2}  # rates in the two arms${P.guess ? '; p2 is an example, not from the data' : ''}
+icc <- ${P.icc}; goal <- ${P.goal}; alpha <- ${P.alpha}
+sizes <- ${list('r')}  # records recruited per area, equally likely
+areas_lost <- ${P.gone}; records_lost <- ${P.miss}  # loss is unrelated to the outcome and to the arm
+
+BINS <- 8192
+left <- rowMeans(sapply(sizes, function(m) dbinom(0:max(sizes), m, 1 - records_lost)))  # chance of each number of records left in an area
+spread <- function(p) {  # distribution of an area's rate (beta-binomial), in narrow bins that keep their average
+  r <- max(icc, 1e-7); a <- p * (1 - r) / r; b <- (1 - p) * (1 - r) / r; w <- z <- numeric(BINS + 1)
+  for (k in which(left[-1] > 1e-13)) {
+    x <- 0:k; q <- left[k + 1] * exp(lchoose(k, x) + lbeta(x + a, k - x + b) - lbeta(a, b)); i <- floor(x / k * BINS) + 1
+    t <- rowsum(cbind(q, q * x / k), i); i <- as.integer(rownames(t)); w[i] <- w[i] + t[, 1]; z[i] <- z[i] + t[, 2]
+  }
+  list(w = w, z = z / ifelse(w > 0, w, 1))
+}
+`, rTail = () => `
+low <- ${S.exact ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
+high <- low
+while (power(high) < goal) high <- high * 2
+low <- max(low, high %/% 2)
+while (high - low > ${S.step}) { mid <- low + ${S.step > 1 ? '2 * ((high - low) %/% 4)' : '(high - low) %/% 2'}; if (power(mid) >= goal) high <- mid else low <- mid }
+K <- if (power(low) >= goal) low else high
+cat(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4), "\\n")
+`;
+  const rYes = () => `${rHead()}
+R <- 20011  # evenly spread draws of a whole study: a lattice, so the answer is the same every time
+table_of <- function(p) { s <- spread(p); c(s$z, NA)[findInterval((0:(R - 1) + .4) / R, cumsum(s$w), left.open = TRUE) + 1] }
+tables <- list(table_of(p1), table_of(p2))
+
+power <- function(K) {  # share of the draws in which a t test on area rates finds the difference
+  n <- floor(K / 2 * (1 - areas_lost) + 1e-9); N <- S <- Q <- matrix(0, R, 2); a <- 1
+  for (i in 0:(2 * n - 1)) {
+    a <- (a * 1234) %% R; g <- i %% 2 + 1; x <- tables[[g]][(0:(R - 1) * a + i * 12347) %% R + 1]; ok <- !is.na(x); x[!ok] <- 0
+    N[, g] <- N[, g] + ok; S[, g] <- S[, g] + x; Q[, g] <- Q[, g] + x^2
+  }
+  ok <- N[, 1] > 0 & N[, 2] > 0 & rowSums(N) > 2; N <- N[ok, , drop = FALSE]; S <- S[ok, , drop = FALSE]; Q <- Q[ok, , drop = FALSE]; v <- rowSums(N) - 2
+  noise <- pmax(0, rowSums(Q - S^2 / N)) / v * rowSums(1 / N)
+  sum((S[, 1] / N[, 1] - S[, 2] / N[, 2])^2 > qt(1 - alpha / 2, v)^2 * noise + 1e-12) / R
+}
+${rTail()}`;
+  const rMany = () => `${rHead()}
+moments <- function(p) { s <- spread(p); w <- s$w / sum(s$w); m <- sum(w * s$z); c(m, sapply(2:4, function(j) sum(w * (s$z - m)^j))) }
+a <- moments(max(p1, p2)); b <- moments(min(p1, p2))
+
+power <- function(K) {  # normal curve for the t statistic, allowing for skewed area rates
+  n <- floor(K / 2 * (1 - areas_lost) + 1e-9) * (1 - left[1]); sd <- sqrt((a[2] + b[2]) / n); far <- (a[1] - b[1]) / sd
+  lean <- (a[3] - b[3]) / n^2 / sd^3; wide <- (a[4] - a[2]^2 + b[4] - b[2]^2) / n^3 / sd^4
+  pnorm((far * (1 + 3 / 8 * wide) - lean / 2 - qt(1 - alpha / 2, 2 * n - 2)) / sqrt(max(.05, 1 - far * lean + far^2 / 4 * wide)))
+}
+${rTail()}`;
+  const pyBoth = () => `import math
+import numpy as np
+from scipy import stats
+
+p1, p2 = ${P.p1}, ${P.p2}  # rates in the two arms${P.guess ? '; p2 is an example, not from the data' : ''}
+icc, goal, alpha = ${P.icc}, ${P.goal}, ${P.alpha}
+sizes = ${list('py')}  # records recruited per area in each arm, equally likely
+areas_lost, records_lost = ${P.gone}, ${P.miss}  # loss is unrelated to the outcome and to the arm
+
+R = 20011  # evenly spread draws (a lattice), so the answer is the same every time
+def spot(i): return ((np.arange(R) * pow(8087, i + 1, R) + (i + 1) * 12347) % R + .5) / R
+size = np.array(sizes)[(spot(1) * len(sizes)).astype(int)]; rate = []
+for j, p in enumerate((p1, p2)):  # an area that is high in one arm is as high in the other
+    r = max(icc, 1e-6); q = stats.beta.ppf(spot(0), p * (1 - r) / r, (1 - p) * (1 - r) / r)
+    m = stats.binom.ppf(spot(2 + j), size[:, j], 1 - records_lost) if records_lost else size[:, j]
+    rate.append(np.where(m > 0, stats.binom.ppf(spot(4 + j), m, q) / np.maximum(m, 1), np.nan))
+D = np.sort(rate[0] - rate[1])  # difference within an area; areas with an empty arm last
+
+def power(K):
+    n = math.floor(K * (1 - areas_lost) + 1e-9)
+${S.exact ? `    N, S, Q = np.zeros((3, R)); a = 1  # share of the draws in which a paired t test finds the difference
+    for i in range(n):
+        a = a * 1234 % R; x = D[(np.arange(R) * a + i * 12347) % R]; ok = ~np.isnan(x); x = np.where(ok, x, 0); N += ok; S += x; Q += x * x
+    ok = N > 1; N, S, Q = N[ok], S[ok], Q[ok]
+    return float(((S / N) ** 2 > stats.t.isf(alpha / 2, N - 1) ** 2 * np.maximum(0, Q - S * S / N) / (N - 1) / N + 1e-12).sum() / R)` : `    d = D[~np.isnan(D)]; n *= len(d) / R; m = d.mean(); v, k3, k4 = (((d - m) ** j).mean() for j in (2, 3, 4))  # normal curve for the t statistic, allowing for skewness
+    sd = math.sqrt(v / n); far = abs(m) / sd; lean = math.copysign(1, m) * k3 / n ** 2 / sd ** 3; wide = (k4 - v * v) / n ** 3 / sd ** 4
+    return stats.norm.cdf((far * (1 + 3 / 8 * wide) - lean / 2 - stats.t.isf(alpha / 2, n - 1)) / math.sqrt(max(.05, 1 - far * lean + far ** 2 / 4 * wide)))`}
+${pyTail()}`;
+  const rBoth = () => `p1 <- ${P.p1}; p2 <- ${P.p2}  # rates in the two arms${P.guess ? '; p2 is an example, not from the data' : ''}
+icc <- ${P.icc}; goal <- ${P.goal}; alpha <- ${P.alpha}
+size <- cbind(${list('r', 0)}, ${list('r', 1)})  # records recruited per area in each arm, equally likely
+areas_lost <- ${P.gone}; records_lost <- ${P.miss}  # loss is unrelated to the outcome and to the arm
+
+R <- 20011  # evenly spread draws (a lattice), so the answer is the same every time
+spot <- function(i) { a <- 1; for (k in 0:i) a <- (a * 8087) %% R; ((0:(R - 1) * a + (i + 1) * 12347) %% R + .5) / R }
+size <- size[floor(spot(1) * nrow(size)) + 1, ]
+rate <- function(j, p) {  # an area that is high in one arm is as high in the other
+  r <- max(icc, 1e-6); q <- qbeta(spot(0), p * (1 - r) / r, (1 - p) * (1 - r) / r)
+  m <- if (records_lost > 0) qbinom(spot(2 + j), size[, j + 1], 1 - records_lost) else size[, j + 1]
+  ifelse(m > 0, qbinom(spot(4 + j), m, q) / pmax(m, 1), NA)
+}
+D <- sort(rate(0, p1) - rate(1, p2), na.last = TRUE)  # difference within an area; areas with an empty arm last
+
+power <- function(K) {
+  n <- floor(K * (1 - areas_lost) + 1e-9)
+${S.exact ? `  N <- S <- Q <- numeric(R); a <- 1  # share of the draws in which a paired t test finds the difference
+  for (i in 0:(n - 1)) { a <- (a * 1234) %% R; x <- D[(0:(R - 1) * a + i * 12347) %% R + 1]; ok <- !is.na(x); x[!ok] <- 0; N <- N + ok; S <- S + x; Q <- Q + x^2 }
+  ok <- N > 1; N <- N[ok]; S <- S[ok]; Q <- Q[ok]
+  sum((S / N)^2 > qt(1 - alpha / 2, N - 1)^2 * pmax(0, Q - S^2 / N) / (N - 1) / N + 1e-12) / R` : `  d <- D[!is.na(D)]; n <- n * length(d) / R; m <- mean(d); v <- mean((d - m)^2)  # normal curve for the t statistic, allowing for skewness
+  sd <- sqrt(v / n); far <- abs(m) / sd; lean <- sign(m) * mean((d - m)^3) / n^2 / sd^3; wide <- (mean((d - m)^4) - v^2) / n^3 / sd^4
+  pnorm((far * (1 + 3 / 8 * wide) - lean / 2 - qt(1 - alpha / 2, n - 1)) / sqrt(max(.05, 1 - far * lean + far^2 / 4 * wide)))`}
+}
+${rTail()}`;
+  const py = () => { if (P.kind === 'both') return pyBoth(); if (P.kind === 'rate') return S.exact ? pyYes() : pyMany(); const k = P.kind, two = k === 'within', side = S.step, head = `from scipy import stats\nimport math\n\n${k === 'dep' ? '' : `d = ${P.d}; `}${two ? `varies = ${S.tau}  # SD of the effect between areas\n` : ''}icc, goal, alpha = ${P.icc}, ${P.goal}, ${P.alpha}\nsizes = ${list('py')}  # records recruited per area${two ? ' in each arm' : ''}, equally likely\n`;
+    const loss = !S.loss ? (k === 'dep' ? 'm = sizes[0]\n' : `h = sum(${two ? '1 / a + 1 / b for a, b' : '1 / m for m'} in sizes) / len(sizes)\n`) : `areas_lost, records_lost = ${P.gone}, ${P.miss}  # loss is unrelated to the outcome and to the arm\n\nstay = h = mean = square = 0  # over areas with records left\nfor m in sizes:\n    arms = []\n    for u in ${two ? 'm' : '(m,)'}:\n        p = [stats.binom.pmf(j, u, 1 - records_lost) for j in range(1, u + 1)]\n        arms.append([sum(p)] + [sum(q * f(j) for j, q in enumerate(p, 1)) / sum(p) for f in (lambda j: 1 / j, lambda j: j, lambda j: j * j)])\n    w = math.prod(a[0] for a in arms); stay += w\n    h += w * sum(a[1] for a in arms); mean += w * sum(a[2] for a in arms); square += w * sum(a[3] for a in arms)\nh, mean, square, empty = h / stay, mean / stay, square / stay, 1 - stay / len(sizes)\n\ndef kept(K):  # areas left to analyse${side > 1 ? ', in equal arms' : ''}\n    n = math.floor(K / ${side} * (1 - areas_lost) + 1e-9)\n    return ${side} * n * (1 - empty)\n`;
+    return `${head}${loss}\ndef power(K):\n${S.loss ? `    K = kept(K)\n    if K < ${{ between: 3.5, within: 2.5, dep: 1.5 }[k]}: return 0\n` : ''}${k === 'dep' ? `    ${S.loss ? 'm = mean - (square / mean - mean) / (K - 1); v = K * (mean - 1)' : 'v = K * (m - 1)'}\n    return stats.f.sf(stats.f.isf(alpha, K - 1, v) / (1 + m * icc / (1 - icc)), K - 1, v)` : `    v = K - ${side}; nc = d * math.sqrt(${two ? 'K / (varies ** 2 + (1 - icc) * h)' : 'K / 4 / (icc + (1 - icc) * h)'}); c = stats.t.isf(alpha / 2, v)\n    return stats.nct.sf(c, v, nc) + stats.nct.cdf(-c, v, nc)`}\n\nK = ${S.low}\nwhile power(K) < goal:\n    K += ${S.step}\nprint(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4))\n`; };
+  const rr = () => { if (P.kind === 'both') return rBoth(); if (P.kind === 'rate') return S.exact ? rYes() : rMany(); const k = P.kind, two = k === 'within', side = S.step, head = `${k === 'dep' ? '' : `d <- ${P.d}; `}${two ? `varies <- ${S.tau}  # SD of the effect between areas\n` : ''}icc <- ${P.icc}; goal <- ${P.goal}; alpha <- ${P.alpha}\n${two ? `one <- ${list('r', 0)}; two <- ${list('r', 1)}  # records recruited per area in each arm, equally likely` : `sizes <- ${list('r')}  # records recruited per area, equally likely`}\n`;
+    const loss = !S.loss ? (k === 'dep' ? 'm <- sizes[1]\n' : `h <- mean(${two ? '1 / one + 1 / two' : '1 / sizes'})\n`) : `areas_lost <- ${P.gone}; records_lost <- ${P.miss}  # loss is unrelated to the outcome and to the arm\n\narm <- function(u) { j <- 1:u; p <- dbinom(j, u, 1 - records_lost); c(sum(p), sum(p / j) / sum(p), sum(p * j) / sum(p), sum(p * j^2) / sum(p)) }\neach <- ${two ? 'mapply(function(u, v) { a <- cbind(arm(u), arm(v));' : 'sapply(sizes, function(m) { a <- cbind(arm(m));'} w <- prod(a[1, ]); c(w, w * rowSums(a[-1, , drop = FALSE])) }${two ? ', one, two' : ''})\nstay <- sum(each[1, ]); h <- sum(each[2, ]) / stay; mean_left <- sum(each[3, ]) / stay; square <- sum(each[4, ]) / stay; empty <- 1 - stay / length(${two ? 'one' : 'sizes'})\nkept <- function(K) { n <- floor(K / ${side} * (1 - areas_lost) + 1e-9); ${side} * n * (1 - empty) }  # areas left to analyse${side > 1 ? ', in equal arms' : ''}\n`;
+    return `${head}${loss}power <- function(K) {\n${S.loss ? `  K <- kept(K); if (K < ${{ between: 3.5, within: 2.5, dep: 1.5 }[k]}) return(0)\n` : ''}${k === 'dep' ? `  ${S.loss ? 'm <- mean_left - (square / mean_left - mean_left) / (K - 1); v <- K * (mean_left - 1)' : 'v <- K * (m - 1)'}\n  pf(qf(1 - alpha, K - 1, v) / (1 + m * icc / (1 - icc)), K - 1, v, lower.tail = FALSE)` : `  v <- K - ${side}; nc <- d * sqrt(${two ? 'K / (varies^2 + (1 - icc) * h)' : 'K / 4 / (icc + (1 - icc) * h)'}); cr <- qt(1 - alpha / 2, v)\n  pt(cr, v, nc, lower.tail = FALSE) + pt(-cr, v, nc)`}\n}\nK <- ${S.low}\nwhile (power(K) < goal) K <- K + ${S.step}\ncat(K, "areas${S.loss ? ' to recruit' : ''}, power", round(power(K), 4), "\\n")\n`; };
   hide();
   return {
-    title: 'How many areas do I need?', plot, get P() { return P; }, get S() { if (stale) redo(); return S; }, dots: () => dots, readout: () => ({ name: 'areas', value: big.textContent }), texts: () => S ? { Methods: methods(), Python: py(), R: rr() } : {}, methods,
+    title: 'How many areas do I need?', plot, get P() { return P; }, get S() { if (stale) redo(); return S; }, dots: () => dots, readout: () => ({ name: 'areas', value: big.textContent }), texts: () => (stale && redo(), S) ? { Methods: methods(), Python: py(), R: rr() } : {}, methods,
     // A saved plan carries its goal; one saved before loss or a varying effect existed had none.
-    load(q) { Object.assign(P, 'goal' in q ? { tau: 0, gone: 0, miss: 0 } : {}, q); const want = { ...P }, held = {}; for (const k of NUMS) { const r = rows[k].querySelector('input'); setExact(r, clamp(want[k], +r.min, +r.max)); r.dispatchEvent(new Event('input', { bubbles: true })); const a = +r.min, b = +r.max; if (want[k] < a || want[k] > b) { P[k] = clamp(want[k], a, b); held[k] = `${rows[k].querySelector('b')?.textContent.trim() || k} ${k === 'm' ? whole(want[k]) : num(want[k], /^(icc|p.)$/.test(k) ? 3 : 2)} taken as ${k === 'm' ? whole(P[k]) : num(P[k], /^(icc|p.)$/.test(k) ? 3 : 2)}`; } else P[k] = want[k]; } limits = held; rows.kind.querySelectorAll('input').forEach((r, i) => { r.checked = Object.keys(KINDS)[i] === P.kind; }); stale = true; hide(); },
-    run: () => ({ kind: 'Plan', title: P.kind === 'dep' ? `Find ICC ${told(P.icc, 3)}` : P.kind === 'rate' ? `${rate(P.p1)} against ${rate(P.p2)}, ICC ${told(P.icc, 3)}` : `Effect ${told(P.d, 2)}, ICC ${told(P.icc, 3)}`, value: S ? (S.capped ? '200,000+' : whole(S.need)) + ' areas' : 'none', detail: [`${part(P.goal)} chance`, `${whole(P.m)} per area`, P.v && P.kind !== 'dep' && `uneven ${told(P.v, 2)}`, P.tau && P.kind === 'within' && `effect varies ${told(P.tau, 2)}`, P.gone && `${part(P.gone)} areas lost`, P.miss && `${part(P.miss)} records lost`, TESTS[P.kind]].filter(Boolean).join(' · '), view: 'lab-plan', sim: { ...P } }),
+    load(q) { Object.assign(P, 'goal' in q ? { tau: 0, gone: 0, miss: 0, alpha: .05 } : {}, { from: undefined, guess: undefined }, q); filling = true; const want = { ...P }, held = {}; for (const k of NUMS) { const r = rows[k].querySelector('input'); setExact(r, clamp(want[k], +r.min, +r.max)); r.dispatchEvent(new Event('input', { bubbles: true })); const a = +r.min, b = +r.max; if (want[k] < a || want[k] > b) { P[k] = clamp(want[k], a, b); held[k] = `${rows[k].querySelector('b')?.textContent.trim() || k} ${k === 'm' ? whole(want[k]) : num(want[k], /^(icc|p.)$/.test(k) ? 3 : 2)} taken as ${k === 'm' ? whole(P[k]) : num(P[k], /^(icc|p.)$/.test(k) ? 3 : 2)}`; if (P.from && (k === 'm' || k === 'v')) delete held[k]; } else P[k] = want[k]; } filling = false; limits = held; rows.kind.querySelectorAll('input').forEach((r, i) => { r.checked = Object.keys(KINDS)[i] === P.kind; }); stale = true; hide(); },
+    run: () => ({ kind: 'Plan', title: P.kind === 'dep' ? `Find ICC ${told(P.icc, 3)}` : yesNo(P.kind) ? `${rate(P.p1)} against ${rate(P.p2)}, ICC ${told(P.icc, 3)}` : `Effect ${told(P.d, 2)}, ICC ${told(P.icc, 3)}`, value: S ? (S.capped ? '200,000+' : whole(S.need)) + ' areas' : 'none', detail: [`${part(P.goal)} chance`, P.from && P.kind !== 'dep' ? `${num(S.mean, 1)} per area, sizes from your data` : `${whole(P.m)} per area`, P.v && !P.from && P.kind !== 'dep' && `uneven ${told(P.v, 2)}`, P.tau && P.kind === 'within' && `effect varies ${told(P.tau, 2)}`, P.gone && `${part(P.gone)} areas lost`, P.miss && `${part(P.miss)} records lost`, tested()].filter(Boolean).join(' · '), view: 'lab-plan', sim: { ...P } }),
     frame(dt) {
-      const fresh = stale; if (stale) redo(); const p = plot; if (!S) { say(big, 'None'); say(sub, P.kind === 'dep' ? 'With ICC 0 there is nothing to find' : 'With equal rates there is nothing to find'); say(foot, ''); p.clear(); return; }
+      const fresh = stale; if (stale && (cost < 25 || performance.now() - moved > 140)) redo(); const p = plot; if (stale && S === undefined) return; if (!S) { say(big, 'None'); say(sub, P.kind === 'dep' ? 'With ICC 0 there is nothing to find' : 'With equal rates there is nothing to find'); say(foot, ''); p.clear(); return; }
       let ran = false; if (going) { const live = dots.filter(q => q.n < 4000); if (live.length) { ran = true; const end = performance.now() + 6; do { const q = live.reduce((a, b) => b.n * (b.k === S.need ? .5 : 1) < a.n * (a.k === S.need ? .5 : 1) ? b : a); if (Study.one(rng, P, S, q.k, q.crit)) q.hit++; q.n++; total++; } while (performance.now() < end); } }
       const goalX = Math.log(Math.max(60, S.need * 5)), k2 = [...Object.values(P), redraw].join(); X = X == null || calm ? goalX : ease(X, goalX, dt, 160); if (k2 === seen && !p.fresh && !ran && X === goalX && !fresh) return; seen = k2;
-      say(big, S.capped ? '200,000+' : whole(S.need)); say(unit, S.loss ? 'areas to recruit' : 'areas'); say(sub, line()); const best = dots.find(q => q.k === S.need); say(foot, total ? `${whole(total)} studies simulated${best?.n > 200 ? ` · at ${whole(S.need)} areas ${pct(best.hit / best.n, 1)} found it${best.n > 900 && best.hit / best.n + 3 * Math.sqrt(P.goal * (1 - P.goal) / best.n) < P.goal - .005 ? ', short of the goal, so plan a few more' : ''}` : ''}${S.loss ? ' · loss unrelated to the outcome' : ''}` : '');
+      say(big, S.capped ? '200,000+' : whole(S.need)); say(unit, S.loss ? 'areas to recruit' : 'areas'); say(sub, line()); const best = dots.find(q => q.k === S.need); say(foot, total ? `${whole(total)} studies simulated${best?.n > 200 ? ` · at ${whole(S.need)} areas ${pct(best.hit / best.n, 1)} found it` : ''}${S.loss ? ' · loss unrelated to the outcome' : ''}` : '');
       const x0 = Math.log(S.low), pts = []; for (let i = 0; i <= 60; i++) { const x = x0 + (X - x0) * i / 60; pts.push([x, S.curve(Math.max(S.low, Math.exp(x)))]); } curve = curve && !calm ? pts.map(([x, y], i) => [x, ease(curve[i][1], y, dt, 110)]) : pts;
       p.clear(); p.axes(x0, X, 0, 1.04, [12, 14, 44, 42]); powerAxes(p, S.loss ? 'areas recruited' : 'areas in the study');
       const q = curve.map(([x, y]) => [p.x(x), p.y(y)]), [L, , R, B] = p.box, y = p.y(P.goal), x = p.x(Math.log(S.need)); p.area([[L, B], ...q, [R, B]], fade(color.dep, .1)); p.line(q, color.dep, 3); p.line([[L, y], [R, y]], color.ink, 1.25, [5, 4]); const near = x < L + 78, far = near && R - x > 92; p.text(pct(P.goal) + (near && !far ? '' : ' goal'), far ? R - 4 : L + 6, far ? y + 17 : y - 11, { at: far ? 'right' : 'left', ink: color.ink, weight: 600, halo: true });
@@ -328,7 +546,7 @@ function dataTool(page, ctrl, go) {
   function judge() {
     const S = hand.apply(flat(e.M)), M = Array.from({ length: d.G }, (_, i) => Array.from({ length: d.G }, (_, j) => S[sym(i, j)])); c = Any.versions({ ...e, M }); const u = Any.icc(d, e, true), raw = d.ratio, null0 = nulls, above = null0.filter(x => x >= raw * (1 - 1e-9)).length, p = (1 + above) / (null0.length + 1), wild = d.wild <= .01, extra = c.map((_, q) => ct.reduce((s, t) => s + t[q] ** 2, 0) / ct.length - c[q & 6] ** 2), fixed = c.map((x, q) => Math.sqrt(Math.max(0, x * x - extra[q]))), se = Math.max(E.spread(cb.map(t => t[7] ** 2)), E.spread(ct.map(t => t[7] ** 2))), mid = c[7] ** 2 - extra[7], root = x => Math.sqrt(Math.max(0, x));
     res = { u, wild, edited: hand.on, M, raw, null0, above, p, fixed, c, full: fixed[7], extra: extra[7], lo: root(mid - 1.96 * se), hi: root(mid + 1.96 * se) }; dirty = true;
-    const hit = p <= .05; say(big, res.edited ? 'Edited' : hit ? 'Dependent' : 'Not detected'); big.classList.toggle('found', hit && !res.edited); say(unit, res.edited ? `gain CV ${num(res.full, 3)}` : `p ${p < .001 ? '< 0.001' : '= ' + num(p, 3)}`); say(sub, res.edited ? 'You changed M by hand, so there is no p value' : `ICC ${num(u.icc, 3)}, 95% interval ${num(u.lo, 2)} to ${num(u.hi, 2)} ${wild ? 'if noise were equal · it differs between areas, which the test allows for' : 'if noise is normal and equal'}${hit ? '' : ' · that is not proof of independence'}`);
+    const hit = p <= .05; say(big, res.edited ? 'Edited' : hit ? 'Dependent' : 'Not detected'); big.classList.toggle('found', hit && !res.edited); say(unit, res.edited ? `gain CV ${num(res.full, 3)}` : `p ${p < .001 ? '< 0.001' : '= ' + num(p, 3)}`); say(sub, res.edited ? 'You changed M by hand, so there is no p value' : `ICC ${num(u.icc, 3)}, 95% interval ${num(u.lo, 2)} to ${num(u.hi, 2)} if noise is normal${wild ? ' · noise differs between areas, which is allowed for' : ''}${hit ? '' : ' · that is not proof of independence'}`);
     const rows = [['Counts', 4], ['Noise', 2], ['Dependence', 1]].map(([n, b]) => [n, res.fixed[b] - res.fixed[0], res.fixed[7] - res.fixed[7 - b]]); table2.innerHTML = '<thead><tr><th scope="col">Source</th><th scope="col">alone</th><th scope="col">on top of the others</th></tr></thead>'; const tb = table2.appendChild(el('tbody')); rows.forEach(([n, a, b], j) => { const r = tb.appendChild(el('tr')), h = r.appendChild(el('th')); h.scope = 'row'; h.append(el('span', 'key ' + KEY[j]), n); r.append(el('td', '', num(a, 3, true)), el('td', '', num(b, 3, true))); }); const r = tb.appendChild(el('tr', 'sum')), h = r.appendChild(el('th', '', 'Gain CV, blanks removed')); h.scope = 'row'; const td = r.appendChild(el('td', '', `${num(res.fixed[7], 3)}  (${num(res.lo, 2)} to ${num(res.hi, 2)})`)); td.colSpan = 2; const lead = el('tbody'); table.replaceChildren(lead); say(more, 'Gain CV ' + num(res.fixed[7], 3)); [['ICC', `${num(u.icc, 3)}  (${num(u.lo, 2)} to ${num(u.hi, 2)})`], ['Design effect', num(u.deff, 2)], [u.nested ? 'Records it is worth' : 'Worth, for one overall average', `${whole(u.N / u.deff)} of ${whole(u.N)}`]].forEach(([a, b]) => { const q = lead.appendChild(el('tr')), t = q.appendChild(el('th', '', a)); t.scope = 'row'; q.append(el('td', '', b)); });
     say(foot, `${label} · ${blanks} blanks, each record on a random side of its group average · one-sided test at 5%, areas may differ in noise · ${whole(d.records)} records · ${d.K} areas · ${d.G} groups${d.skipped ? ` · ${d.skipped} rows skipped` : ''}`);
   }
@@ -340,7 +558,7 @@ function dataTool(page, ctrl, go) {
   function pair() { const s = sheet('Plan for which two groups?'), cols = el('div', 'labCols labTwo'), sel = [0, 1].map(k => { const w = el('label', '', k ? 'With' : 'Compare'), q = el('select'); d.groups.forEach((g, i) => { const o = el('option', '', g); o.value = i; q.append(o); }); q.value = k; q.addEventListener('change', () => { if (sel[0].value === sel[1].value) sel[1 - k].value = d.groups.findIndex((_, i) => i !== +q.value); }); w.append(q); cols.append(w); return q; }), row = el('div', 'labRow'); row.append(btn('Plan', () => { const p = result.plan(+sel[0].value, +sel[1].value); s.close(); go('lab-plan', p); }, 'primary')); s.append(cols, row); s.showModal(); sel[0].focus(); }
   load(example(), 'Made-up example');
   const result = {
-    title: 'Is my data dependent?', load, state: () => ({ text: text.length < 3e5 ? text : null, label, map: d.map }), open: q => { if (!q.text) return; load(q.text, q.label, q.map); }, edited: () => res.edited, texts: () => res.edited ? editedCode(d, e, res) : { Python: recordsCode(d, blanks, seed), R: recordsR(d, blanks) }, plan(i = 0, j = 1) { const yes = d.raw.every(r => r[2] === 0 || r[2] === 1); const at = c => [d.n[c * d.G + i], d.n[c * d.G + j]], all = Array.from({ length: d.K }, (_, c) => at(c)), both = all.filter(q => q[0] && q[1]), split = res.u.nested || both.length < 2, sizes = (split ? all : both).map(q => q[0] + q[1]).filter(Boolean), m = sizes.reduce((a, b) => a + b, 0) / sizes.length; return { kind: split ? yes ? 'rate' : 'between' : 'within', ...(split && yes ? { p1: Math.round(e.m[i] * 1000) / 1000, p2: Math.round((e.m[i] + (e.m[i] < .15 ? .1 : -.1)) * 1000) / 1000 } : {}), icc: Math.round(res.u.icc * 1000) / 1000, m: Math.round(m), v: Math.round(Math.sqrt(sizes.reduce((a, b) => a + (b - m) ** 2, 0) / sizes.length) / m * 100) / 100 }; }, result: () => ({ ...res, e, d }), readout: () => ({ name: 'gain CV', value: num(res.full, 3) }), matrix: () => ({ name: 'M from ' + label.toLowerCase() + (res.edited ? ', edited by hand' : ''), rows: res.M, cv: res.edited ? res.full : Any.cv(res.M) }), plot, run: () => ({ kind: 'Data', title: label, value: res.edited ? 'edited' : `p ${res.p < .001 ? '< 0.001' : '= ' + num(res.p, 3)}`, detail: `${res.edited ? 'M changed by hand' : `ICC ${num(res.u.icc, 3)}`} · gain CV ${num(res.fixed[7], 3)} · ${d.K} areas · ${d.G} groups`, ...(text.length < 3e5 && !res.edited ? { view: 'lab-data', sim: { text, label, map: d.map } } : {}) }),
+    title: 'Is my data dependent?', load, state: () => ({ text: text.length < 3e5 ? text : null, label, map: d.map }), open: q => { if (!q.text) return; load(q.text, q.label, q.map); }, edited: () => res.edited, texts: () => res.edited ? editedCode(d, e, res) : { Python: recordsCode(d, blanks, seed), R: recordsR(d, blanks) }, plan(i = 0, j = 1) { const yes = d.raw.every(r => r[2] === 0 || r[2] === 1); const at = c => [d.n[c * d.G + i], d.n[c * d.G + j]], all = Array.from({ length: d.K }, (_, c) => at(c)), both = all.filter(q => q[0] && q[1]), split = res.u.nested || both.length < 2, from = (split ? all.map(q => q[0] + q[1]).filter(Boolean) : both).sort((x, y) => y[0] + y[1] - x[0] - x[1] || y - x || y[0] - x[0]), sizes = from.map(q => q.length ? q[0] + q[1] : q), m = sizes.reduce((a, b) => a + b, 0) / sizes.length; return { from, guess: true, kind: split ? yes ? 'rate' : 'between' : yes ? 'both' : 'within', ...(yes ? { p1: Math.round(e.m[i] * 1000) / 1000, p2: Math.round((e.m[i] + (e.m[i] < .15 ? .1 : -.1)) * 1000) / 1000 } : {}), icc: Math.round(res.u.icc * 1000) / 1000, m: Math.round(m), v: Math.round(Math.sqrt(sizes.reduce((a, b) => a + (b - m) ** 2, 0) / sizes.length) / m * 100) / 100 }; }, result: () => ({ ...res, e, d }), readout: () => ({ name: 'gain CV', value: num(res.full, 3) }), matrix: () => ({ name: 'M from ' + label.toLowerCase() + (res.edited ? ', edited by hand' : ''), rows: res.M, cv: res.edited ? res.full : Any.cv(res.M) }), plot, run: () => ({ kind: 'Data', title: label, value: res.edited ? 'edited' : `p ${res.p < .001 ? '< 0.001' : '= ' + num(res.p, 3)}`, detail: `${res.edited ? 'M changed by hand' : `ICC ${num(res.u.icc, 3)}`} · gain CV ${num(res.fixed[7], 3)} · ${d.K} areas · ${d.G} groups`, ...(text.length < 3e5 && !res.edited ? { view: 'lab-data', sim: { text, label, map: d.map } } : {}) }),
     frame() {
       const key = [plot.fresh, redraw, dirty, hand.key].join(); if (key === last && !dirty) return; last = key; dirty = false; dataTool.grid.set((i, j) => res.M[i][j], (x, i, j) => toneError(x - (i === j ? 1 : 0), .8));
       const p = plot, all0 = res.null0, max = Math.max(res.raw, ...all0) * 1.12, min = Math.min(0, ...all0), bins = 28, count = new Array(bins).fill(0); for (const v of all0) count[clamp(Math.floor((v - min) / (max - min) * bins), 0, bins - 1)]++; p.clear(); p.axes(min, max, 0, Math.max(...count) * 1.3, [18, 10, 40, 10]); const [L, , R, B] = p.box, w = (R - L) / bins; count.forEach((n, i) => { if (!n) return; const past = min + (i + .5) / bins * (max - min) >= res.raw; p.g.fillStyle = past ? color.ink : fade(color.ink, .28); p.g.fillRect(L + i * w + 1, p.y(n), w - 2, B - p.y(n)); }); p.line([[L, B], [R, B]], color.line2, 1); const x = p.x(res.raw); p.line([[x, 24], [x, B]], color.dep, 3); p.text('your data', clamp(x, L + 34, R - 34), 12, { at: 'center', ink: color.ink, weight: 600, halo: true }); p.text(`${res.above} of ${all0.length} blanks reach it`, (L + R) / 2, B + 22, { at: 'center' });
