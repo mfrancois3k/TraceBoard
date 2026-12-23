@@ -14,3 +14,7 @@ A workbench for planning studies, checking data and running simulations. Everyth
 - `build.py` builds the site: `python3 build.py next/index.html`. When charts or tiles change, copy `src/tiles/` into `next/assets/`.
 - `qa/` holds the browser tests (Playwright): `bash qa/all.sh results` runs every group. `qa/truth.py` works out the reference answers with SciPy.
 - `audit/` is the design audit, with before and after pictures.
+
+## Font for formulas
+
+`src/fonts/traceboard-math.woff2` is a cut-down, changed copy of STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL.txt`). `src/fonts/make.sh` makes it from the original. It is part of the page, so nothing is loaded from elsewhere.
