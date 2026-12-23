@@ -6,6 +6,5 @@ module.exports=new Function('performance',`'use strict';const window={},TAU=2*Ma
 ${cut(S,'const lgam = ','const needed = ')}
 ${cut(S,'const Z95 = ','/* How many points a curve needs')}
 window.TraceSims={equation,FN,fn:{lgam,ibeta,igam,ncdf}};${cut(L,'const Rates = {','const Study = {')};window.TraceLab={Rates};
-${fs.readFileSync(W+'formula.js','utf8').split('/* ---------- the page ---------- */')[0].replace(/\}\)\(\);\s*$/,'')}
-${fs.readFileSync(W+'formula.js','utf8').includes('/* ---------- the page ---------- */')?'})();':'})();'}
+${fs.readFileSync(W+'formula.js','utf8').split('/* ---------- the page ---------- */')[0]}})();
 return window.TraceFormula.engine`)(performance);

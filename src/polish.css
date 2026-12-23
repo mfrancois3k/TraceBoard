@@ -415,3 +415,7 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 .labDialog textarea{display:block;height:auto;field-sizing:content;min-height:112px;max-height:min(300px,38dvh)}
 .labDialog :is(.labFound,.labErr):empty{margin:0;min-height:0}
 .drawAhead{position:fixed!important;left:-4000px;top:0;width:min(1180px,100vw);visibility:hidden;pointer-events:none;contain:strict;height:400px}
+
+/* Formula: the line being simulated is the way into the recipe */
+.formulaRow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:6px 0 2px;padding:6px 12px;border:1px solid var(--tb-edge);border-radius:10px;background:transparent;color:var(--tb-ink);font:600 1rem/1.35 var(--tb-font);text-align:left;cursor:pointer}.formulaRow:hover{background:var(--tb-mist)}.formulaRow svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}.formulaText{flex:1;min-width:0;overflow-wrap:anywhere}.formulaText math{font-size:1.1em}
+.formulaKeys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.formulaKeys button{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:var(--tb-ink);font:600 .95rem/1 var(--tb-font);cursor:pointer}.formulaDialog textarea{font-size:16px;white-space:pre}.formulaDialog .labErr,.formulaDialog .labFound{margin:10px 0;min-height:1.4em}
