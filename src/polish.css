@@ -432,6 +432,8 @@ body button.simCard.simCard.simCard{align-items:stretch!important}
 @media(max-width:400px) and (orientation:portrait){.simScreen .figActions>:first-child:not(.undoLast){display:none!important}}
 @media(max-width:345px){#tb-batch-open{display:none!important}}
 @media(max-width:450px) and (orientation:portrait){.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
+/* Room for the words, though not for their pictures too, and still for Undo. */
+@media(min-width:410px) and (max-width:450px) and (orientation:portrait){.tb-precision-active .figurehead #tb-mode#tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode#tb-mode button{width:auto;min-width:44px;padding:0 8px!important;font-size:.9rem!important}#tb-mode#tb-mode .tb-icon{display:none}}
 @media(prefers-reduced-motion:reduce){.figActions>.undoLast{animation:none}}
 .labTouch.nudge{animation:numberNudge 2.6s cubic-bezier(.45,.05,.3,1)}@keyframes numberNudge{0%,100%{transform:none}28%{transform:translateX(9px)}58%{transform:translateX(-5px)}80%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){.labTouch.nudge{animation:none}}
