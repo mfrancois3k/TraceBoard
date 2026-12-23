@@ -85,8 +85,8 @@ let mapNarrow=false;
 function mapPlan(){
  const byShock=mapNarrow||analysis.group==='Shock first',cols=byShock?shocks:areas,rows=byShock?areas:shocks,at=new Map(),used=cols.map(()=>0);let R=rows.length;
  for(const g of groups){const c=cols.indexOf(byShock?g.shock:g.areas);let r=rows.indexOf(byShock?g.areas:g.shock);if(g.parent){r=rows.length+used[c]++;R=Math.max(R,r+1)}at.set(g.id,[c,r])}
- const head=mapNarrow&&!traceRoom.short()?36:32,roomy=mapNarrow?96:rows.length>4?80:94,cell=traceRoom.short()?Math.max(mapNarrow?58:44,Math.min(roomy,Math.floor((traceRoom(graph)-head-20)/R))):roomy,bare=mapNarrow&&cell<68,H=head+R*cell+(bare?2:6),left=mapNarrow?0:92;
- return {byShock,cols,rows,R,at,head,cell,bare,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
+ const head=mapNarrow&&!traceRoom.short()?36:32,roomy=mapNarrow?96:rows.length>4?80:94,cell=traceRoom.short()?Math.max(mapNarrow?58:44,Math.min(roomy,Math.floor((traceRoom(graph)-head-20)/R))):roomy,bare=mapNarrow&&cell<68,H=head+R*cell+(bare?2:6),left=mapNarrow?0:traceRoom.side()?80:92,slim=!mapNarrow&&traceRoom.side()&&(graph.clientWidth-left)/cols.length<80;
+ return {byShock,cols,rows,R,at,head,cell,bare,slim,H,left,across:mapNarrow&&analysis.group!=='Shock first'};
 }
 //#part preview
 function renderPreview(){
@@ -127,7 +127,7 @@ function renderPreview(){
 function renderMap(focus=false){
  batchPanel.remove();if(!mapPanel.isConnected)lab.replaceChildren(mapPanel);
  const listMode=mapMode==='list',map=node('div','mapLayout');graph=node('div',listMode?'nodeList':'nodeGraph');graph.setAttribute('role','group');graph.setAttribute('aria-label','Groups of runs');
- mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<420;const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.classList.toggle('bare',plan.bare);graph.style.setProperty('--glyph',Math.max(16,Math.min(36,plan.cell-(mapNarrow?plan.bare?30:44:24)))+'px');graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
+ mapPanel.replaceChildren(map);map.append(graph);mapNarrow=graph.clientWidth<(traceRoom.side()?300:420);const wide=graph.clientWidth,plan=mapPlan();graph.classList.toggle('narrow',mapNarrow);graph.style.height=plan.H+'px';graph.classList.toggle('bare',plan.bare||plan.slim);graph.style.setProperty('--glyph',Math.max(16,Math.min(36,plan.cell-(mapNarrow?plan.bare?30:44:24)))+'px');graph.style.setProperty('--node-w',Math.min(104,(graph.clientWidth-plan.left)/plan.cols.length-24)+'px');
  const svg=svgAt(graph,'svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
  const valid=index.select(groups,analysis);visibleGroups=new Set(valid.map(g=>g.id));
  const focusedCluster=!listMode&&clusterFocus&&visibleGroups.has(clusterFocus)?lookup(clusterFocus):null;
@@ -142,7 +142,8 @@ function renderMap(focus=false){
  }else if(!listMode){
   const label=(text,X,Y,cls)=>{const b=node('b','mapHead '+(cls||''),text);b.style.left=X+'px';b.style.top=Y+'px';graph.append(b)},areaName=v=>v.toLocaleString('en-US');
   if(plan.byShock&&mapNarrow)label('True shock',4,0,'mapAxis');
-  plan.cols.forEach((v,c)=>label(plan.byShock?(mapNarrow?(v||'none'):shockName(v)):areaName(v)+' areas',x(c),mapNarrow?17:6,'mapCol'));
+  if(plan.slim&&!plan.byShock)label('areas',4,6,'mapRow');
+  plan.cols.forEach((v,c)=>label(plan.byShock?(mapNarrow?(v||'none'):shockName(v)):areaName(v)+(plan.slim?'':' areas'),x(c),mapNarrow?17:6,'mapCol'));
   plan.rows.forEach((v,r)=>label(plan.byShock?areaName(v)+' areas':shockName(v),4,mapNarrow?plan.head+r*plan.cell:y(r)-16,'mapRow'));
   if(plan.R>plan.rows.length)label('saved',4,mapNarrow?plan.head+plan.rows.length*plan.cell:y(plan.rows.length)-16,'mapRow');
   /* one faint line joins the groups that share a setting */
