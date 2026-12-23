@@ -16,9 +16,9 @@ function gainCard(n){const f=shapes[0],b=figCard(f),c=b.cloneNode(true);delete c
 const FORMULAS=window.TraceFormulas,isChapter=k=>FORMULAS.CHAPTERS.some(c=>c[0]===k),chapterOf=e=>FORMULAS.CHAPTERS.find(c=>c[0]===e.ch)[1];
 const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'μ'),formulaText=e=>flat([e.name,e.also,FORMULAS.note(e),e.unit,e.answer,...Object.entries(e.inputs).flatMap(([k,i])=>[k,i.label,i.unit])].join(' '));
 function openFormula(id){window.TraceFormula.open(id)}
-function formulaCard(e){let c=libraryCards.get('formula-'+e.id);if(c)return c;c=button('',()=>openFormula(e.id),'galleryRow simCard formulaCard');c.dataset.formula=e.id;const p=node('span','simPic');p.setAttribute('aria-hidden','true');p.append(FORMULAS.math(FORMULAS.face(e)));c.append(p,node('strong','',e.name));fitMath.observe(c);libraryCards.set('formula-'+e.id,c);return c}
-/* A long formula is set smaller, never cut. */
-const fitMath=new ResizeObserver(es=>{const todo=[];for(const {target:c,contentRect:r} of es){const m=c.querySelector('math');if(!r.width||c.wide===r.width||!m)continue;c.wide=r.width;m.style.fontSize='';todo.push([m,c.querySelector('.simPic')])}for(const t of todo){const b=t[0].getBoundingClientRect();t.push(Math.min((t[1].clientWidth-20)/b.width,(t[1].clientHeight-16)/b.height))}for(const [m,,k] of todo)if(k<1)m.style.fontSize=1.5*k*.98+'rem'});
+function formulaCard(e){let c=libraryCards.get('formula-'+e.id);if(c)return c;c=button('',()=>openFormula(e.id),'galleryRow simCard formulaCard');c.dataset.formula=e.id;const p=node('span','simPic');p.setAttribute('aria-hidden','true');c.append(p,node('strong','',e.name));fitMath.observe(c);libraryCards.set('formula-'+e.id,c);return c}
+/* A long formula is set smaller or on more lines, never cut. */
+const fitMath=new ResizeObserver(es=>FORMULAS.ready.then(()=>{const todo=[];for(const {target:c,contentRect:r} of es){if(!r.width||c.wide===r.width)continue;c.wide=r.width;const host=c.querySelector('.simPic');todo.push({host,text:FORMULAS.face(FORMULAS.LIST.find(e=>e.id===c.dataset.formula)),W:host.clientWidth-20,H:host.clientHeight-16,max:1.5*parseFloat(getComputedStyle(document.documentElement).fontSize)})}FORMULAS.fit(todo)}));
 function formulaItems(ch){return FORMULAS.LIST.filter(e=>e.ch===ch).map(e=>({text:formulaText(e),card:()=>formulaCard(e)}))}
 let galSide='sims';
 function libraryItems(cat){return cat==='gain'?shapes.map(f=>({text:f.title+' '+f.type+' '+names[f.id],card:()=>figCard(f)})):[...SIMS.filter(d=>d.cat===cat).map(d=>({text:d.title,card:()=>simCard(d)})),...(cat==='plan'?TOOLCARDS.map(t=>({text:t[1],card:()=>toolCard(t)})):[])]}
@@ -31,6 +31,14 @@ function drawAhead(){
 drawAhead();
 const SIDES={sims:['Simulations',()=>window.TraceSims.CATS,libraryItems],formulas:['Formulas',()=>FORMULAS.CHAPTERS,formulaItems]};
 function showFormulas(){galSide='formulas';galType='All';galQuery='';route('charts')}
+/* From a formula back to the Library: the same chapter, search and place, with its card in view. */
+let formulaAt=null,formulaPlace=null;
+function leaveFormulas(){formulaPlace=galSide==='formulas'?{type:galType,find:galQuery,y:scrollY}:null}
+function backToFormulas(){
+ const place=formulaPlace;galSide='formulas';galType=place?.type||'All';galQuery=place?.find||'';route('charts');
+ const c=formulaAt&&q('[data-formula="'+formulaAt+'"]',library);if(!c){if(place)scrollTo({top:place.y,behavior:'instant'});return}
+ c.focus({preventScroll:true});if(place)scrollTo({top:place.y,behavior:'instant'});const r=c.getBoundingClientRect(),d=q('.dock')?.getBoundingClientRect(),low=d&&d.top>innerHeight/2?d.top:innerHeight;if(r.top<70||r.bottom>low)c.scrollIntoView({block:'center',behavior:'instant'});storeRoute('replace');
+}
 function renderGallery(){
  galSide=isChapter(galType)?'formulas':galType==='All'?galSide:'sims';
  library.innerHTML='<h1 tabindex="-1">Library</h1><div class="labTabs shorts galSides" role="group" aria-label="Library"></div><label for="gal-query" class="visually-hidden">Find a simulation or a formula</label><input id="gal-query" type="search" placeholder="Find a simulation or a formula"><div class="filters shorts"></div><div id="gal-list"></div>';

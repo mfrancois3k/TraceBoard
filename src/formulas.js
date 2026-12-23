@@ -26,7 +26,7 @@ add('precision', 'margin', '95% margin of a mean', `z = 1.96
 add('precision', 'effect-size', 'Effect size d', `mean1 = 105 ± 2
   mean2 = 100 ± 2
   sd = 10 ± 10%
-  d = (mean1 - mean2) / sd`, 'SD', { mean1: ['Mean of group 1', '', 50, 150], mean2: ['Mean of group 2', '', 50, 150], sd: ['Pooled standard deviation', '', 1, 40] }, .5,
+  d = (mean1 - mean2) / sd`, 'SD', { mean1: ['Mean of group 1', '', 50, 150], mean2: ['Mean of group 2', '', 50, 150], sd: ['Pooled SD', '', 1, 40] }, .5,
   ['Lakens 2013, Frontiers in Psychology', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3840331/'], 'Cohen standardised standardized mean difference', { usual: 'Similar SDs, more than 20 records' });
 add('precision', 'n-per-group', 'Sample size per group', `z_a = 1.96
   z_b = 0.8416
@@ -35,13 +35,13 @@ add('precision', 'n-per-group', 'Sample size per group', `z_a = 1.96
   ['Sample size estimation in epidemiologic studies', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3895825/'], 'power how many people do I need two means trial', { approx: true, usual: 'Two equal groups; t needs slightly more' });
 add('precision', 'design-effect', 'Design effect', `m = 30 ± 10%
   ICC = 5% ± 1.5%
-  deff = 1 + (m - 1) * ICC`, 'times', { m: ['Records in each area', 'records', 2, 200], ICC: ['Share of variance between areas', '', 0, 1] }, 2.45,
+  deff = 1 + (m - 1) * ICC`, 'times', { m: ['Records in each area', 'records', 2, 200], ICC: ['Share between areas', '', 0, 1] }, 2.45,
   ['Cochrane Handbook, chapter 23', 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23'], 'cluster clustering intraclass correlation variance inflation ICC', { approx: true, usual: 'Areas of similar size' });
 add('precision', 'effective-sample', 'Effective sample size', `N = 600
   m = 30 ± 10%
   ICC = 5% ± 1.5%
   deff = 1 + (m - 1) * ICC
-  n_eff = N / deff`, 'records', { N: ['Records in all', 'records', 20, 5000], m: ['Records in each area', 'records', 2, 200], ICC: ['Share of variance between areas', '', 0, 1] }, 244.8979592,
+  n_eff = N / deff`, 'records', { N: ['Records in all', 'records', 20, 5000], m: ['Records in each area', 'records', 2, 200], ICC: ['Share between areas', '', 0, 1] }, 244.8979592,
   ['Cochrane Handbook, chapter 23', 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23'], 'cluster clustering ESS intraclass correlation ICC', { approx: true, usual: 'Areas of similar size' });
 add('precision', 'se-proportion', 'Standard error of a proportion', `p = 30% ± 4.6%
   n = 100
@@ -62,7 +62,7 @@ add('precision', 'pooled-sd', 'Pooled standard deviation', `n1 = 20
 
 /* Tests and risk */
 const AHRQ = ['AHRQ Methods Guide for Medical Test Reviews', 'https://www.ncbi.nlm.nih.gov/books/NBK98249/table/appendix.t1/'], CDC = ['CDC, Principles of Epidemiology, 3.5', 'https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson3/section5.html'];
-const TEST = { Se: ['Sensitivity', '', 0, 1], Sp: ['Specificity', '', 0, 1], P: ['Share of people who have it', '', 0, 1] };
+const TEST = { Se: ['Sensitivity', '', 0, 1], Sp: ['Specificity', '', 0, 1], P: ['Share who have it', '', 0, 1] };
 add('risk', 'positive-predictive-value', 'Positive predictive value', `Se = 90% ± 3%
   Sp = 95% ± 1%
   P = 1% ± 0.2%
@@ -76,16 +76,16 @@ add('risk', 'likelihood-ratio', 'Positive likelihood ratio', `Se = 90% ± 3%
   LR = Se / (1 - Sp)`, 'times', { Se: TEST.Se, Sp: TEST.Sp }, 18, AHRQ, 'LR+ diagnostic test evidence Bayes');
 add('risk', 'risk-ratio', 'Risk ratio', `p1 = 10% ± 2%
   p2 = 20% ± 3%
-  RR = p1 / p2`, 'times', { p1: ['Risk in the exposed group', '', 0, 1], p2: ['Risk in the other group', '', 0, 1] }, .5, CDC, 'relative risk RR cohort');
+  RR = p1 / p2`, 'times', { p1: ['Risk, exposed group', '', 0, 1], p2: ['Risk, other group', '', 0, 1] }, .5, CDC, 'relative risk RR cohort');
 add('risk', 'odds-ratio', 'Odds ratio', `p1 = 10% ± 2%
   p2 = 20% ± 3%
-  OR = (p1 / (1 - p1)) / (p2 / (1 - p2))`, 'times', { p1: ['Risk in the exposed group', '', 0, 1], p2: ['Risk in the other group', '', 0, 1] }, .4444444444, CDC, 'OR case control logistic', { show: 'p1 * (1 - p2) / (p2 * (1 - p1))' });
+  OR = (p1 / (1 - p1)) / (p2 / (1 - p2))`, 'times', { p1: ['Risk, exposed group', '', 0, 1], p2: ['Risk, other group', '', 0, 1] }, .4444444444, CDC, 'OR case control logistic', { show: 'p1 * (1 - p2) / (p2 * (1 - p1))' });
 add('risk', 'number-needed-to-treat', 'Number needed to treat', `p_c = 20% ± 2%
   p_t = 10% ± 1.5%
   NNT = 1 / (p_c - p_t)`, 'people', { p_c: ['Risk without treatment', '', 0, 1], p_t: ['Risk with treatment', '', 0, 1] }, 10,
   ['BMJ Best Practice, Understanding statistics: risk', 'https://bestpractice.bmj.com/info/us/evidence/learn-ebm/understanding-statistics-risk'], 'NNT absolute risk reduction ARR benefit', { usual: 'Only when treatment lowers the risk' });
 add('risk', 'herd-immunity', 'Herd immunity threshold', `R0 = 3 ± 20%
-  H = 1 - 1 / R0`, '', { R0: ['People infected by one case', 'people', 1.1, 20] }, .6666666667,
+  H = 1 - 1 / R0`, '', { R0: ['Infected by one case', 'people', 1.1, 20] }, .6666666667,
   ['JAMA 2020, Herd immunity', 'https://jamanetwork.com/journals/jama/fullarticle/2772167'], 'vaccination epidemic basic reproduction number R0 share immune', { approx: true, usual: 'Simplest model: people mix evenly' });
 add('risk', 'doubling-time', 'Doubling time', `r = 0.1 ± 20%
   T_d = ln(2) / r`, 'days', { r: ['Growth rate', 'per day', .01, 1] }, 6.931471806,
@@ -96,7 +96,7 @@ add('risk', 'steady-prevalence', 'Steady prevalence', `I = 0.01 ± 15%
   ['Relating prevalence, incidence and duration', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5363133/'], 'incidence duration epidemiology how common', { approx: true, usual: 'Steady state, under 10%' });
 
 /* Drugs and dosing */
-const CL = ['Clearance', 'L/h', .1, 50], V = ['Volume of distribution', 'L', 3, 500], dose = ['Dose', 'mg', 10, 2000], Fa = ['Share of the dose that is absorbed', '', 0, 1], tau = ['Time between doses', 'h', 1, 48];
+const CL = ['Clearance', 'L/h', .1, 50], V = ['Volume of distribution', 'L', 3, 500], dose = ['Dose', 'mg', 10, 2000], Fa = ['Share absorbed', '', 0, 1], tau = ['Time between doses', 'h', 1, 48];
 add('drug', 'half-life', 'Half-life', `CL = 5 ± 30%
   V = 40 ± 30%
   t_half = ln(2) * V / CL`, 'h', { CL, V }, 5.545177444, ['StatPearls, Half life', 'https://www.ncbi.nlm.nih.gov/books/NBK554498/'], 'elimination pharmacokinetics PK clearance volume', { usual: 'One compartment, first order' });
@@ -127,12 +127,12 @@ add('drug', 'dose-response', 'Dose response, Hill', `E_max = 100 ± 5%
   EC50 = 20 ± 20%
   h = 1.5 ± 10%
   C = 10
-  E = E_max * C ^ h / (EC50 ^ h + C ^ h)`, '%', { E_max: ['Largest effect', '%', 10, 150], EC50: ['Level for half the effect', 'nM', 1, 200], h: ['Steepness', '', .3, 5], C: ['Drug level', 'nM', .1, 500] }, 26.1203875,
+  E = E_max * C ^ h / (EC50 ^ h + C ^ h)`, '%', { E_max: ['Largest effect', '%', 10, 150], EC50: ['Half-effect level', 'nM', 1, 200], h: ['Steepness', '', .3, 5], C: ['Drug level', 'nM', .1, 500] }, 26.1203875,
   ['Hill equation in pharmacology', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7713860/'], 'EC50 Emax sigmoid potency pharmacodynamics PD');
 add('drug', 'cheng-prusoff', 'Inhibition constant, Cheng-Prusoff', `IC50 = 100 ± 20%
   S = 10
   K_m = 5 ± 20%
-  K_i = IC50 / (1 + S / K_m)`, 'nM', { IC50: ['Level for half inhibition', 'nM', 1, 1000], S: ['Substrate level', 'µM', .1, 200], K_m: ['Michaelis constant', 'µM', .1, 100] }, 33.33333333,
+  K_i = IC50 / (1 + S / K_m)`, 'nM', { IC50: ['Half-inhibition level', 'nM', 1, 1000], S: ['Substrate level', 'µM', .1, 200], K_m: ['Michaelis constant', 'µM', .1, 100] }, 33.33333333,
   ['Journal of Medicinal Chemistry, Ki Revisited', 'https://pubs.acs.org/jmcmar/article/69/20/23055/5446491/Ki-Revisited-Principles-Pitfalls-and-Best'], 'Ki IC50 enzyme inhibitor affinity potency', { usual: 'Competitive, reversible, not tight-binding' });
 
 /* Chemistry */
@@ -144,7 +144,7 @@ add('chem', 'henderson-hasselbalch', 'pH of a buffer, Henderson-Hasselbalch', `p
 add('chem', 'beer-lambert', 'Concentration from absorbance, Beer-Lambert', `A = 0.5 ± 0.01
   eps = 5000 ± 3%
   l = 1 ± 1%
-  c = A / (eps * l) * 1e6`, 'µmol/L', { A: ['Absorbance', '', .01, 2], eps: ['Molar absorption coefficient', 'L/mol/cm', 100, 200000], l: ['Path length', 'cm', .1, 10] }, 100,
+  c = A / (eps * l) * 1e6`, 'µmol/L', { A: ['Absorbance', '', .01, 2], eps: ['Molar absorption', 'L/mol/cm', 100, 200000], l: ['Path length', 'cm', .1, 10] }, 100,
   ['IUPAC Gold Book, Beer-Lambert law', 'https://goldbook.iupac.org/terms/view/B00626'], 'spectrophotometer extinction coefficient optical density OD', { usual: 'One wavelength, dilute solution', show: 'A / (eps * l)' });
 add('chem', 'dilution', 'Dilution', `C1 = 10 ± 1%
   V1 = 5 ± 1%
@@ -199,7 +199,7 @@ add('bio', 'logistic-growth', 'Logistic growth', `N0 = 10 ± 10%
   K = 1000 ± 10%
   r = 0.5 ± 10%
   t = 10
-  N = K / (1 + (K - N0) / N0 * exp(-r * t))`, 'individuals', { N0: ['Starting number', 'individuals', 1, 500], K: ['Largest number the place can hold', 'individuals', 100, 10000], r: ['Growth rate', 'per day', .01, 2], t: ['Time', 'days', 0, 50] }, 599.8596018,
+  N = K / (1 + (K - N0) / N0 * exp(-r * t))`, 'individuals', { N0: ['Starting number', 'individuals', 1, 500], K: ['Carrying capacity', 'individuals', 100, 10000], r: ['Growth rate', 'per day', .01, 2], t: ['Time', 'days', 0, 50] }, 599.8596018,
   ['OpenStax, Calculus Volume 2, 4.4', OS + 'calculus-volume-2/pages/4-4-the-logistic-equation'], 'carrying capacity population S curve sigmoid', { usual: 'Constant growth rate and capacity' });
 add('bio', 'q10', 'Speed-up per 10 °C, Q10', `R1 = 5 ± 5%
   R2 = 10 ± 5%
@@ -214,12 +214,12 @@ add('bio', 'kleiber', 'Resting energy of a mammal, Kleiber', `M = 70 ± 10%
   ['Smil 2000, Nature', 'https://doi.org/10.1038/35001159'], 'metabolic rate allometry scaling basal metabolism BMR', { approx: true, usual: 'Adult mammals at rest; the exponent is debated' });
 add('bio', 'hardy-weinberg', 'Carriers of a gene, Hardy-Weinberg', `q = 30% ± 3%
   p = 1 - q
-  carriers = 2 * p * q`, '', { q: ['Share of the gene copies', '', 0, 1] }, .42,
+  carriers = 2 * p * q`, '', { q: ['Share of gene copies', '', 0, 1] }, .42,
   ['OpenStax, Biology 2e, 19.1', OS + 'biology-2e/pages/19-1-population-evolution'], '2pq heterozygote allele frequency genetics', { usual: 'Large population, random mating, no selection' });
 add('bio', 'qpcr', 'Gene activity from qPCR', `dCt_treated = 5 ± 0.2
   dCt_control = 7 ± 0.2
   ddCt = dCt_treated - dCt_control
-  fold = 2 ^ (-ddCt)`, 'times', { dCt_treated: ['Treated, target minus reference', 'cycles', -5, 20], dCt_control: ['Control, target minus reference', 'cycles', -5, 20] }, 4,
+  fold = 2 ^ (-ddCt)`, 'times', { dCt_treated: ['Extra cycles, treated', 'cycles', -5, 20], dCt_control: ['Extra cycles, control', 'cycles', -5, 20] }, 4,
   ['Livak and Schmittgen 2001, Methods', 'https://www.gene-quantification.de/livak-2001.pdf'], 'fold change delta delta Ct Livak gene expression RT-PCR', { approx: true, usual: 'Both copies double each cycle' });
 add('bio', 'species-area', 'Species on an island', `c = 10 ± 20%
   A = 100
@@ -234,7 +234,7 @@ add('phys', 'density', 'Density', `m = 250 ± 1
   ['OpenStax, University Physics 1, 14.1', OS + 'university-physics-volume-1/pages/14-1-fluids-density-and-pressure'], 'mass volume material rho');
 add('phys', 'pendulum-g', 'Gravity from a pendulum', `L = 1 ± 0.002
   T = 2.006 ± 0.005
-  g = 4 * pi ^ 2 * L / T ^ 2`, 'm/s²', { L: ['Length', 'm', .1, 5], T: ['Time of one swing, there and back', 's', .5, 5] }, 9.810652192,
+  g = 4 * pi ^ 2 * L / T ^ 2`, 'm/s²', { L: ['Length', 'm', .1, 5], T: ['Time of a full swing', 's', .5, 5] }, 9.810652192,
   ['OpenStax, University Physics 1, 15.4', OS + 'university-physics-volume-1/pages/15-4-pendulums'], 'acceleration due to gravity period swing', { approx: true, usual: 'Swings under 15°' });
 add('phys', 'electric-power', 'Electrical power', `V = 12 ± 0.2
   I = 2 ± 0.05
@@ -309,16 +309,17 @@ function read(text) {
 }
 const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eps: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', omega: 'ω' }, NS = 'http://www.w3.org/1998/Math/MathML';
 const el = (tag, ...kids) => { const n = document.createElementNS(NS, tag); n.append(...kids); return n; }, op = t => el('mo', t), tall = t => t.op === '/' || (t.op !== '^' && t.a.some(tall));
-/* Brackets grow with what they hold. This is done here because most devices have no font with growing brackets. */
-const held = (...kids) => { const big = kids.pop(), n = el('mrow', op('('), ...kids, op(')')); if (big) for (const b of [n.firstChild, n.lastChild]) { b.setAttribute('stretchy', 'false'); b.setAttribute('class', 'tall'); } return n; };
+/* Brackets grow around a fraction and keep their size around a line of text. The page brings its own font for this, src/fonts. */
+const held = (...kids) => { const big = kids.pop(), n = el('mrow', op('('), ...kids, op(')')); if (!big) for (const b of [n.firstChild, n.lastChild]) b.setAttribute('stretchy', 'false'); return n; };
 const word = t => { const n = el('mi', t); if (t.length > 1) n.setAttribute('mathvariant', 'normal'); return n; };
 /* rho_s is ρ with a small s; EC50 and C0 carry their digits below the line; dH is ΔH; half_life is two words. */
-function letters(name) {
+function parts(name) {
   let [base, ...low] = name.split('_'); const m = /^(\p{L}+?)(\d+)$/u.exec(base); if (m && !low.length) { base = m[1]; low = [m[2]]; }
   const deltas = /^d+(?=\p{Lu})/u.exec(base)?.[0].length || 0; base = 'Δ'.repeat(deltas) + (GREEK[base] || base.slice(deltas));
-    if (low.length && base.length > 3 && !/^\d+$/.test(low[0])) return word([base, ...low].join('\u00a0'));
-  return low.length ? el('msub', word(base), /^\d+$/.test(low[0]) ? el('mn', low[0]) : word(low.join(' '))) : word(base);
+    if (low.length && base.length > 3 && !/^\d+$/.test(low[0])) return [[base, ...low].join('\u00a0'), ''];
+  return [base, low.join(' ')];
 }
+function letters(name) { const [base, low] = parts(name); return low ? el('msub', word(base), /^\d+$/.test(low) ? el('mn', low) : word(low)) : word(base); }
 /* A name of several letters next to another factor needs a visible times sign, or the two read as words. */
 const wordy = t => t.op === 'name' && !/^(d+\p{Lu}\p{L}?|\p{L}|[a-z]+(?<=^(?:alpha|beta|gamma|delta|eps|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega)))\d*(_.*)?$/u.test(t.v);
 const TIGHT = { '+': 1, '-': 1, neg: 1, '*': 2, '/': 5, '^': 3, num: 5, name: 5, call: 4 };
@@ -339,8 +340,27 @@ function draw(t) {
   const m = /^(log)(\d+)$/.exec(t.v), f = m ? el('msub', word(m[1]), el('mn', m[2])) : word(t.v);
   return el('mrow', f, held(...t.a.flatMap((x, i) => i ? [op(','), draw(x)] : [draw(x)]), t.a.some(tall)));
 }
-/* An expression, or a whole "name = expression" line. */
-function math(text) { const at = text.indexOf('='), n = el('math'); n.setAttribute('displaystyle', 'true'); n.setAttribute('class', 'formula'); if (at > 0) n.append(letters(text.slice(0, at).trim()), op('=')); n.append(draw(read(text.slice(at + 1)))); return n; }
+/* An expression, or a whole "name = expression" line. Broken, it takes less width: at 1 the name has its own line, at 2 a long sum has one line for each part. */
+const space = w => { const n = el('mspace'); n.setAttribute('width', w); return n; }, lines = (...rows) => el('mtable', ...rows.map(r => el('mtr', el('mtd', ...r)))), size = t => 1 + t.a.reduce((n, q) => n + size(q), 0);
+const stack = t => { t = pull(t); if ((t.op === '+' || t.op === '-') && size(t) > 8) return lines([stack(t.a[0])], [op(t.op === '-' ? '−' : '+'), space('.25em'), t.op === '-' && TIGHT[t.a[1].op] < 2 ? held(draw(t.a[1]), tall(t.a[1])) : draw(t.a[1])]); if (t.op === '/') return el('mfrac', stack(t.a[0]), stack(t.a[1])); return t.op === 'call' && t.v === 'sqrt' ? el('msqrt', stack(t.a[0])) : draw(t); };
+function math(text, broken = 0) {
+  const at = text.indexOf('='), n = el('math'), tree = read(text.slice(at + 1)), body = broken > 1 ? stack(tree) : draw(tree), name = at > 0 ? [letters(text.slice(0, at).trim()), op('=')] : [];
+  n.setAttribute('displaystyle', 'true'); n.setAttribute('class', 'formula'); if (broken && at > 0) n.append(lines(name, [body])); else n.append(...name, body); return n;
+}
+const ready = window.document?.fonts?.load('16px "Traceboard Math"').catch(() => {}) || Promise.resolve();
+ready.then(() => { ready.done = true; });
+/* Sets formulas in their places, each { host, text, W, H, max }, as large as fits: first smaller, then on more lines. Without a formula that can be read, false. */
+function fit(items) {
+  const EASY = 12.5, LEAST = 11, set = (q, l, s) => { q.host.replaceChildren(q.m = math(q.text, l)); q.size = s; q.m.style.fontSize = s + 'px'; };
+  let todo = items.filter(q => { try { read(q.text.slice(q.text.indexOf('=') + 1)); q.best = null; return true; } catch { q.host.textContent = q.text; return false; } });
+  for (const l of [0, 1, 2]) {
+    for (const q of todo) set(q, l, q.max);
+    for (let i = 0; i < 6; i++) { for (const q of todo) { const r = q.m.getBoundingClientRect(), z = q.host.offsetWidth ? q.host.getBoundingClientRect().width / q.host.offsetWidth || 1 : 1; q.k = Math.min(q.W * z / r.width, q.H * z / r.height); } for (const q of todo) if (q.k < 1) { q.size *= Math.min(.99, q.k); q.m.style.fontSize = q.size + 'px'; } }
+    for (const q of todo) if (!q.best || q.size > 1.05 * q.best[1]) q.best = [l, q.size]; todo = todo.filter(q => q.best[1] < EASY);
+  }
+  for (const q of items) if (q.best) { if (q.best[1] < LEAST) q.host.textContent = q.text; else if (q.size !== q.best[1]) set(q, ...q.best); }
+  return items.every(q => q.best?.[1] >= LEAST);
+}
 /* What a card shows: the answer and the last line, without the factors that only change units. */
 const face = e => `${e.answer} = ${e.show || e.lines.split('\n').pop().split(' = ')[1]}`;
 /* Where a formula holds, in the same words on its page, in Methods and in the search. */
@@ -359,5 +379,5 @@ function noteLine(host) {
     const b = tag('button', 'formulaMore', e.approx ? 'Approximate' : 'Limits'); b.type = 'button'; b.setAttribute('aria-label', e.approx ? 'Approximate: limits and source' : 'Limits and source'); b.setAttribute('aria-haspopup', 'dialog'); b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>'); b.addEventListener('click', () => tell(e, b)); line.replaceChildren(b);
   };
 }
-return { CHAPTERS, LIST, math, face, read, note, noteLine };
+return { CHAPTERS, LIST, math, parts, fit, ready, face, read, note, noteLine };
 })();
