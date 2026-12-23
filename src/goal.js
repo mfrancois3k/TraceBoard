@@ -3,8 +3,8 @@
 /* Touch the answer: drag or type the big number and the page finds the setting that gives it. One control moves at a time; the others stay as they are. */
 const { amount, exactly, inWords, tidy } = window.TraceSims.fn, el = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /* The control that most naturally answers for the number, in every simulation whose answer is exact. */
-const FIRST = { pvalue: 't', belief: 'k', groups: 'd', manytests: 'a', distributions: 'hi', birthday: 'n', epidemic: 'r', predators: 'a', dose: 'D', enzyme: 'S', spring: 'c', throw: 'v', orbit: 'v', equation: 'a', fourier: 'n', matrix: 'a', taylor: 'n', saving: 'm', prices: 'mu', queue: 'l' };
-const SIG = { equation: 4, taylor: 2 }, PLACES = { pvalue: 4, distributions: 2 };
+const FIRST = { pvalue: 't', belief: 'k', groups: 'd', manytests: 'a', distributions: 'hi', birthday: 'n', epidemic: 'r', predators: 'a', dose: 'D', enzyme: 'S', spring: 'c', throw: 'v', orbit: 'v', equation: 'a', fourier: 'n', matrix: 'a', taylor: 'n', saving: 'm', prices: 'mu', queue: 'l', formula: 'first' };
+const SIG = { equation: 4, taylor: 2, formula: 3 }, PLACES = { pvalue: 4, distributions: 2 };
 const num3 = x => x.toFixed(3).replace('-', '−'), whole = window.TraceSims.fn.whole, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const plain = x => { const t = String(+x.toPrecision(14)); return t.includes('e') ? x.toFixed(16).replace(/\.?0+$/, '') : t; };
 
