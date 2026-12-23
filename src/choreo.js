@@ -21,7 +21,8 @@ function run(key,build){
  return true;
 }
 /* Text below the fold waits, climbs in when the reader reaches it, and steps back out when they scroll away again. */
-const below=e=>e.getBoundingClientRect().top>innerHeight*.94, near=els=>[].concat(els).filter(shown).filter(e=>!below(e));
+let gapNow=0,gapRun=null;/* room held open for a fading picture does not count as below the fold */
+const below=e=>e.getBoundingClientRect().top-gapNow>innerHeight*.94, near=els=>[].concat(els).filter(shown).filter(e=>!below(e));
 function reveal(els){
  stop('reveal');const S=window.ScrollTrigger;if(!allowed()||!S)return;const v=[].concat(els).filter(shown).filter(below);if(!v.length)return;
  const ctx=gs.context(()=>{});live.set('reveal',ctx);
@@ -100,8 +101,8 @@ function home(host,header,nav){
  run('home',tl=>{
   if(!greeted)rise(tl,[q('.brand strong',header),q('.brand small',header),q('.stylePick',header),q('.tb-search',header)],0,{y:-14,d:.8,s:.06});
   type(tl,q('.heroCopy h1',land),.18,{dir:way});type(tl,q('.heroCopy .tc-view',land),.36,{dir:way});rise(tl,q('.heroCopy button',land),.55,{y:18*way});
-  all('.heroArt .tc-tile',land).forEach((t,i)=>{tl.fromTo(t,{clipPath:'inset(0% 100% 0% 0% round 12px)'},{clipPath:'inset(0% 0% 0% 0% round 12px)',duration:1.05,ease:MOVE},.32+i*.13);tl.fromTo(q('img',t),{scale:1.16},{scale:1,duration:1.35,ease:OUT},.4+i*.13);rise(tl,q('span',t),.85+i*.13,{y:12,d:.6})});
-  rise(tl,q('.heroArt .pager',land),.95,{y:12});
+  all('.heroArt .tc-tile',land).forEach((t,i)=>{tl.fromTo(t,{opacity:0},{opacity:1,duration:.42,ease:'power1.out'},i*.04);tl.fromTo(q('img',t),{scale:1.08},{scale:1,duration:1.2,ease:OUT},i*.04)});
+  rise(tl,q('.heroArt .pager',land),.2,{y:12});
   const near1=near(shelf);near1.filter(e=>e.tagName==='H2').forEach(h=>type(tl,h,.7,{dir:way}));rise(tl,near1.filter(e=>e.tagName!=='H2'),.78,{y:34*way,d:.95,s:.1});
   if(!greeted)rise(tl,all('button',nav),.7,{y:16,d:.7,s:.07});
  });greeted=true;reveal(shelf);
@@ -171,17 +172,17 @@ function ink(host){
 /* Pattern: shared element. The thumbnail that was pressed becomes the chart. */
 let flight=null;
 function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.toDataURL?img.toDataURL():img.currentSrc||img.src,b,at:performance.now()}}
-function land(target,fit=false){
+function land(target){
  const f=flight;flight=null;if(!f||performance.now()-f.at>400||!allowed()||!shown(target))return false;
  /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
- const o=target.getBoundingClientRect(),k=fit?Math.min(o.width/f.b.width,o.height/f.b.height):o.width/f.b.width,b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(fit?(o.height-k*f.b.height)/2:0),width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
+ const drawn=all('canvas',target).filter(e=>shown(e)&&e.offsetWidth>60).sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0]||target,o=drawn.getBoundingClientRect(),k=Math.min(o.width/f.b.width,o.height/f.b.height),b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(o.height-k*f.b.height)/2,width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
  const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.75,ease:MOVE},0).to(g,{opacity:0,duration:.35,ease:'power1.in'},.42).call(()=>g.remove(),[],.78)});
  if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
 }
 /* Pattern: exit before entrance. A still of the old screen lifts away while the new one arrives. */
 function leave(el,here,next){
- crossed=true;
+ crossed=greeted=true;
  way=(DEPTH[next]??1)<(DEPTH[here]??1)?-1:1;
  if(!allowed()||!shown(el))return;
  document.querySelector('.tc-ghost')?.remove();
@@ -273,7 +274,7 @@ function theme(apply,from){
  const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
  const root=document.documentElement;root.classList.add('tc-theming');
  const vt=document.startViewTransition(apply);
- vt.ready.then(()=>root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+far+'px at '+x+'px '+y+'px)']},{duration:T.theme*1000,easing:'cubic-bezier(.65,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+ vt.ready.then(()=>root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+far+'px at '+x+'px '+y+'px)']},{duration:T.theme*1000,easing:'cubic-bezier(.3,.5,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
  vt.finished.finally(()=>root.classList.remove('tc-theming'));
 }
 reduce.addEventListener('change',()=>{if(reduce.matches)stop()});
@@ -286,15 +287,18 @@ function grow(el,a){
 }
 /* The old panel stays as a still and fades while the new one is drawn across it, so the box is never empty. */
 function hold(host,panel){
+ const was=gapRun;gapRun=null;gapNow=0;was?.cancel();
  all('[data-hold]',host).forEach(e=>e.remove());const p=panel||all('.labPanel',host).find(shown);if(!p||!allowed())return;
  if(getComputedStyle(host).position==='static')host.style.position='relative';const h=host.getBoundingClientRect(),b=p.getBoundingClientRect(),g=p.cloneNode(true),from=all('canvas',p);
+ /* What is below slides up while the old picture fades, instead of cutting it off. */
+ requestAnimationFrame(()=>{const gap=b.bottom-h.top-(p.isConnected?host.getBoundingClientRect().height:h.height);if(gap>2&&root.isConnected){gapNow=gap;const run=gapRun=host.animate([{marginBottom:gap+'px'},{marginBottom:gap+'px',offset:.35},{marginBottom:getComputedStyle(host).marginBottom}],{duration:700,easing:'cubic-bezier(.65,0,.2,1)'});const done=()=>{if(gapRun!==run)return;gapRun=null;gapNow=0;window.ScrollTrigger?.refresh()};run.finished.then(done,done)}});
  all('canvas',g).forEach((c,i)=>{const o=from[i];c.width=o.width;c.height=o.height;if(o.width&&o.height)c.getContext('2d').drawImage(o,0,0)});const scene=p.closest('.scene'),root=scene&&scene!==host&&host.contains(scene)?scene.cloneNode(false):g;/* its ids stay when it needs its scene's own rules; the live one always comes first in the page */
  if(root===g){all('[id]',g).forEach(e=>e.removeAttribute('id'));g.removeAttribute('id')}else{root.hidden=false;root.style.display='contents';root.append(g)}root.dataset.hold='';all('[name]',g).forEach(e=>e.removeAttribute('name'));
  g.className+=' tc-hold';g.setAttribute('aria-hidden','true');g.inert=true;Object.assign(g.style,{left:b.left-h.left-host.clientLeft+'px',top:b.top-h.top-host.clientTop+'px',width:b.width+'px',height:b.height+'px'});host.append(root);
  g.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:620,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>root.remove(),()=>root.remove());
 }
 function lab(host,dir,first){
- const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart,true);
+ const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart);
  run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
   const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.4);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
   rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
