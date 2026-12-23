@@ -100,7 +100,7 @@ function home(host,header,nav){
  const shelf=[...all('.homeShelf h2,.homeShelf .figurehead button,.tc-ask,.homeSide > .sheet',land)];
  run('home',tl=>{
   if(!greeted)rise(tl,[q('.brand strong',header),q('.brand small',header),q('.stylePick',header),q('.tb-search',header)],0,{y:-14,d:.8,s:.06});
-  type(tl,q('.heroCopy h1',land),.18,{dir:way});type(tl,q('.heroCopy .tc-view',land),.36,{dir:way});rise(tl,q('.heroCopy button',land),.55,{y:18*way});
+  type(tl,q('.heroCopy h1',land),.18,{dir:way});type(tl,q('.heroCopy .tc-view',land),.36,{dir:way});rise(tl,all('.heroCopy button',land),.55,{y:18*way,s:.06});
   all('.heroArt .tc-tile',land).forEach((t,i)=>{tl.fromTo(t,{opacity:0},{opacity:1,duration:.42,ease:'power1.out'},i*.04);tl.fromTo(q('img',t),{scale:1.08},{scale:1,duration:1.2,ease:OUT},i*.04)});
   rise(tl,q('.heroArt .pager',land),.2,{y:12});
   const near1=near(shelf);near1.filter(e=>e.tagName==='H2').forEach(h=>type(tl,h,.7,{dir:way}));rise(tl,near1.filter(e=>e.tagName!=='H2'),.78,{y:34*way,d:.95,s:.1});

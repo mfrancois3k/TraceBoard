@@ -8,12 +8,17 @@ function chartTile(f,label=tileNames[f.key]){
  b.dataset.chart=f.key;im.style.objectPosition=(f.type==='Matrix'?0:50)+'% '+tileFocus[f.key]+'%';b.setAttribute('aria-label','Open '+f.title+', '+names[f.id]);b.append(pic,node('span','',label));return b;
 }
 function chartTiles(id){const fs=shapes.filter(f=>f.id===id),g=node('div','tc-tiles');g.dataset.n=fs.length;g.append(...fs.map(f=>chartTile(f)));return g}
+/* A file from Home goes to the tool that can read it: groups to the Lab, x and y to a curve. */
+function uploaded(kind,text,ready){
+ if(kind==='groups'){route('lab');lab2.show('data');ready?lab2.tools.data.load(text,'Your data'):lab2.tools.data.ask(text);return}
+ openSim('equation');sims.fit(text);
+}
 function renderHome(){
  const picks=[...recent,...order.filter(k=>!recent.includes(k))],title=node('h1'),head=()=>homeIndex<recent.length?'Recent workbench':recent.length?'Workbench':'Start here';homeIndex%=picks.length;
  land.innerHTML='<div class="homeGrid"><section class="homeMain"></section></div>';
  const column=q('.homeMain',land);
- const hero=node('section','hero sheet'),copy=node('div','heroCopy'),art=node('div','heroArt'),stage=node('div','tc-stage'),name=node('p','tc-view'),go=button('',()=>open(picks[homeIndex]),'primary');
- copy.append(title,name,go);stage.onclick=e=>{if(!e.target.closest('button'))open(picks[homeIndex])};art.append(stage);
+ const hero=node('section','hero sheet'),copy=node('div','heroCopy'),art=node('div','heroArt'),stage=node('div','tc-stage'),name=node('p','tc-view'),go=button('',()=>open(picks[homeIndex]),'heroOpen'),up=button('',()=>window.TraceLab.upload(uploaded),'primary heroUpload');up.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+HOMEICONS.data+'</svg>';up.append(node('span','','Upload data'));
+ copy.append(title,name,up,go);stage.onclick=e=>{if(!e.target.closest('button'))open(picks[homeIndex])};art.append(stage);
  const show=()=>{const id=picks[homeIndex];name.textContent=names[id];if(title.textContent!==head())title.textContent=head();go.textContent='Open '+names[id];stage.replaceChildren(chartTiles(id))};show();
  if(picks.length>1){
   const at=node('small'),pager=node('div','pager'),turn=d=>{choreo?.stop('home');q('.tc-old',art)?.remove();const old=stage.cloneNode(true);old.classList.add('tc-old');old.inert=true;old.setAttribute('aria-hidden','true');art.prepend(old);homeIndex=(homeIndex+picks.length+d)%picks.length;show();at.textContent=(homeIndex+1)+' / '+picks.length;if(choreo)choreo.slide(copy,stage,d,old);else old.remove()};
