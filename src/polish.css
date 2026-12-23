@@ -401,7 +401,7 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
  .simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.5rem;letter-spacing:-.02em}}
 /* The equation fills its panel: the matrices on one line, their number below them. */
 @media(min-width:1000px) and (min-height:640px){
- .tb-precision-active #tb-native #shape .eq:not([hidden]){--s:min(11.5dvh,6.9vw,116px);min-height:max(var(--tc-pair,0px),min(100dvh - 420px,640px));gap:min(3.4dvh,36px) min(1.5vw,24px)}
+ .tb-precision-active #tb-native #shape .eq:not([hidden]){--s:min(11.5dvh,6.9vw,12.5vw - 63px,116px);min-height:max(var(--tc-pair,0px),min(100dvh - 420px,640px));gap:min(3.4dvh,36px) min(1.5vw,24px)}
  .tb-precision-active #shape .mat .cells{grid-template-columns:repeat(2,var(--s))!important;font-size:calc(var(--s)*.25)!important;gap:3px}.tb-precision-active #shape .mat .cells i{height:var(--s)!important}
  #shape .eq .op{font-size:28px}#shape .mat small .f{font-size:21px}
  .tb-precision-active #shape .eq .read{flex-basis:100%;justify-items:center;margin:0}.tb-precision-active #shape .eq .read>*{justify-self:center!important}.tb-precision-active #shape .eq .read small{font-size:1rem}.tb-precision-active #shape .eq .read :is(.big,.tc-reel){font-size:clamp(3rem,8.4dvh,5rem)}
