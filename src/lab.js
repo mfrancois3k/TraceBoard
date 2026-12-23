@@ -294,9 +294,9 @@ const Rates = {
   moments({ w, z }) { let n = 0, m = 0, a = 0, b = 0, c = 0; w.forEach((q, i) => { n += q; m += z[i]; }); m /= n; w.forEach((q, i) => { if (!q) return; const e = z[i] / q - m; a += q * e * e; b += q * e ** 3; c += q * e ** 4; }); return [m, a / n, b / n, c / n, n]; },
   plan(L, miss, P) { const alpha = P.alpha ?? .05, W = this.left(L, miss), arms = [P.p1, P.p2].map(p => this.spread(W, p, P.icc)), M = arms.map(q => this.moments(q)).sort((x, y) => y[0] - x[0]); let T;
     const close = n => { n *= M[0][4]; const F = window.TraceSims.fn, [x, y] = M, sd = Math.sqrt((x[1] + y[1]) / n), far = (x[0] - y[0]) / sd, lean = (x[2] - y[2]) / n / n / sd ** 3, wide = (x[3] - x[1] ** 2 + y[3] - y[1] ** 2) / n ** 3 / sd ** 4; return n <= 1.01 ? 0 : F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - F.tq(1 - alpha / 2, 2 * n - 2)) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))); };
-    // With a baseline that explains the share r2 of the variance of area rates: the regression of Study.balance, and the skewness that is left, where a gain counts in full from sixteen areas on.
-    const r2 = P.r2 || 0, helped = n => { n *= M[0][4]; const F = window.TraceSims.fn, [x, y] = M, u = 1 - r2, sd = Math.sqrt((x[1] + y[1]) / n), far = (x[0] - y[0]) / sd / Math.sqrt(u), lean = (x[2] - y[2]) / n / n / sd ** 3 * u ** 1.5, wide = (x[3] - x[1] ** 2 + y[3] - y[1] ** 2) / n ** 3 / sd ** 4 * u * u, v = 2 * n - 3; if (v < .99) return 0; const c = F.tq(1 - alpha / 2, v), up = F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - c) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))) - F.ncdf(far - c); return clamp(Study.balance(2 * n).reduce((s, q) => s + F.ncpow(far * Math.sqrt(q), v, alpha), 0) / 6 + (up > 0 ? up * clamp((2 * n - 8) / 8, 0, 1) : up), 0, 1); };
-    if (r2) return { close: helped, power: helped, helped: true, share: Math.sqrt(r2 * 2 * (M[0][1] + M[1][1])) / (Math.sqrt(M[0][1]) + Math.sqrt(M[1][1])), sds: [P.p1, P.p2].map(p => Math.sqrt(M[Math.abs(M[0][0] - p) < Math.abs(M[1][0] - p) ? 0 : 1][1])) };
+    // A baseline explains the share r2 of the variance of area rates in each arm. The arms share one slope, so where their rates spread differently (one rare, one not) it takes away a little less. Beyond 300 areas: the regression of Study.balance, and the skewness that is left.
+    const r2 = P.r2 || 0, both = r2 * (Math.sqrt(M[0][1]) + Math.sqrt(M[1][1])) ** 2 / 2 / (M[0][1] + M[1][1]), helped = n => { n *= M[0][4]; const F = window.TraceSims.fn, [x, y] = M, u = 1 - both, sd = Math.sqrt((x[1] + y[1]) / n), far = (x[0] - y[0]) / sd / Math.sqrt(u), lean = (x[2] - y[2]) / n / n / sd ** 3 * u ** 1.5, wide = (x[3] - x[1] ** 2 + y[3] - y[1] ** 2) / n ** 3 / sd ** 4 * u * u, v = 2 * n - 3; if (v < .99) return 0; const c = F.tq(1 - alpha / 2, v), up = F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - c) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))) - F.ncdf(far - c); return clamp(Study.balance(2 * n).reduce((s, q) => s + F.ncpow(far * Math.sqrt(q), v, alpha), 0) / 6 + (up > 0 ? up * clamp((2 * n - 8) / 8, 0, 1) : up), 0, 1); };
+    if (r2) { const sds = arms.map(q => Math.sqrt(this.moments(q)[1])), share = Math.sqrt(r2); return { close: helped, power: n => 2 * n > this.most ? helped(n) : this.based(n, T ||= arms.map(q => this.table(q)), alpha, [P.p1, P.p2], sds, share), helped: true, share, sds }; }
     return { close, power: n => 2 * n > this.most ? close(n) : this.lattice(n, T ||= arms.map(q => this.table(q)), alpha) }; },
   // Both arms inside each area: an area that is high in one arm is as high in the other. Areas are laid out on the same lattice (their rate, size, losses and counts), and their differences, in order, make the table that studies draw from.
   spot: (R, i) => { let a = 1; for (let k = 0; k <= i; k++) a = a * 8087 % R; const b = (i + 1) * Rates.turn % R; return t => ((t * a + b) % R + .5) / R; },
@@ -312,6 +312,12 @@ const Rates = {
     D.sort((x, y) => x - y); const T = new Float64Array(R).fill(NaN); T.set(D); const m = D.reduce((x, y) => x + y, 0) / D.length, [v, k3, k4] = [2, 3, 4].map(k => D.reduce((x, y) => x + (y - m) ** k, 0) / D.length), close = n => { n *= D.length / R; if (n <= 1.01) return 0; const sd = Math.sqrt(v / n), far = Math.abs(m) / sd, lean = Math.sign(m) * k3 / n / n / sd ** 3, wide = (k4 - v * v) / n ** 3 / sd ** 4; return F.ncdf((far * (1 + 3 / 8 * wide) - lean / 2 - F.tq(1 - alpha / 2, n - 1)) / Math.sqrt(Math.max(.05, 1 - far * lean + far * far / 4 * wide))); };
     return { close, slack: wide0, power: n => n > this.most ? close(n) : this.single(n, T, alpha) }; },
   single(n, T, alpha) { const F = window.TraceSims.fn, R = this.n, N = new Uint16Array(R), S = new Float64Array(R), Q = new Float64Array(R), bar = []; let a = 1, hit = 0; for (let i = 0; i < n; i++) { a = a * this.step % R; for (let k = 0, j = i * this.turn % R; k < R; k++) { const x = T[j]; if (x === x) { S[k] += x; Q[k] += x * x; N[k]++; } j += a; if (j >= R) j -= R; } } for (let k = 0; k < R; k++) { const c = N[k]; if (c > 1 && (S[k] / c) ** 2 > (bar[c] ??= F.tq(1 - alpha / 2, c - 1) ** 2) * Math.max(0, Q[k] - S[k] ** 2 / c) / (c - 1) / c + 1e-12) hit++; } return hit / R; },
+  // The normal distribution at R evenly spread points: Newton's steps, each from the point before.
+  normal(R) { const F = window.TraceSims.fn, G = new Float64Array(R); let x = 0; for (let t = R >> 1; t < R; t++) { for (let i = 0; i < 20; i++) { const d = ((t + .5) / R - F.ncdf(x)) * Math.sqrt(2 * Math.PI) * Math.exp(x * x / 2); x += d; if (Math.abs(d) < 1e-12) break; } G[t] = x; G[R - 1 - t] = -x; } return G; },
+  // The same lattice with a baseline for every area, which follows its rate as far as `share` says and is chance beyond that; the test is the regression on arm and baseline.
+  based(n, T, alpha, p, sds, share) { const F = window.TraceSims.fn, R = this.n, own = Math.sqrt(1 - share * share), G = this.bell ||= this.normal(R), sums = () => [0, 1].map(() => new Float64Array(R)), [S, Q, B, C, D, N] = Array.from({ length: 6 }, sums), bar = []; let a = 1, hit = 0;
+    for (let i = 0; i < 2 * n; i++) { const g = i % 2, t = T[g], s = S[g], q = Q[g], b = B[g], c = C[g], d = D[g], m = N[g], w = share / sds[g], o = p[g]; a = a * this.step % R; const e = a; let j = 2 * i * this.turn % R, l = (2 * i + 1) * this.turn % R; a = a * this.step % R; for (let k = 0; k < R; k++) { const x = t[j]; if (x >= 0) { const y = x - o, z = w * y + own * G[l]; s[k] += y; q[k] += y * y; b[k] += z; c[k] += z * z; d[k] += y * z; m[k]++; } j += e; if (j >= R) j -= R; l += a; if (l >= R) l -= R; } }
+    for (let k = 0; k < R; k++) { const u = N[0][k], v = N[1][k], f = u + v - 3; if (!u || !v || f < 1) continue; const over = (A, X, Y) => A[0][k] - X[0][k] * Y[0][k] / u + A[1][k] - X[1][k] * Y[1][k] / v, Z = over(C, B, B); if (!(Z > 0)) continue; const slope = over(D, S, B) / Z, gap = B[0][k] / u - B[1][k] / v, rest = Math.max(0, over(Q, S, S) - slope * slope * Z); if ((p[0] - p[1] + S[0][k] / u - S[1][k] / v - slope * gap) ** 2 > (bar[f] ??= F.tq(1 - alpha / 2, f) ** 2) * rest / f * (1 / u + 1 / v + gap * gap / Z) + 1e-12) hit++; } return hit / R; },
   lattice(n, T, alpha) { const F = window.TraceSims.fn, R = this.n, S = [0, 1].map(() => new Float64Array(R)), Q = [0, 1].map(() => new Float64Array(R)), N = [0, 1].map(() => new Uint16Array(R)), bar = []; let a = 1, hit = 0; for (let i = 0; i < 2 * n; i++) { a = a * this.step % R; const g = i % 2, t = T[g], s = S[g], q = Q[g], m = N[g]; for (let k = 0, j = i * this.turn % R; k < R; k++) { const x = t[j]; if (x >= 0) { s[k] += x; q[k] += x * x; m[k]++; } j += a; if (j >= R) j -= R; } }
     for (let k = 0; k < R; k++) { const u = N[0][k], v = N[1][k], f = u + v - 2; if (!u || !v || f < 1) continue; const w = Math.max(0, Q[0][k] - S[0][k] ** 2 / u + Q[1][k] - S[1][k] ** 2 / v); if ((S[0][k] / u - S[1][k] / v) ** 2 > (bar[f] ??= F.tq(1 - alpha / 2, f) ** 2) * w / f * (1 / u + 1 / v) + 1e-12) hit++; } return hit / R; }
 };
@@ -339,7 +345,7 @@ const Study = {
     const at = [...new Set([.35, .5, .7, 1, 1.4, 2, 2.8].map(f => Math.max(low, step * Math.round(need * f / step))))]; let bend; const near = K => yes.close(K / side * (1 - gone)), follow = K => { bend ??= [...new Set([low, ...at])].map(k => [Math.log(k), power(k) - near(k)]); const x = Math.log(K), i = bend.findIndex(q => q[0] >= x), [a, b] = i < 0 ? [bend.at(-1), bend.at(-1)] : [bend[Math.max(0, i - 1)], bend[i]]; return clamp(near(K) + (b[0] > a[0] ? lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])) : b[1]), 0, 1); };
     // Between two sizes that can be recruited the curve runs straight, so it passes through every one of them.
     const curve = yes ? follow : gone || empty > 1e-4 || r2 ? K => { const a = low + step * Math.floor((K - low) / step + 1e-9), t = (K - a) / step, y = power(a); return t > 1e-9 ? lerp(y, power(a + step), t) : y; } : chance;
-    return { L, at, from, slack: yes?.slack, base: yes?.helped && yes, exact: !!yes && !yes.helped && need <= Rates.most, span: [Math.min(...whole), Math.max(...whole)], cv: Math.sqrt(whole.reduce((s, x) => s + (x - mean) ** 2, 0) / L.length) / mean, h, mean, mu, empty, gone, miss, tau, r2, idle: K => r2 > 0 && kind === 'within' && keep(kept(K)) === 1, wide: wide > 1e-12 ? wide : 0, loss: gone > 0 || miss > 0, stay: K => side * stay(K / side), kept, power, curve, need, step, low, capped: need >= 2e5 };
+    return { L, at, from, slack: yes?.slack, base: yes?.helped && yes, exact: !!yes && need <= Rates.most, span: [Math.min(...whole), Math.max(...whole)], cv: Math.sqrt(whole.reduce((s, x) => s + (x - mean) ** 2, 0) / L.length) / mean, h, mean, mu, empty, gone, miss, tau, r2, idle: K => r2 > 0 && kind === 'within' && keep(kept(K)) === 1, wide: wide > 1e-12 ? wide : 0, loss: gone > 0 || miss > 0, stay: K => side * stay(K / side), kept, power, curve, need, step, low, capped: need >= 2e5 };
   },
   // A baseline that explains the share r2 of the variance. Whole areas: the arms differ in baseline by chance, which costs some of the information; six equally likely cases. Both arms in an area: the slope comes from the f degrees of freedom among records of the same area and arm, and with fewer than 10 a plan does not count on it.
   balance: k => [1, 3, 5, 7, 9, 11].map(i => 1 / (1 + window.TraceSims.fn.tq(.5 + i / 24, k - 2) ** 2 / (k - 2))),
@@ -348,7 +354,7 @@ const Study = {
   adjusted(rng, P, S, K, crit) {
     const two = P.kind === 'within', yes = P.kind === 'rate', a = Math.sqrt(P.icc), b = Math.sqrt(1 - P.icc), known = Math.sqrt(S.r2), rest = Math.sqrt(1 - S.r2), N = S.stay(K), A = []; let zz = 0, zy = 0;
     const read = (size, z0, y0) => { let m = 0, z = 0, y = 0, q = 0, c = 0; for (let j = 0; j < size; j++) if (!S.miss || rng.uniform() >= S.miss) { const u = z0 + b * rng.normal(), v = y0 + known * u + rest * b * rng.normal(); m++; z += u; y += v; q += u * u; c += u * v; } if (!m) return null; zz += q - z * z / m; zy += c - z * y / m; return [z / m, y / m]; };
-    for (let i = 0; i < N; i++) { const size = S.L.length > 1 ? S.L[rng.below(S.L.length)] : S.L[0], z = a * rng.normal(), y = rest * a * rng.normal(); if (yes) { const p = i % 2 ? P.p2 : P.p1, q = this.rate(rng, p, P.icc); let m = 0, t = 0; for (let j = 0; j < size; j++) if (!S.miss || rng.uniform() >= S.miss) { m++; t += rng.uniform() < q; } if (m) { const w = Math.min(1, S.base.share); A.push([i % 2, w * (t / m - p) / S.base.sds[i % 2] + Math.sqrt(1 - w * w) * rng.normal(), t / m]); } continue; } if (!two) { const x = read(size, z, y + i % 2 * P.d); if (x) A.push([i % 2, ...x]); continue; } const s = [zz, zy], x = read(size[0], z, y + P.d + (S.tau && S.tau * rng.normal())), w = x && read(size[1], z, y); if (w) A.push([0, x[0] - w[0], x[1] - w[1]]); else [zz, zy] = s; }
+    for (let i = 0; i < N; i++) { const size = S.L.length > 1 ? S.L[rng.below(S.L.length)] : S.L[0], z = a * rng.normal(), y = rest * a * rng.normal(); if (yes) { const p = i % 2 ? P.p2 : P.p1, q = this.rate(rng, p, P.icc); let m = 0, t = 0; for (let j = 0; j < size; j++) if (!S.miss || rng.uniform() >= S.miss) { m++; t += rng.uniform() < q; } if (m) { const w = S.base.share; A.push([i % 2, w * (t / m - p) / S.base.sds[i % 2] + Math.sqrt(1 - w * w) * rng.normal(), t / m]); } continue; } if (!two) { const x = read(size, z, y + i % 2 * P.d); if (x) A.push([i % 2, ...x]); continue; } const s = [zz, zy], x = read(size[0], z, y + P.d + (S.tau && S.tau * rng.normal())), w = x && read(size[1], z, y); if (w) A.push([0, x[0] - w[0], x[1] - w[1]]); else [zz, zy] = s; }
     const n = [0, 0], mz = [0, 0], my = [0, 0]; for (const [g, z, y] of A) { n[g]++; mz[g] += z; my[g] += y; } for (const g of [0, 1]) if (n[g]) { mz[g] /= n[g]; my[g] /= n[g]; } let Z = 0, C = 0, Y = 0; for (const [g, z, y] of A) { Z += (z - mz[g]) ** 2; C += (z - mz[g]) * (y - my[g]); Y += (y - my[g]) ** 2; }
     if (two) { const v = n[0] - 1, k = S.idle(K) || !(zz > 0) ? 0 : zy / zz; return v > 0 && Math.abs(my[0] - k * mz[0]) / Math.sqrt(Math.max(0, Y - 2 * k * C + k * k * Z) / v / n[0]) > crit(v); }
     const v = n[0] + n[1] - 3, k = C / Z; return n[0] > 0 && n[1] > 0 && v > 0 && Math.abs(my[1] - my[0] - k * (mz[1] - mz[0])) / Math.sqrt(Math.max(0, Y - k * C) / v * (1 / n[0] + 1 / n[1] + (mz[1] - mz[0]) ** 2 / Z)) > crit(v); },
@@ -370,9 +376,11 @@ const Study = {
 const TESTS = { between: 't test on area averages', rate: 't test on area rates', within: 'paired t test', both: 'paired t test on area rates', dep: 'F test' }, KINDS = { between: 'whole areas', rate: 'yes or no', within: 'within areas', both: 'within, yes or no', dep: 'find the dependence' };
 /* A tool's big number that can be set. What it has to say stands in for the line below it. */
 function asked(page, ctrl, big, sub, model) { const note = el('p', 'simGoal'); note.hidden = true; note.setAttribute('role', 'status'); sub.after(note); return window.TraceGoal.touch({ model, big, note, over: sub, rail: () => page.closest('.labScreen'), wrote: () => note.classList.toggle('labSub', !note.hidden) }); }
+/* A line that gets shorter while a control moves keeps its place, so the chart below stays put; never more than one spare row. */
+function steady(e, text, key) { if (e.textContent === text && e.held?.key === key) return; say(e, text); if (!e.getClientRects().length) return; e.style.minHeight = ''; const now = e.offsetHeight, row = parseFloat(getComputedStyle(e).lineHeight) || 20, h = e.held?.key === key ? e.held : e.held = { key, most: 0 }; h.most = Math.max(h.most, now); const keep = Math.min(h.most, Math.ceil(now + row)); if (keep > now) e.style.minHeight = keep + 'px'; }
 function planTool(page, ctrl) {
   const P = { kind: 'between', d: .4, p1: .3, p2: .2, tau: 0, gap: 0, icc: .05, r2: 0, m: 30, v: 0, goal: .8, alpha: .05, gone: 0, miss: 0 }, START = { ...P }, NUMS = ['d', 'p1', 'p2', 'tau', 'gap', 'icc', 'r2', 'm', 'v', 'goal', 'alpha', 'gone', 'miss'], panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')), unit = top.appendChild(el('span', 'labUnit', 'areas')), sub = panel.appendChild(el('p', 'labSub')), box = panel.appendChild(el('div', 'labPlot')), plot = new Plot(box, { height: w => w < 420 ? (w < 240 ? 314 : 350) - (P.kind === 'both' && P.spread ? 24 : w < 240 && P.tie && (P.kind === 'between' || P.kind === 'rate') ? 14 : 0) : clamp(w * .62, 250, clamp(innerHeight - 510, 250, 420)), label: 'Chance of finding the effect, by number of areas', grab: true }), foot = panel.appendChild(el('p', 'labFoot'));
-  let S, seed = 41, rng, dots, total = 0, going = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = '', X = null, curve, stale = true, rows = {}, limits = {}; window.TraceChoreo?.reel(big);
+  let S, seed = 41, rng, dots, total = 0, going = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = '', X = null, needX, goalY, curve, stale = true, rows = {}, limits = {}; window.TraceChoreo?.reel(big);
   let own = null, filling = false, moved = 0, cost = 0; const retell = k => { const r = rows[k].querySelector('input'), t = precise(r.show(+r.value), +r.value); rows[k].querySelector('output').textContent = t; r.setAttribute('aria-valuetext', t); };
   const sl = (k, name, min, max, step, show) => { slider(ctrl, { name, min, max, step, value: P[k], show, act: x => { P[k] = x; stale = true; moved = performance.now(); if (filling) return; delete limits[k]; if (P.guess && (k === 'd' || k === 'p2')) delete P.guess; if (k === 'tau' || k === 'gap') delete P.spread; if (k === 'icc') delete P.tie; if (P.from && k === 'm') { own ||= P.from; const f = x / (own.flat().reduce((s, q) => s + q, 0) / own.length), to = q => q && Math.max(1, Math.round(q * f)); P.from = own.map(q => q.length ? q.map(to) : to(q)); P.scaled = true; retell('m'); } if (P.from && k === 'v') { own = null; delete P.from; delete P.scaled; retell('m'); retell('v'); } } }).count(k === 'm'); rows[k] = ctrl.lastElementChild; }, share = v => v ? pct(v) : 'none', rate = v => precise(+(v * 100).toFixed(1) + '%', v), points = v => precise(num(100 * v, 1), v * 100) + ' points', level = () => rate(P.alpha), tested = () => `${based() && !S?.idle(S.need) ? pair() ? `t test on area ${P.kind === 'rate' ? 'rates' : 'averages'} adjusted for baseline` : 'paired t test adjusted for baseline' : TESTS[P.kind]}, ${level()} ${P.kind === 'dep' ? 'one' : 'two'}-sided`, told = (v, d) => precise(num(v, d), v), part = v => precise(pct(v), v), pair = () => P.kind === 'between' || P.kind === 'rate', based = () => adjusts(P.kind) && P.r2 > 0, tied = () => pair() && P.tie;
   rows.kind = pick(ctrl, 'Compare', Object.entries(KINDS), P.kind, v => { P.kind = v; if (P.tie) { P.icc = pair() ? P.tie.top : P.tie.est; setExact(rows.icc.querySelector('input'), P.icc); retell('icc'); } stale = true; hide(); });
@@ -392,7 +400,7 @@ function planTool(page, ctrl) {
     const model = yesNo(k) ? `We assume that the rate varies between areas as a beta distribution${k === 'both' ? `, and that an area with a high rate in one arm has an equally high rate in the other${S.slack.r ? `, apart from a difference that varies between areas with a standard deviation of ${points(S.slack.sd)}` : ''}` : ''}. The power is worked out from the resulting distribution of ${k === 'both' ? 'the difference within an area' : 'area rates'}${S.exact ? '' : ', with a normal approximation that allows for its skewness'}.` : `We assume normally distributed records with the same variance throughout${k !== 'within' ? '' : S.tau ? `, and an effect that varies normally between areas with a standard deviation of ${told(S.tau, 2)}` : ', and the same effect in every area'}.`;
     const spread = P.spread && inside(k) && !!P.spread.gap === (k === 'both') ? ` The spread of the effect comes from the ${P.spread.k} areas in our data that hold both arms: it is the upper 80% confidence limit, and the estimate itself is ${P.spread.gap ? points(P.spread.est) : num(P.spread.est, 2)}.` : '';
     const icc = tied() ? ` The intraclass correlation comes from the ${P.tie.k} areas in our data: it is the upper 80% confidence limit, and the estimate itself is ${num(P.tie.est, 3)}.` : '';
-    const baseline = !based() ? '' : pair() ? ` We expect a baseline to explain ${part(P.r2)} of the variance of area ${k === 'rate' ? 'rates. The rates' : 'averages. The averages'} are adjusted for it by regression on arm and baseline, which takes one degree of freedom, and the power allows for arms that differ in baseline by chance.` : ` We expect a baseline to explain ${part(P.r2)} of the variance of records within areas${S.tau ? ', and none of the variation of the effect' : ''}. ${S.idle(S.need) ? 'There are too few records to estimate its slope well, so the plan does not adjust for it.' : 'Records are adjusted for it with a slope estimated among records of the same area and arm.'}`;
+    const baseline = !based() ? '' : pair() ? ` We expect a baseline to explain ${part(P.r2)} of the variance of area ${k === 'rate' ? 'rates in each arm. The rates' : 'averages. The averages'} are adjusted for it by regression on arm and baseline, which takes one degree of freedom, and the power allows for arms that differ in baseline by chance.` : ` We expect a baseline to explain ${part(P.r2)} of the variance of records within areas${S.tau ? ', and none of the variation of the effect' : ''}. ${S.idle(S.need) ? 'There are too few records to estimate its slope well, so the plan does not adjust for it.' : 'Records are adjusted for it with a slope estimated among records of the same area and arm.'}`;
     return `${plan} ${sizes} This gives ${power} power to detect ${find}${icc}${guess} ${model}${spread}${baseline} ${lossText()}${S.wide ? ' Areas differ in precision, which the power allows for by an approximation that is usually within one or two percentage points.' : ''}${best?.n > 100 ? ` In ${whole(best.n)} studies simulated record by record with this design, ${pct(best.hit / best.n, 1)} found it (Monte Carlo standard error ${pct(Math.sqrt(best.hit / best.n * (1 - best.hit / best.n) / best.n), 1)}).` : ''}`; }
   /* The same sum as on the page, in the two languages. Without loss the scripts stay as short as the design allows. */
   // The sizes as a short list: runs of the same size are written once.
@@ -419,7 +427,7 @@ def spread(p):  # distribution of an area's rate (beta-binomial), in narrow bins
             np.add.at(w, i, q); np.add.at(z, i, q * x / k)
     return w, z / np.where(w > 0, w, 1)
 `, pyTail = () => `
-low = ${S.exact || S.r2 ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact || S.r2 ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
+low = ${S.exact ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
 high = low
 while power(high) < goal: high *= 2
 low = max(low, high // 2)
@@ -436,7 +444,7 @@ def table(p):
     w, z = spread(p); i = np.searchsorted(np.cumsum(w), (np.arange(R) + .4) / R); return np.append(z, np.nan)[i]
 tables = table(p1), table(p2)
 
-def power(K):  # share of the draws in which a t test on area rates finds the difference
+${!S.r2 ? `def power(K):  # share of the draws in which a t test on area rates finds the difference
     n = math.floor(K / 2 * (1 - areas_lost) + 1e-9); N, S, Q = np.zeros((3, 2, R)); a = 1
     for i in range(2 * n):
         a = a * 1234 % R; x = tables[i % 2][(np.arange(R) * a + i * 12347) % R]; ok = ~np.isnan(x); x = np.where(ok, x, 0)
@@ -444,7 +452,21 @@ def power(K):  # share of the draws in which a t test on area rates finds the di
     ok = (N.min(0) > 0) & (N.sum(0) > 2); N, S, Q = N[:, ok], S[:, ok], Q[:, ok]; v = N.sum(0) - 2
     noise = np.maximum(0, (Q - S * S / N).sum(0)) / v * (1 / N).sum(0)
     return float(((S[0] / N[0] - S[1] / N[1]) ** 2 > stats.t.isf(alpha / 2, v) ** 2 * noise + 1e-12).sum() / R)
-${pyTail()}`;
+` : `explained = ${S.r2}  # share of the variance of area rates that a baseline explains in each arm
+sds = [math.sqrt(np.average((z - np.average(z, weights=w)) ** 2, weights=w)) for w, z in (spread(p1), spread(p2))]
+bell = stats.norm.ppf((np.arange(R) + .5) / R)
+
+def power(K):  # share of the draws in which a regression of the area rates on arm and baseline finds the difference
+    n = math.floor(K / 2 * (1 - areas_lost) + 1e-9); N, S, Q, B, C, D = np.zeros((6, 2, R)); a = 1; t = np.arange(R)
+    for i in range(2 * n):
+        g = i % 2; a = a * 1234 % R; x = tables[g][(t * a + 2 * i * 12347) % R] - (p1, p2)[g]; a = a * 1234 % R; ok = ~np.isnan(x); x = np.where(ok, x, 0)
+        z = ok * (math.sqrt(explained) / sds[g] * x + math.sqrt(1 - explained) * bell[(t * a + (2 * i + 1) * 12347) % R])
+        N[g] += ok; S[g] += x; Q[g] += x * x; B[g] += z; C[g] += z * z; D[g] += x * z
+    ok = (N.min(0) > 0) & (N.sum(0) > 3); N, S, Q, B, C, D = (q[:, ok] for q in (N, S, Q, B, C, D)); v = N.sum(0) - 3
+    inner = (C - B * B / N).sum(0); slope = (D - S * B / N).sum(0) / inner; gap = B[0] / N[0] - B[1] / N[1]
+    noise = np.maximum(0, (Q - S * S / N).sum(0) - slope ** 2 * inner) / v * ((1 / N).sum(0) + gap ** 2 / inner)
+    return float(((p1 - p2 + S[0] / N[0] - S[1] / N[1] - slope * gap) ** 2 > stats.t.isf(alpha / 2, v) ** 2 * noise + 1e-12).sum() / R)
+`}${pyTail()}`;
   const pyMany = () => `${pyHead()}
 def moments(p):
     w, z = spread(p); w = w / w.sum(); m = (w * z).sum(); return [m] + [(w * (z - m) ** j).sum() for j in (2, 3, 4)]
@@ -454,7 +476,7 @@ def power(K):  # normal curve for the t statistic, allowing for skewed area rate
     n = math.floor(K / 2 * (1 - areas_lost) + 1e-9) * (1 - left[0]); sd = math.sqrt((a[1] + b[1]) / n); far = (a[0] - b[0]) / sd
     lean = (a[2] - b[2]) / n ** 2 / sd ** 3; wide = (a[3] - a[1] ** 2 + b[3] - b[1] ** 2) / n ** 3 / sd ** 4
 ${S.r2 ? `    if n < 1.995: return 0
-    explained = ${S.r2}  # share of the variance of area rates that a baseline explains
+    explained = ${S.r2} * (math.sqrt(a[1]) + math.sqrt(b[1])) ** 2 / 2 / (a[1] + b[1])  # what a baseline explains of area rates in each arm, with one slope for both
     far /= math.sqrt(1 - explained); lean *= (1 - explained) ** 1.5; wide *= (1 - explained) ** 2
     v = 2 * n - 3; c = stats.t.isf(alpha / 2, v); total = 0
     for i in range(1, 12, 2):  # arms differ in baseline by chance: six equally likely cases
@@ -480,7 +502,7 @@ spread <- function(p) {  # distribution of an area's rate (beta-binomial), in na
   list(w = w, z = z / ifelse(w > 0, w, 1))
 }
 `, rTail = () => `
-low <- ${S.exact || S.r2 ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact || S.r2 ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
+low <- ${S.exact ? S.low : `${Rates.most + S.step}  # ${Rates.most} areas or fewer fall short of the goal`}${S.exact ? `  # the smallest${S.step > 1 ? ' even' : ''} number of areas that reaches the goal` : ''}
 high <- low
 while (power(high) < goal) high <- high * 2
 low <- max(low, high %/% 2)
@@ -493,7 +515,7 @@ R <- 20011  # evenly spread draws of a whole study: a lattice, so the answer is 
 table_of <- function(p) { s <- spread(p); c(s$z, NA)[findInterval((0:(R - 1) + .4) / R, cumsum(s$w), left.open = TRUE) + 1] }
 tables <- list(table_of(p1), table_of(p2))
 
-power <- function(K) {  # share of the draws in which a t test on area rates finds the difference
+${!S.r2 ? `power <- function(K) {  # share of the draws in which a t test on area rates finds the difference
   n <- floor(K / 2 * (1 - areas_lost) + 1e-9); N <- S <- Q <- matrix(0, R, 2); a <- 1
   for (i in 0:(2 * n - 1)) {
     a <- (a * 1234) %% R; g <- i %% 2 + 1; x <- tables[[g]][(0:(R - 1) * a + i * 12347) %% R + 1]; ok <- !is.na(x); x[!ok] <- 0
@@ -503,7 +525,23 @@ power <- function(K) {  # share of the draws in which a t test on area rates fin
   noise <- pmax(0, rowSums(Q - S^2 / N)) / v * rowSums(1 / N)
   sum((S[, 1] / N[, 1] - S[, 2] / N[, 2])^2 > qt(1 - alpha / 2, v)^2 * noise + 1e-12) / R
 }
-${rTail()}`;
+` : `explained <- ${S.r2}  # share of the variance of area rates that a baseline explains in each arm
+sds <- sapply(c(p1, p2), function(p) { s <- spread(p); w <- s$w / sum(s$w); sqrt(sum(w * (s$z - sum(w * s$z))^2)) })
+bell <- qnorm((0:(R - 1) + .5) / R)
+
+power <- function(K) {  # share of the draws in which a regression of the area rates on arm and baseline finds the difference
+  n <- floor(K / 2 * (1 - areas_lost) + 1e-9); N <- S <- Q <- B <- C <- D <- matrix(0, R, 2); a <- 1; t <- 0:(R - 1)
+  for (i in 0:(2 * n - 1)) {
+    g <- i %% 2 + 1; a <- (a * 1234) %% R; x <- tables[[g]][(t * a + 2 * i * 12347) %% R + 1] - c(p1, p2)[g]; a <- (a * 1234) %% R; ok <- !is.na(x); x[!ok] <- 0
+    z <- ok * (sqrt(explained) / sds[g] * x + sqrt(1 - explained) * bell[(t * a + (2 * i + 1) * 12347) %% R + 1])
+    N[, g] <- N[, g] + ok; S[, g] <- S[, g] + x; Q[, g] <- Q[, g] + x^2; B[, g] <- B[, g] + z; C[, g] <- C[, g] + z^2; D[, g] <- D[, g] + x * z
+  }
+  ok <- N[, 1] > 0 & N[, 2] > 0 & rowSums(N) > 3; cut <- function(q) q[ok, , drop = FALSE]; N <- cut(N); S <- cut(S); Q <- cut(Q); B <- cut(B); C <- cut(C); D <- cut(D); v <- rowSums(N) - 3
+  inner <- rowSums(C - B^2 / N); slope <- rowSums(D - S * B / N) / inner; gap <- B[, 1] / N[, 1] - B[, 2] / N[, 2]
+  noise <- pmax(0, rowSums(Q - S^2 / N) - slope^2 * inner) / v * (rowSums(1 / N) + gap^2 / inner)
+  sum((p1 - p2 + S[, 1] / N[, 1] - S[, 2] / N[, 2] - slope * gap)^2 > qt(1 - alpha / 2, v)^2 * noise + 1e-12) / R
+}
+`}${rTail()}`;
   const rMany = () => `${rHead()}
 moments <- function(p) { s <- spread(p); w <- s$w / sum(s$w); m <- sum(w * s$z); c(m, sapply(2:4, function(j) sum(w * (s$z - m)^j))) }
 a <- moments(max(p1, p2)); b <- moments(min(p1, p2))
@@ -512,7 +550,7 @@ power <- function(K) {  # normal curve for the t statistic, allowing for skewed 
   n <- floor(K / 2 * (1 - areas_lost) + 1e-9) * (1 - left[1]); sd <- sqrt((a[2] + b[2]) / n); far <- (a[1] - b[1]) / sd
   lean <- (a[3] - b[3]) / n^2 / sd^3; wide <- (a[4] - a[2]^2 + b[4] - b[2]^2) / n^3 / sd^4
 ${S.r2 ? `  if (n < 1.995) return(0)
-  explained <- ${S.r2}  # share of the variance of area rates that a baseline explains
+  explained <- ${S.r2} * (sqrt(a[2]) + sqrt(b[2]))^2 / 2 / (a[2] + b[2])  # what a baseline explains of area rates in each arm, with one slope for both
   far <- far / sqrt(1 - explained); lean <- lean * (1 - explained)^1.5; wide <- wide * (1 - explained)^2
   v <- 2 * n - 3; cr <- qt(1 - alpha / 2, v)
   nc <- far / sqrt(1 + qt(.5 + seq(1, 11, 2) / 24, 2 * n - 2)^2 / (2 * n - 2))  # arms differ in baseline by chance: six equally likely cases
@@ -624,11 +662,11 @@ ${rTail()}`;
     frame(dt) {
       goal.frame(); window.TraceGoal.past('plan', () => P, q => this.load(q)); const fresh = stale; if (stale && (cost < 25 || performance.now() - moved > 140)) redo(); const p = plot; if (stale && S === undefined) return; if (!S) { say(big, 'None'); say(sub, P.kind === 'dep' ? 'With ICC 0 there is nothing to find' : 'With equal rates there is nothing to find'); say(foot, ''); p.clear(); goal.seen(['']); return; } if (!goal.holding()) say(big, S.capped ? '200,000+' : whole(S.need)); goal.seen(model.answer());
       let ran = false; if (going && !stale) { const live = dots.filter(q => q.n < 4000); if (live.length) { ran = true; const end = performance.now() + 6; do { const q = live.reduce((a, b) => b.n * (b.k === S.need ? .5 : 1) < a.n * (a.k === S.need ? .5 : 1) ? b : a); if (Study.one(rng, P, S, q.k, q.crit)) q.hit++; q.n++; total++; } while (performance.now() < end); } }
-      const goalX = Math.log(Math.max(60, S.need * 5)), k2 = [...Object.values(P), redraw].join(); X = X == null || calm ? goalX : ease(X, goalX, dt, 160); if (k2 === seen && !p.fresh && !ran && X === goalX && !fresh) return; seen = k2;
-      say(unit, S.loss ? 'areas to recruit' : 'areas'); say(sub, line()); const best = dots.find(q => q.k === S.need); say(foot, total ? `${whole(total)} studies simulated${best?.n > 200 ? ` · at ${whole(S.need)} areas ${pct(best.hit / best.n, 1)} found it` : ''}${S.loss ? ' · loss unrelated to the outcome' : ''}` : '');
-      const x0 = Math.log(S.low), pts = []; for (let i = 0; i <= 60; i++) { const x = x0 + (X - x0) * i / 60; pts.push([x, S.curve(Math.max(S.low, Math.exp(x)))]); } curve = curve && !calm ? pts.map(([x, y], i) => [x, ease(curve[i][1], y, dt, 110)]) : pts;
+      const goalX = Math.log(Math.max(60, S.need * 5)), k2 = [...Object.values(P), redraw].join(), pace = goal.rolls() ? 240 : 110; X = X == null || calm ? goalX : ease(X, goalX, dt, goal.rolls() ? 240 : 160); needX = needX == null ? Math.log(S.need) : ease(needX, Math.log(S.need), dt, pace); goalY = goalY == null ? P.goal : ease(goalY, P.goal, dt, pace); if (k2 === seen && !p.fresh && !ran && X === goalX && needX === Math.log(S.need) && goalY === P.goal && !fresh) return; seen = k2;
+      say(unit, S.loss ? 'areas to recruit' : 'areas'); steady(sub, line(), [P.kind, sub.parentElement.clientWidth, !!P.tie, !!P.spread, S.loss].join()); const best = dots.find(q => q.k === S.need); say(foot, total ? `${whole(total)} studies simulated${best?.n > 200 ? ` · at ${whole(S.need)} areas ${pct(best.hit / best.n, 1)} found it` : ''}${S.loss ? ' · loss unrelated to the outcome' : ''}` : '');
+      const x0 = Math.log(S.low), pts = []; for (let i = 0; i <= 60; i++) { const x = x0 + (X - x0) * i / 60; pts.push([x, S.curve(Math.max(S.low, Math.exp(x)))]); } curve = curve && !calm ? pts.map(([x, y], i) => [x, ease(curve[i][1], y, dt, pace)]) : pts;
       p.clear(); p.axes(x0, X, 0, 1.04, [12, 14, 44, 42]); powerAxes(p, S.loss ? 'areas recruited' : 'areas in the study');
-      const q = curve.map(([x, y]) => [p.x(x), p.y(y)]), [L, , R, B] = p.box, y = p.y(P.goal), x = p.x(Math.log(S.need)); p.area([[L, B], ...q, [R, B]], fade(color.dep, .1)); p.line(q, color.dep, 3); p.line([[L, y], [R, y]], color.ink, 1.25, [5, 4]); const near = x < L + 78, far = near && R - x > 92; p.text(pct(P.goal) + (near && !far ? '' : ' goal'), far ? R - 4 : L + 6, far ? y + 17 : y - 11, { at: far ? 'right' : 'left', ink: color.ink, weight: 600, halo: true });
+      const q = curve.map(([x, y]) => [p.x(x), p.y(y)]), [L, , R, B] = p.box, y = p.y(goalY), x = p.x(needX); p.area([[L, B], ...q, [R, B]], fade(color.dep, .1)); p.line(q, color.dep, 3); p.line([[L, y], [R, y]], color.ink, 1.25, [5, 4]); const near = x < L + 78, far = near && R - x > 92; p.text(pct(P.goal) + (near && !far ? '' : ' goal'), far ? R - 4 : L + 6, far ? y + 17 : y - 11, { at: far ? 'right' : 'left', ink: color.ink, weight: 600, halo: true });
       p.clip(() => { for (const d of dots) if (d.n > 20) { const [a, b] = wilson(d.hit, d.n), u = p.x(Math.log(d.k)); p.line([[u, p.y(a)], [u, p.y(b)]], color.ink2, 1.5); p.dot(u, p.y(d.hit / d.n), 4.5, color.ink, 2); } }); p.line([[x, y], [x, B]], color.dep, 2); p.dot(x, y, 8, color.dep, 3); p.dot(R - 7, y, 7, color.surface, 0, color.ink);
     }
   };
@@ -678,7 +716,7 @@ const eightCv = (o = W) => { const w = eightWorld(o); return E.gainCV(E.build(w.
 function sensTool(page, ctrl) {
   const panel = page.appendChild(el('div', 'panel labPanel')), top = panel.appendChild(el('div', 'labAnswer')), big = top.appendChild(el('span', 'labBig')); top.appendChild(el('span', 'labUnit', 'gain CV')); const sub = panel.appendChild(el('p', 'labSub')), three = panel.appendChild(el('div', 'labThree'));
   sources(ctrl, ['group 1', 'group 8']); const RANGE = [[-Math.log(9), Math.log(9)], [-Math.log(3), Math.log(3)], [0, .6]], plots = SRC.map((name, j) => { const h = three.appendChild(el('div', 'labMini ' + KEY[j])), cap = h.appendChild(el('p', 'labCap')); cap.append(el('b', '', name), el('span')); const pl = new Plot(h.appendChild(el('div')), { height: w => clamp(w * .8, 132, 230), label: `Gain CV as ${name.toLowerCase()} change`, grab: false }); dragOn(pl, x => { W[KEY[j]] = clamp(pl.ix(x), ...RANGE[j]); if (j < 2 && Math.abs(W[KEY[j]]) < .05) W[KEY[j]] = 0; W.on[j] = 1; W.last = j; W.turn++; sets.forEach(s => s.forEach(f => f())); }); sideways(pl); return { pl, note: cap.lastChild, name, h }; });
-  let seen = '', data, cur = 0, hi = .5; window.TraceChoreo?.reel(big); const model = window.TraceGoal.world('sens', 'Gain CV', () => eightCv(), () => false, () => [big.textContent, 'gain CV']), goal = asked(page, ctrl, big, sub, model);
+  let seen = '', data, cur = 0, hi = .5, seenAt, lines; window.TraceChoreo?.reel(big); const model = window.TraceGoal.world('sens', 'Gain CV', () => eightCv(), () => false, () => [big.textContent, 'gain CV']), goal = asked(page, ctrl, big, sub, model);
   return { goal,
     title: 'What matters most?', texts: () => { const o = { counts: W.counts, noise: W.noise, dep: W.dep, on: [...W.on] }; return { Python: sensPy(o), R: sensR(o) }; },
     csv: () => 'source,value,gain_cv\n' + SRC.flatMap((name, j) => data.curves[j].map(([x, y]) => [name, +(j < 2 ? Math.exp(x) : x).toPrecision(4), y.toFixed(4)].join())).join('\n'),
@@ -687,8 +725,9 @@ function sensTool(page, ctrl) {
     readout: () => ({ name: 'gain CV', value: num(eightCv(), 3) }), run: () => ({ kind: 'Gain CV', title: 'Eight groups', value: num(eightCv(), 3), cv: eightCv(), view: 'eight', state: State.get() }),
     frame(dt) {
       goal.frame(); goal.seen(model.answer()); window.TraceGoal.past('world', () => State.get(), q => State.set(q)); const key = [W.counts, W.noise, W.dep, ...W.on].join(); if (key !== seen) { seen = key; const now = eightCv(); data = { now, curves: KEY.map((k, j) => Array.from({ length: 33 }, (_, i) => { const v = lerp(...RANGE[j], i / 32); return [v, eightCv({ ...W, [k]: v })]; })), push: KEY.map(k => eightCv({ ...W, [k]: k === 'dep' ? W[k] * 1.1 : W[k] + (W[k] < 0 ? -1 : 1) * Math.log(1.1) }) - now) }; const best = data.push.reduce((b, v, j) => Math.abs(v) > Math.abs(data.push[b]) ? j : b, 0); say(sub, Math.abs(data.push[best]) < 5e-4 ? 'Nothing moves it here' : `${SRC[best]} ${best === 2 ? 'moves' : best ? 'moves' : 'move'} it most from here`); plots.forEach((p, j) => { say(p.note, Math.abs(data.push[j]) < 5e-4 ? 'no change' : num(data.push[j], 3, true) + ' for 10% more'); p.h.classList.toggle('lead', j === best && Math.abs(data.push[best]) >= 5e-4); }); say(big, num(now, 3)); }
-      cur = ease(cur, data.now, dt, 130); hi = ease(hi, Math.max(.3, 1.12 * Math.max(...data.curves.flat().map(q => q[1]))), dt, 220);
-      plots.forEach(({ pl: p }, j) => { p.clear(); p.axes(...RANGE[j], 0, hi, [10, 8, 24, 30]); const st = hi > .9 ? .5 : hi > .45 ? .2 : .1; p.yTicks(Array.from({ length: Math.floor(hi / st) + 1 }, (_, i) => [i * st, num(i * st, 1)])); p.xTicks(j === 2 ? [[0, '0'], [.3, '0.3'], [.6, '0.6']] : j ? [[-Math.log(3), '3×'], [0, 'equal'], [Math.log(3), '3×']] : [[-Math.log(9), '9×'], [0, 'equal'], [Math.log(9), '9×']]); const pts = data.curves[j].map(([x, y]) => [p.x(x), p.y(y)]), hue = color[KEY[j]], [L, , R, B] = p.box; p.line([[L, p.y(cur)], [R, p.y(cur)]], color.ink3, 1.25, [5, 4]); p.area([[pts[0][0], B], ...pts, [pts.at(-1)[0], B]], fade(hue, .1)); p.line(pts, hue, 3); const x = p.x(W.on[j] ? W[KEY[j]] : 0); p.line([[x, p.y(cur)], [x, B]], fade(hue, .6), 1.5); p.dot(x, p.y(cur), 8, hue, 3); });
+      const pace = goal.rolls() ? 240 : 0, near = (a, b) => pace && a != null ? ease(a, b, dt, pace) : b; seenAt = KEY.map((k, j) => near(seenAt?.[j], W.on[j] ? W[k] : 0)); lines = data.curves.map((c, j) => c.map(([x, y], i) => [x, near(lines?.[j][i][1], y)]));
+      cur = ease(cur, data.now, dt, pace || 130); hi = ease(hi, Math.max(.3, 1.12 * Math.max(...data.curves.flat().map(q => q[1]))), dt, 220);
+      plots.forEach(({ pl: p }, j) => { p.clear(); p.axes(...RANGE[j], 0, hi, [10, 8, 24, 30]); const st = hi > .9 ? .5 : hi > .45 ? .2 : .1; p.yTicks(Array.from({ length: Math.floor(hi / st) + 1 }, (_, i) => [i * st, num(i * st, 1)])); p.xTicks(j === 2 ? [[0, '0'], [.3, '0.3'], [.6, '0.6']] : j ? [[-Math.log(3), '3×'], [0, 'equal'], [Math.log(3), '3×']] : [[-Math.log(9), '9×'], [0, 'equal'], [Math.log(9), '9×']]); const pts = lines[j].map(([x, y]) => [p.x(x), p.y(y)]), hue = color[KEY[j]], [L, , R, B] = p.box; p.line([[L, p.y(cur)], [R, p.y(cur)]], color.ink3, 1.25, [5, 4]); p.area([[pts[0][0], B], ...pts, [pts.at(-1)[0], B]], fade(hue, .1)); p.line(pts, hue, 3); const x = p.x(seenAt[j]); p.line([[x, p.y(cur)], [x, B]], fade(hue, .6), 1.5); p.dot(x, p.y(cur), 8, hue, 3); });
     }
   };
 }
