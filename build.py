@@ -13,7 +13,7 @@ s=s[:i]+""".tb-precision-active:not(.full) .workgrid{grid-template-columns:minma
 .tb-precision-active:not(.full) #tb-inspector,.tb-precision-active #tb-controls-jump{display:none!important}
 .tb-precision-active .figure{display:grid;align-items:start;align-content:start}
 .tb-precision-active .figure>*{grid-column:1/3}
-"""+rd('polish.css')+rd('short.css')+s[j:]
+"""+rd('polish.css')+rd('short.css')+rd('explain.css')+s[j:]
 # --- control rail module
 i=s.index("(() => {\n'use strict';\nconst q=(s,r=document)=>r.querySelector(s), all=(s,r)=>");j=s.index('</script>',i);s=s[:i]+rd('rail.js')+s[j:]
 # --- plugins + choreography ahead of the app shell
@@ -251,7 +251,7 @@ sub("rememberEntry();mode='chart';motion?.reset('drift-lanes');","holdDesk();rem
 sub("requestAnimationFrame(() => this.fit())).observe(host); this.fit();","requestAnimationFrame(() => this.fit())).observe(host); if (document.readyState === 'loading') Object.assign(this, { w: 320, h: typeof height === 'function' ? height(320) : height, d: 1, fresh: true }); else this.fit();")
 # --- the simulation library
 sub("window.TraceLab = Object.freeze(","window.TraceLab = Object.freeze(")
-i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>\n<script>\n"+rd('fit.js')+"</script>\n<script>\n"+rd('goal.js')+"</script>\n<script>\n"+rd('simcode.js')+"</script>"+"".join("\n<script>\n"+rd(f)+"</script>" for f in ('formulas.js','formula.js') if (R/'src'/f).exists())+s[j:]
+i=s.index("window.TraceLab = Object.freeze(");j=s.index("</script>",i)+len("</script>");s=s[:j]+"\n<script>\n"+rd('sims.js')+"</script>\n<script>\n"+rd('fit.js')+"</script>\n<script>\n"+rd('goal.js')+"</script>\n<script>\n"+rd('simcode.js')+"</script>"+"".join("\n<script>\n"+rd(f)+"</script>" for f in ('formulas.js','formula.js','explain.js') if (R/'src'/f).exists())+s[j:]
 sub("labHost.hidden=true;main.prepend(land,desk,library,labHost);","const simHost=node('section');labHost.hidden=simHost.hidden=true;main.prepend(land,desk,library,labHost,simHost);")
 sub("['charts','Charts'],['lab','Lab']]","['charts','Library'],['lab','Lab']]")
 sub("screen==='charts'?'#charts':screen==='lab'?'#lab'","screen==='charts'?'#charts':screen==='sim'?'#sim-'+simId:screen==='lab'?'#lab'")

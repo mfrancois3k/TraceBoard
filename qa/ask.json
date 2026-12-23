@@ -1,0 +1,158 @@
+[
+ {
+  "id": 1,
+  "recipe": "CL = 5 ± 30%\nV = 40 ± 30%\nhalf_life = ln(2) * V / CL",
+  "question": "Derive the distribution of the half-life exactly. Why is its mean above its median, and by which factor?",
+  "answer": "A quotient of independent lognormals is lognormal: ln(half_life) is normal with variance s^2 = 2 ln(1 + 0.3^2). The median is ln(2) V / CL at the medians; the mean is the median times exp(s^2 / 2); the 95% range is the median times exp(-1.96 s) to exp(1.96 s).",
+  "numbers": {
+   "median": 5.5452,
+   "mean": 6.0442,
+   "sd": 2.6214,
+   "lo": 2.4577,
+   "hi": 12.511,
+   "s": 0.41516,
+   "factor": 1.09
+  }
+ },
+ {
+  "id": 2,
+  "recipe": "Vmax = 100 ± 10%\nKm = 5 ± 30%\nS = 500\nv = Vmax * S / (Km + S)",
+  "question": "What happens to the influence of Km when S grows without bound, and how much does Km matter here?",
+  "answer": "v tends to Vmax and the influence of Km vanishes. The elasticity of v to Km is -Km / (Km + S), to Vmax it is 1. With S = 500 almost all of the spread comes from Vmax.",
+  "numbers": {
+   "value": 99.01,
+   "elasticity_Km": -0.009901,
+   "elasticity_Vmax": 1.0
+  }
+ },
+ {
+  "id": 3,
+  "recipe": "CL = 5 ± 30%\nV = 40 ± 30%\nhalf_life = ln(2) * V / CL",
+  "question": "The slope to CL is much steeper than the slope to V. So clearance matters more for the spread, right?",
+  "answer": "No. A slope has units and does not include how uncertain the input is. The slopes are -m / CL and m / V, but the elasticities are -1 and 1, and both inputs have the same relative spread, so each drives half of it.",
+  "wrong_premise": "A steeper slope does not mean a larger share of the spread.",
+  "numbers": {
+   "slope_CL": -1.109,
+   "slope_V": 0.13863,
+   "elasticity_CL": -1.0,
+   "elasticity_V": 1.0,
+   "share": 0.5
+  }
+ },
+ {
+  "id": 4,
+  "recipe": "CL = 5 ± 30%\nV = 40 ± 30%, moves with CL 0.8\nhalf_life = ln(2) * V / CL",
+  "question": "V now moves with CL at 0.8. Does that make the range of the half-life wider or narrower? Derive it.",
+  "answer": "Narrower. The variance of ln V - ln CL is 2 sigma^2 (1 - 0.8), with sigma^2 = ln(1 + 0.3^2): what the two share cancels in the quotient. The median stays. In a product it would add up and the range would be wider.",
+  "numbers": {
+   "median": 5.5452,
+   "mean": 5.6416,
+   "sd": 1.0565,
+   "lo": 3.8537,
+   "hi": 7.9791,
+   "s": 0.18566
+  }
+ },
+ {
+  "id": 5,
+  "recipe": "a = 10 ± 1\nb = 5 ± 0.5\ny = a * b",
+  "question": "Compare first-order error propagation with the exact variance of this product. Is y normal?",
+  "answer": "First order gives a^2 s_b^2 + b^2 s_a^2 = 50. The exact variance has one more term, s_a^2 s_b^2 = 0.25, so 50.25. y is not normal: its third central moment is 6 a b s_a^2 s_b^2 = 75, a skewness of about 0.21, but it is close.",
+  "numbers": {
+   "mean": 50.0,
+   "sd": 7.0887,
+   "sd_first_order": 7.0711,
+   "skewness": 0.21055
+  }
+ },
+ {
+  "id": 6,
+  "recipe": "a = 10 ± 1\nb = 5 ± 0.5, moves with a 0.8\ny = a * b",
+  "question": "With this correlation, is the mean of the product still the product of the means? What is the variance?",
+  "answer": "No. E[ab] = E[a] E[b] + cov(a, b) = 50 + 0.8 * 1 * 0.5 = 50.4. Var = b^2 s_a^2 + a^2 s_b^2 + 2 a b cov + s_a^2 s_b^2 (1 + rho^2) = 90.41.",
+  "numbers": {
+   "mean": 50.4,
+   "variance": 90.41,
+   "sd": 9.5084
+  }
+ },
+ {
+  "id": 7,
+  "recipe": "X = 100 ± 20\ny = sum(X, 12)",
+  "question": "Why is the SD of this sum not 12 times 20, as it would be for 12 * X?",
+  "answer": "sum(X, 12) takes twelve fresh, independent draws, so variances add: SD = 20 sqrt(12). 12 * X uses one draw twelve times, so the SD is multiplied by 12: 240. High and low draws cancel in the sum.",
+  "numbers": {
+   "mean": 1200.0,
+   "sd": 69.282,
+   "sd_same_draw": 240.0
+  }
+ },
+ {
+  "id": 8,
+  "recipe": "a = 1 ± 1\nb = 0 ± 1\ny = a / b",
+  "question": "How many runs do I need until the mean of y settles?",
+  "answer": "No number is enough: the mean does not exist. Near b = 0 the density of b is positive, so the tails of y fall like 1 / y^2 and E|y| diverges. y is symmetric around 0, because b has that symmetry, so the median is 0. Quote the median and quantiles.",
+  "wrong_premise": "The mean does not settle, because it does not exist.",
+  "numbers": {
+   "median": 0.0,
+   "lo": -18.585,
+   "hi": 18.585
+  }
+ },
+ {
+  "id": 9,
+  "recipe": "a = 1 ± 1\ny = ln(a)",
+  "question": "Which share of the runs is impossible, and what does the median describe then?",
+  "answer": "Those with a <= 0: the normal curve below -1, 15.9%. The median and range describe only the other runs, so ln(a) given a > 0. That is another question than ln of the median of a, which is 0. A positive input would better be lognormal, a = 1 ± 100%.",
+  "numbers": {
+   "impossible": 0.15866,
+   "median": 0.18247,
+   "lo": -2.4835,
+   "hi": 1.1095
+  }
+ },
+ {
+  "id": 10,
+  "recipe": "b = 5 ± 30%\ny = 1 / b",
+  "question": "Is the mean of 1 / b equal to 1 over the mean of b? How good is the first-order SD here?",
+  "answer": "No, by the inequality of Jensen, as 1 / b is convex. The median is 0.2; the mean is 0.2 exp(sigma^2 / 2) with sigma^2 = ln(1.09); 1 over the mean of b is 0.2 exp(-sigma^2 / 2). First order gives an SD of 0.2 * 0.3 = 0.06, a little too small.",
+  "numbers": {
+   "median": 0.2,
+   "mean": 0.20881,
+   "sd": 0.062642,
+   "lo": 0.1125,
+   "hi": 0.35556,
+   "one_over_mean": 0.19157,
+   "sd_first_order": 0.06
+  }
+ },
+ {
+  "id": 11,
+  "recipe": "p = 20% ± 4 points\nhit = 500 ± 15%\nmiss = 50 ± 10%\nEV = p * hit + (1 - p) * miss",
+  "question": "The miss happens in 80% of the cases, so its cost must drive most of the uncertainty. Show me.",
+  "answer": "It does not. First-order contributions to the variance are (hit - miss)^2 s_p^2 = 18^2, p^2 s_hit^2 = 15^2 and (1 - p)^2 s_miss^2 = 4^2. The miss gives about 3%; p gives most, then hit.",
+  "wrong_premise": "How often a case happens is not how much of the spread it drives.",
+  "numbers": {
+   "value": 140.0,
+   "slope_p": 450.0,
+   "first_order_p": 0.57345,
+   "first_order_hit": 0.39823,
+   "first_order_miss": 0.028319,
+   "mean": 141.32,
+   "sd": 24.232
+  }
+ },
+ {
+  "id": 12,
+  "recipe": "a = 0 to 1\nb = 0 to 1\ny = max(a, b)",
+  "question": "Derive the density of y. Why is it a straight line that rises?",
+  "answer": "P(y <= x) = P(a <= x) P(b <= x) = x^2, so the density is 2 x on 0 to 1. The larger of two values is rarely small, because both would have to be. Median sqrt(1/2), mean 2/3.",
+  "numbers": {
+   "median": 0.70711,
+   "mean": 0.66667,
+   "sd": 0.2357,
+   "lo": 0.15811,
+   "hi": 0.98742
+  }
+ }
+]

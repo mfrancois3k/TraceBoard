@@ -161,5 +161,5 @@ document.addEventListener('keydown', e => {
   if (turn(back)) e.preventDefault();
 });
 const pairs = () => { const s = window.TraceLab.State; past('world', () => s.get(), q => s.set(q)); }; after('shape', pairs); after('eight', pairs); after('build', () => { const B = MATRIX.build.exact; if (!B.busy()) past('build' + draws, () => ({ k: B.at() }), q => B.move(q.k)); });
-window.TraceGoal = Object.freeze({ past, world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
+window.TraceGoal = Object.freeze({ past, undo: () => turn(true), world, can: id => Object.hasOwn(FIRST, id), FIRST, ways, way, reach, seek, digit, finer, typed, value, at, touch, host, as });
 })();
