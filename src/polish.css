@@ -336,3 +336,4 @@ body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:
 .simScreen .tc-sets:not(:has(>:nth-child(4)))>button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{min-height:112px;gap:9px}
 .simScreen .tc-sets:not(:has(>:nth-child(4)))>button.tc-tab:last-child{border-bottom:1px solid var(--tb-line)!important}
 .simScreen .tc-sets:not(:has(>:nth-child(4))) small{font-size:1.1rem;font-weight:600;color:var(--tb-ink,inherit)}
+@media(max-width:400px){body .labScreen .figure>.labTabs>button.do,body .labScreen .figure>.labTabs>button{padding-inline:9px!important}.labScreen .tc-tab .tc-name{font-size:.71rem;letter-spacing:-.035em}body .labScreen .tc-rail button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{padding-block:5px;min-height:50px}}
