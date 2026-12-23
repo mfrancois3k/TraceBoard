@@ -7,6 +7,7 @@
  .deskScreen #tb-native .bench{margin-top:0}
  .deskScreen .labBig,.deskScreen .labAnswer .tc-reel{font-size:2.3rem}.deskScreen .labUnit{font-size:.98rem;line-height:1.2}.deskScreen .labPanel.labPanel{gap:4px}.deskScreen .labSub{line-height:1.3;min-height:1.3em;font-size:.9rem}
  body::after{height:76px}
+ .labTouch.live{padding-block:8px;margin-block:-8px}.labTouch.live::after{bottom:5px}.labTouch.live::before{inset:-2px -4px}
  .deskScreen .labFoot{margin-top:2px}.deskScreen .labPanel>.labPlot{margin-top:2px}
  /* The rail keeps the chart's height. Its controls close up first: name, then the small picture and the value on one line. */
  .tc-rail.tc-tight .tc-sets{grid-auto-rows:minmax(44px,auto)!important;align-content:stretch!important}
