@@ -121,7 +121,7 @@ function picture(matrix, canvas, title) {
   if (canvas) matrix = null;
   const c = document.createElement('canvas'), g = c.getContext('2d'), font = '"Segoe UI", Inter, system-ui, sans-serif', pad = 48;
   if (matrix) { const n = matrix.rows.length, z = Math.max(54, 480 / n); c.width = 2 * (pad * 2 + z * n); c.height = 2 * (pad * 2 + 92 + z * n); g.scale(2, 2); g.fillStyle = color.surface; g.fillRect(0, 0, c.width, c.height); matrix.rows.forEach((r, i) => Array.from(r).forEach((x, j) => { const t = toneSize(x); g.fillStyle = css(t); g.fillRect(pad + j * z + 1, 84 + i * z + 1, z - 2, z - 2); g.fillStyle = over(t); g.font = `500 ${n > 6 ? 16 : 20}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num(x, 2), pad + (j + .5) * z, 84 + (i + .5) * z); })); g.textAlign = 'left'; g.fillStyle = color.ink; g.font = `600 22px ${font}`; g.fillText(title, pad, 48); g.font = `600 30px ${font}`; g.fillText(num(matrix.cv, 3), pad, 84 + z * n + 44); g.font = `400 16px ${font}`; g.fillStyle = color.ink2; g.fillText('gain CV', pad + 92, 84 + z * n + 46); }
-  else { const k = canvas.width / canvas.clientWidth; c.width = canvas.width + pad * k; c.height = canvas.height + 90 * k; g.fillStyle = color.surface; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.fillStyle = color.ink; g.font = `600 18px ${font}`; g.fillText(title, pad / 2, 38); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(canvas, pad / 2 * k, 62 * k); }
+  else { const k = canvas.ratio || canvas.width / canvas.clientWidth; c.width = canvas.width + pad * k; c.height = canvas.height + 90 * k; g.fillStyle = color.surface; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.fillStyle = color.ink; g.font = `600 18px ${font}`; g.fillText(title, pad / 2, 38); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(canvas, pad / 2 * k, 62 * k); }
   return c.toDataURL('image/png');
 }
 /* Your records, the estimate and the same seeded blanks, so the script prints the numbers on the screen. */
@@ -618,6 +618,52 @@ ${rTail()}`;
 const powerAxes = (p, name) => { p.yTicks([0, .25, .5, .75, 1].map(v => [v, pct(v)])); p.xTicks([4, 10, 30, 100, 300, 1000, 3000, 1e4, 3e4, 1e5, 3e5].filter(v => Math.log(v) <= p.x1 && Math.log(v) >= p.x0).map(v => [Math.log(v), whole(v)]), name); };
 
 /* ---------- 2. sensitivity: what matters most? ---------- */
+/* Gain CV of eight groups over the page's own 100 settings, now and along the three curves, as scripts that print the numbers on the screen. */
+const settings = () => Array.from({ length: E.R }, (_, r) => Array.from(E.U.subarray(r * 8, r * 8 + 8), x => +x.toFixed(5)).join(' ')).join('\n');
+const sensPy = o => `import numpy as np
+
+counts, noise, dependence = np.log(${fix(Math.exp(o.counts))}), np.log(${fix(Math.exp(o.noise))}), ${fix(o.dep)}  # group 8 to group 1, and size
+on = ${o.on.map(x => x ? 'True' : 'False').join(', ')}  # counts, noise, dependence
+
+W = np.array("""
+${settings()}
+""".split(), float).reshape(-1, 8)  # the page's 100 settings: weights of the 8 groups
+
+def gain_cv(counts, noise, dependence):
+    line = np.arange(8) / 7; p = np.exp(counts * line); n = 40 * p / p.sum(); s2 = np.exp(2 * noise * line)
+    tau = dependence * np.sqrt(s2).mean(); se = np.sqrt(s2 / n)
+    M = np.eye(8) + 39 / 40 * tau ** 2 / np.outer(se, se)
+    scale = np.sqrt((s2 if on[1] else np.ones(8)) / (n if on[0] else np.ones(8)))
+    v = np.einsum("ri,ij,rj->r", W, np.outer(scale, scale) * (M if on[2] else np.eye(8)), W)
+    return v.std(ddof=1) / v.mean()
+
+print("gain CV", f"{gain_cv(counts, noise, dependence):.3f}")
+print("source,value,gain_cv")
+for x in np.linspace(-np.log(9), np.log(9), 33): print(f"Counts,{np.exp(x):.4g},{gain_cv(x, noise, dependence):.4f}")
+for x in np.linspace(-np.log(3), np.log(3), 33): print(f"Noise,{np.exp(x):.4g},{gain_cv(counts, x, dependence):.4f}")
+for x in np.linspace(0, .6, 33): print(f"Dependence,{x:.4g},{gain_cv(counts, noise, x):.4f}")
+`, sensR = o => `counts <- log(${fix(Math.exp(o.counts))}); noise <- log(${fix(Math.exp(o.noise))}); dependence <- ${fix(o.dep)}  # group 8 to group 1, and size
+on <- c(${o.on.map(x => x ? 'TRUE' : 'FALSE').join(', ')})  # counts, noise, dependence
+
+W <- matrix(scan(quiet = TRUE, text = "
+${settings()}
+"), ncol = 8, byrow = TRUE)  # the page's 100 settings: weights of the 8 groups
+
+gain_cv <- function(counts, noise, dependence) {
+  line <- (0:7) / 7; p <- exp(counts * line); n <- 40 * p / sum(p); s2 <- exp(2 * noise * line)
+  tau <- dependence * mean(sqrt(s2)); se <- sqrt(s2 / n)
+  M <- diag(8) + 39 / 40 * tau^2 / outer(se, se)
+  scale <- sqrt((if (on[2]) s2 else rep(1, 8)) / (if (on[1]) n else rep(1, 8)))
+  v <- rowSums((W %*% (outer(scale, scale) * (if (on[3]) M else diag(8)))) * W)
+  sd(v) / mean(v)
+}
+
+cat("gain CV", sprintf("%.3f", gain_cv(counts, noise, dependence)), "\\n")
+cat("source,value,gain_cv\\n")
+for (x in seq(-log(9), log(9), length.out = 33)) cat(sprintf("Counts,%.4g,%.4f\\n", exp(x), gain_cv(x, noise, dependence)))
+for (x in seq(-log(3), log(3), length.out = 33)) cat(sprintf("Noise,%.4g,%.4f\\n", exp(x), gain_cv(counts, x, dependence)))
+for (x in seq(0, .6, length.out = 33)) cat(sprintf("Dependence,%.4g,%.4f\\n", x, gain_cv(counts, noise, x)))
+`;
 const eightWorld = (o = W) => { const line = Array.from({ length: 8 }, (_, g) => g / 7), p = line.map(x => Math.exp(o.counts * x)), sum = p.reduce((a, b) => a + b), s2 = line.map(x => Math.exp(2 * o.noise * x)), tau = o.dep * s2.reduce((a, x) => a + Math.sqrt(x), 0) / 8; return E.truthFrom(p.map(x => 40 * x / sum), s2, tau); };
 const eightCv = (o = W) => { const w = eightWorld(o); return E.gainCV(E.build(w.n, w.s2, w.M, ...W.on)); };
 function sensTool(page, ctrl) {
@@ -625,7 +671,11 @@ function sensTool(page, ctrl) {
   sources(ctrl, ['group 1', 'group 8']); const RANGE = [[-Math.log(9), Math.log(9)], [-Math.log(3), Math.log(3)], [0, .6]], plots = SRC.map((name, j) => { const h = three.appendChild(el('div', 'labMini ' + KEY[j])), cap = h.appendChild(el('p', 'labCap')); cap.append(el('b', '', name), el('span')); const pl = new Plot(h.appendChild(el('div')), { height: w => clamp(w * .8, 132, 230), label: `Gain CV as ${name.toLowerCase()} change`, grab: false }); dragOn(pl, x => { W[KEY[j]] = clamp(pl.ix(x), ...RANGE[j]); if (j < 2 && Math.abs(W[KEY[j]]) < .05) W[KEY[j]] = 0; W.on[j] = 1; W.last = j; W.turn++; sets.forEach(s => s.forEach(f => f())); }); sideways(pl); return { pl, note: cap.lastChild, name, h }; });
   let seen = '', data, cur = 0, hi = .5; window.TraceChoreo?.reel(big); const model = window.TraceGoal.world('sens', 'Gain CV', () => eightCv(), () => false, () => [big.textContent, 'gain CV']), goal = asked(page, ctrl, big, sub, model);
   return { goal,
-    title: 'What matters most?', readout: () => ({ name: 'gain CV', value: num(eightCv(), 3) }), run: () => ({ kind: 'Gain CV', title: 'Eight groups', value: num(eightCv(), 3), cv: eightCv(), view: 'eight', state: State.get() }),
+    title: 'What matters most?', texts: () => { const o = { counts: W.counts, noise: W.noise, dep: W.dep, on: [...W.on] }; return { Python: sensPy(o), R: sensR(o) }; },
+    csv: () => 'source,value,gain_cv\n' + SRC.flatMap((name, j) => data.curves[j].map(([x, y]) => [name, +(j < 2 ? Math.exp(x) : x).toPrecision(4), y.toFixed(4)].join())).join('\n'),
+    // The three charts side by side, each under its own name.
+    picture() { const k = plots[0].pl.c.width / plots[0].pl.c.clientWidth, gap = 20 * k, w = Math.max(...plots.map(p => p.pl.c.width)), h = Math.max(...plots.map(p => p.pl.c.height)), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 3 * w + 2 * gap; c.height = h + 78 * k; c.ratio = k; g.textBaseline = 'alphabetic'; const put = (t, x, y, font, ink) => { g.font = font; g.fillStyle = ink; g.fillText(t, x, y); }, face = '"Segoe UI", Inter, system-ui, sans-serif'; put(num(data.now, 3), 0, 24 * k, `600 ${26 * k}px ${face}`, color.ink); put('gain CV', 84 * k, 24 * k, `400 ${15 * k}px ${face}`, color.ink2); plots.forEach((p, j) => { const x = j * (w + gap); put(p.name, x, 54 * k, `600 ${15 * k}px ${face}`, color.ink); put(p.note.textContent, x, 72 * k, `400 ${13 * k}px ${face}`, color.ink2); g.drawImage(p.pl.c, x, 78 * k); }); return c; },
+    readout: () => ({ name: 'gain CV', value: num(eightCv(), 3) }), run: () => ({ kind: 'Gain CV', title: 'Eight groups', value: num(eightCv(), 3), cv: eightCv(), view: 'eight', state: State.get() }),
     frame(dt) {
       goal.frame(); goal.seen(model.answer()); window.TraceGoal.past('world', () => State.get(), q => State.set(q)); const key = [W.counts, W.noise, W.dep, ...W.on].join(); if (key !== seen) { seen = key; const now = eightCv(); data = { now, curves: KEY.map((k, j) => Array.from({ length: 33 }, (_, i) => { const v = lerp(...RANGE[j], i / 32); return [v, eightCv({ ...W, [k]: v })]; })), push: KEY.map(k => eightCv({ ...W, [k]: k === 'dep' ? W[k] * 1.1 : W[k] + (W[k] < 0 ? -1 : 1) * Math.log(1.1) }) - now) }; const best = data.push.reduce((b, v, j) => Math.abs(v) > Math.abs(data.push[b]) ? j : b, 0); say(sub, Math.abs(data.push[best]) < 5e-4 ? 'Nothing moves it here' : `${SRC[best]} ${best === 2 ? 'moves' : best ? 'moves' : 'move'} it most from here`); plots.forEach((p, j) => { say(p.note, Math.abs(data.push[j]) < 5e-4 ? 'no change' : num(data.push[j], 3, true) + ' for 10% more'); p.h.classList.toggle('lead', j === best && Math.abs(data.push[best]) >= 5e-4); }); say(big, num(now, 3)); }
       cur = ease(cur, data.now, dt, 130); hi = ease(hi, Math.max(.3, 1.12 * Math.max(...data.curves.flat().map(q => q[1]))), dt, 220);
@@ -718,14 +768,14 @@ function runsTool(page, ctrl, go) {
 const TABS = [['plan', 'Plan', planTool], ['sensitivity', 'Sensitivity', sensTool], ['data', 'Your data', dataTool], ['runs', 'Runs', runsTool]];
 function mount(host, { choreo, open }) {
   host.classList.add('deskScreen', 'labScreen'); const grid = host.appendChild(el('div', 'workgrid')), fig = grid.appendChild(el('article', 'sheet figure')), head = fig.appendChild(el('div', 'figurehead')), h = head.appendChild(el('h1')), acts = head.appendChild(el('div', 'figActions')), tabs = fig.appendChild(el('div', 'shorts labTabs')), native = fig.appendChild(el('div', 'labNative scene')), ctrl = grid.appendChild(el('div', 'labCtrl')); h.tabIndex = -1; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Lab tools');
-  const save = btn('Save run', () => { keep(tools[tab].run()); }), exp = btn('Export', () => { const t = tools[tab]; const hand = t.edited?.(), m = t.matrix?.(); exportSheet({ title: hand ? m.name : t.title, matrix: m, canvas: hand ? null : t.plot?.c, texts: t.texts?.() }); }); acts.append(save, exp); for (const [b, path] of [[save, 'M6 4h12v16l-6-4-6 4z'], [exp, 'M12 15V4m-4 4 4-4 4 4M5 13v7h14v-7']]) { const t = b.textContent; b.classList.add('tc-icon'); b.title = t; b.setAttribute('aria-label', t); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${t}</span>`; }
+  const save = btn('Save run', () => { keep(tools[tab].run()); }), exp = btn('Export', () => { const t = tools[tab]; const hand = t.edited?.(), m = t.matrix?.(); exportSheet({ title: hand ? m.name : t.title, matrix: m, canvas: hand ? null : t.picture?.() || t.plot?.c, csv: t.csv?.(), texts: t.texts?.() }); }); acts.append(save, exp); for (const [b, path] of [[save, 'M6 4h12v16l-6-4-6 4z'], [exp, 'M12 15V4m-4 4 4-4 4 4M5 13v7h14v-7']]) { const t = b.textContent; b.classList.add('tc-icon'); b.title = t; b.setAttribute('aria-label', t); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${t}</span>`; }
   const tools = {}, pages = {}, sides = {}; let tab = TABS.some(t => t[0] === store.get('lab')) ? store.get('lab') : 'plan', on = false, last = 0;
   for (const [k, name] of TABS) { const b = btn(name, () => show(k)); b.dataset.tab = k; tabs.append(b); pages[k] = native.appendChild(el('div', 'labPage')); sides[k] = ctrl.appendChild(el('div')); }
   const build = k => tools[k] ||= TABS.find(t => t[0] === k)[2](pages[k], sides[k], (v, sim) => open(v, sim));
   let rail = null; rail = window.TracePrecision.mount({ choreo, desk: host, figure: fig, controls: ctrl, native, readout: () => tools[tab]?.readout?.() || null, getSource: () => 'lab-' + tab, isActive: () => on });
   ctrl.addEventListener('tb-controls', () => rail?.refresh()); window.TraceGoal.host(host, () => tools[tab]?.goal);
   function show(k, first = false) {
-    const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; if (!first) choreo?.hold(host); rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
+    const names = TABS.map(t => t[0]), dir = names.indexOf(k) < names.indexOf(tab) ? -1 : 1; if (!first && k === tab) return; if (!first) choreo?.hold(host); rail.close(); choreo?.stop('lab'); tab = k; store.set('lab', k); for (const t of names) { pages[t].hidden = sides[t].hidden = t !== k; } build(k); [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === k))); h.textContent = tools[k].title; save.hidden = !tools[k].run; exp.hidden = !tools[k].plot && !tools[k].matrix && !tools[k].picture; tools[k].enter?.(); rail.refresh(); choreo?.lab(host, dir, first); choreo?.inks?.();
   }
   function tick(now) { if (!on) return; requestAnimationFrame(tick); const dt = clamp(now - last, 0, 60); last = now; try { tools[tab].frame(dt); } catch (e) { console.error(e); } }
   return { enter() { if (on) return; on = true; show(tab, true); last = performance.now(); requestAnimationFrame(tick); }, leave() { on = false; rail.close(); }, show: k => show(k), load(k, q) { show(k); const t = tools[k]; k === 'data' ? t.open(q) : t.load(q); rail.refresh(); }, tools, get tab() { return tab; } };
