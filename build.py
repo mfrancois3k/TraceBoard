@@ -285,16 +285,17 @@ const ROUNDED = new Set();
 function precise(t, v) {
   /* one that was solved for shows as many digits as its control does, or three when that would say too little; the exact field has them all */
   if (ROUNDED.has(v)) { const s = +(/\d[\d,]*(?:\.\d+)?/.exec(t)?.[0].replace(/,/g, '') ?? NaN), x = Math.abs(v); if (/×/.test(t) || [1, 100, 60].some(k => Math.abs(s - k * x) <= 5e-3 * k * x)) return t; v = +v.toPrecision(3); }
+  if (/×\s?10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(t)) return t; /* a power of ten has all its digits already */
   const f = [Math.abs(v)]; if (/%/.test(t)) f.unshift(100 * f[0]); if (/ a second$/.test(t)) f.push(60 * f[0]); if (/×/.test(t)) f.push(Math.exp(f[0]));
   for (const m of [...t.matchAll(/(?<![\d.,])\d[\d,]*(?:\.\d+)?/g)].reverse()) { const shown = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, x = f.find(q => Math.abs(q - shown) <= .5000001 * 10 ** -d); if (x == null) continue; const y = +x.toPrecision(12); if (Math.abs(y - shown) < 1e-11 * (1 + y) || !clean(x)) return t; const before = t.slice(0, m.index), sign = v < 0 && !shown && !/[−±]/.test(before) ? '−' : ''; return before.replace(/\$?$/, c => sign + c) + y.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 12 }) + t.slice(m.index + m[0].length); }
   return t;
 }
 /* Put a value on a slider, off its steps if need be. The next drag or arrow key goes back to them. */
-function setExact(r, v) { const st = r.dataset.step ||= r.step || '1', k = (v - r.min) / st; r.step = st === 'any' || Math.abs(k - Math.round(k)) > 1e-9 ? 'any' : st; r.value = String(v); /* a browser rounds very small steps loosely */ if (+r.value !== v && r.step !== 'any') { r.step = 'any'; r.value = String(v); } }
+function setExact(r, v) { const st = r.dataset.step ||= r.step || '1', k = (v - r.min) / st; r.step = st === 'any' || Math.abs(k - Math.round(k)) > 1e-9 ? 'any' : st; r.value = String(v); }
 const onSteps = r => { if (r.dataset.step) r.step = r.dataset.step; };""")
 sub("function arrowKeys(range) {","function arrowKeys(range) { for (const e of ['pointerdown', 'keydown']) range.addEventListener(e, () => onSteps(range));")
 sub("const t = show(v); say(out, t); range.setAttribute('aria-valuetext', t); };","const t = precise(show(v), v); say(out, t); range.setAttribute('aria-valuetext', t); }; range.show = show;")
-sub("paint(); return { box, set(v) { range.value = v; paint(); }","if (+range.value !== value && value >= min && value <= max) setExact(range, value); paint(); return { box, count(on) { if (on) range.dataset.count = 1; return this; }, set(v) { setExact(range, v); paint(); }")
+sub("paint(); return { box, set(v) { range.value = v; paint(); }","paint(); return { box, count(on) { if (on) range.dataset.count = 1; return this; }, set(v) { setExact(range, v); paint(); }")
 sub("areas = x => { const k = Math.exp(x); return","areas = x => { const k = Math.exp(x); if (clean(k)) return Math.round(k); return")
 sub("x => x < .005 ? 'none' : `area shock","x => x < .005 && !(x && clean(x)) ? 'none' : `area shock")
 sub("W[KEY[j]] = j > 1 ? x : Math.abs(x) < .045","W[KEY[j]] = j > 1 || r.exact ? x : Math.abs(x) < .045")
