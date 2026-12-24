@@ -432,10 +432,11 @@ print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a c
 print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {sig(quad(f, 0, x)[0], 3)}"'})
 `; },
   model(s, p) {
+    const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
     return `import warnings
 
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import solve_ivp${q.exact ? '\nfrom scipy.optimize import fsolve' : ''}
 ${special(typed(s.F) + typed(s.G))}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
@@ -446,29 +447,36 @@ def rates(t, state):
     t = np.float64(t)
     return [${typed(s.F)},
             ${typed(s.G)}]
-
-def escaped(t, state):
-    return np.hypot(*state) - 1e4
+${q.kind === 'gone' ? `
+def escaped(t, state):  # ten thousand times where it began, and still growing
+    return np.hypot(*state) - ${s.mark.toExponential()}
 escaped.terminal = True
-
-run = solve_ivp(rates, (0, 40), start, method="${/stiff/.test(s.answer()[0]) ? 'Radau' : 'DOP853'}", events=escaped,
-                first_step=1e-3, rtol=1e-${/stiff/.test(s.answer()[0]) ? '8' : '10'}, atol=1e-10, dense_output=True)
+` : ''}
+run = solve_ivp(rates, (0, ${T}), start, method="${slow ? 'Radau' : 'DOP853'}",${q.kind === 'gone' ? ' events=escaped,' : ''}
+                first_step=1e-${slow ? 6 : 3}, rtol=1e-${slow ? 8 : 10}, atol=[${[0, 1].map(k => (1e-10 * Math.max(q.top?.[k] || 0, 1e-6 * all)).toExponential(1)).join(', ')}], dense_output=True)
 if run.status != 0:
-    print("Runs away: past 10,000" if run.status == 1 else "${/stiff/.test(s.answer()[0]) ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {show(run.t[-1], 1)}")
+    print("${q.kind === 'gone' ? `Runs away: past ${s.mark < 1e6 && s.mark >= 1 ? whole(s.mark) : s.mark.toExponential().replace('+', '')}` : slow ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {show(run.t[-1], ${s.end < 1 ? 2 : 1})}")
     raise SystemExit
+${q.kind === 'loop' ? `
+half = run.sol(np.linspace(${T / 2}, ${T}, 4001))  # the second half, once it has settled into a pattern
+level = (half[0].min() + half[0].max()) / 2
 
-t = np.linspace(20, 40, 2001)  # the second half, once it has settled into a pattern
-x, y = run.sol(t)
-level = x.mean()
-up = np.flatnonzero((x[:-1] < level) & (x[1:] >= level))  # x rising through its average
-part = (level - x[up]) / (x[up + 1] - x[up])
-when, height = t[up] + 0.01 * part, y[up] + part * (y[up + 1] - y[up])
-same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(y))  # earlier passes at the same place
-loop = when[-1] - when[same[-1]] if len(same) else ${/loop/.test(s.answer()[1]) ? 'np.diff(when).mean()' : 'None'}
-${/loop/.test(s.answer()[1]) ? `print(f"{show(loop, 2)} time for one loop")
-print(f"{show(x[-1], 2)}, {show(y[-1], 2)} at time 40")` : `print(f"{show(x[-1], 2)}, {show(y[-1], 2)} ${/settles/.test(s.answer()[1]) ? 'is where it settles' : 'at time 40'}")
-print(f"{show(loop, 2)} time for one loop" if len(same) else "it does not repeat")`}
-`; },
+def rising(t, state):  # x rises through the middle of its range
+    return state[0] - level
+rising.direction = 1
+
+again = solve_ivp(rates, (0, ${T}), start, method=run_method, events=rising, rtol=1e-${slow ? 8 : 10}, atol=run_atol)
+when, height = again.t_events[0], again.y_events[0][:, 1]
+same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(half[1]))  # earlier passes at the same place
+if len(same):
+    loop = when[-1] - when[same[-1]]
+    print(${q.places[2] ? digits('loop', q.d, q.places[2]) : 'show(loop, 2)'}, "time for one loop")
+else:
+    print("it does not repeat")
+` : q.kind !== 'gone' && q.kind !== 'stops' ? `
+x, y = ${q.exact ? `fsolve(lambda state: rates(${T}, state), run.y[:, -1], xtol=1e-13)` : 'run.y[:, -1]'}
+print(${[0, 1].map(k => q.at ? at(k, 'xy'[k]) : `show(${'xy'[k]}, 2)`).join(' + ", " + ')}, "${q.kind === 'settles' ? 'is where it settles' : `at time ${T}`}")
+` : ''}`.replace('method=run_method', `method="${slow ? 'Radau' : 'DOP853'}"`).replace('atol=run_atol', () => `atol=[${[0, 1].map(k => (1e-10 * Math.max(q.top?.[k] || 0, 1e-6 * all)).toExponential(1)).join(', ')}]`); },
   fourier: (s, p) => `import numpy as np
 
 waves = ${p.n}
