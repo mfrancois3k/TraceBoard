@@ -9,7 +9,7 @@ function spell(n){
  /* a list of values, or a small table: a row for each name */ if(t==='dl')return k.map((e,i)=>`${e.tagName==='DT'?k[i-1]?.tagName==='DT'?' | ':'\n':k[i-1]?.tagName==='DD'?' | ':': '}${spell(e).trim()||'–'}`).join('')+'\n';
  return /^(p|h2|h3|div|li|small|b)$/.test(t)?all()+(t==='b'||t==='small'?' ':'\n'):n.parentElement?.matches('.stack,.n')?all()+'\n':all();
 }
-const tidyText=t=>t.replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n\s*/g,'\n').trim();
+const tidyText=t=>t.replace(/\u00a0/g,' ').replace(/\)(?=sqrt\()/g,')*').replace(/[ \t]+/g,' ').replace(/ *\n\s*/g,'\n').trim();
 function askControls(){const r=seenOf('.tc-rail',document);return r?all('.tc-tab',r).filter(t=>t.getClientRects().length).map(t=>{const l=t.getAttribute('aria-label')||'',i=l.indexOf(': ');return[l.slice(0,i),l.slice(i+2)]}).filter(q=>q[0]):[]}
 /* What can be opened: title, what it is, how. */
 let askAll=null;const askList=()=>askAll||=[...TOOLCARDS.map(([k,t])=>[t,'Tool in the Lab',()=>{route('lab');lab2.show(k)}]),...SIMS.filter(d=>d.id!=='formula').map(d=>[d.title,'Simulation, '+catName(d.cat),()=>openSim(d.id)]),...shapes.map(f=>[f.title,'Gain CV chart, '+names[f.id],()=>open(f.id,f.key)]),...FORMULAS.LIST.map(e=>[e.name,`Formula, ${chapterOf(e)}: ${e.answer.replace(/_/g,' ')} from ${Object.entries(e.inputs).map(([k,i])=>i.label||k).join(', ')}`,()=>openFormula(e.id)])];
