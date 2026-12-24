@@ -33,6 +33,7 @@ body:not(:has(.deskScreen.tc-notes:not([hidden]))) .tc-source{display:none}
 .hero button.primary.primary.primary.primary{background:var(--tb-onbar);color:var(--tb-bar);border-color:var(--tb-onbar)}
 #tb-controls-jump{align-content:center}
 .dock{transition:translate .45s var(--tc-out)}.dock.tc-away:not(:focus-within){translate:0 calc(100% + 30px)}
+.tc-part{position:fixed;inset:0;z-index:59;overflow:hidden;pointer-events:none}.tc-part>i{position:absolute;inset:0}
 .tc-ghost{position:fixed;z-index:5;overflow:hidden;pointer-events:none;margin:0!important;background:var(--tb-bg)}
 @media(hover:none){.tb-head .brand:hover .mark{background:var(--tb-mist);color:var(--tb-accent)}}
 @media(prefers-reduced-motion:no-preference){.mapLayout .nodePreview,.float{animation:tc-pop .34s var(--tc-out);transform-origin:0 0}#tb-lab .preview-leader{animation:tc-draw .5s .08s var(--tc-out) backwards}@keyframes tc-pop{from{opacity:0;transform:translateY(-8px) scale(.94)}}@keyframes tc-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
