@@ -421,6 +421,8 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 .galSides{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:420px;margin:12px 0 0!important}.galSides.galSides button{padding:10px 14px!important;font:640 1rem/1.2 var(--tb-font)!important}
 .formulaCard .simPic{display:grid!important;place-items:center;color:var(--tb-ink)}
 /* STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, cut down to the signs used here. SIL Open Font License 1.1, https://scripts.sil.org/OFL */
+/* Inter is part of the page, so that everyone sees the widths it was laid out with. */
+@font-face{font-family:Inter;font-weight:400 800;src:url(INTER) format("woff2");font-display:block}
 @font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-MATH) format("woff2");font-display:block}
 math.formula{font:400 1rem/1.2 "Traceboard Math","STIX Two Math","Cambria Math",Cambria,Georgia,serif;white-space:nowrap;font-synthesis:none}math.formula *{font-size:inherit}math.formula :is(msup,msub,msubsup)>:not(:first-child){font-size:max(.72em,10px)}math.formula mtd{padding:.12em 0;text-align:left}
 body button.simCard.simCard.simCard{align-items:stretch!important}
