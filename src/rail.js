@@ -108,7 +108,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  function align(){settle();if(fit())settle()}
  function settle(){
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
-  const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight:''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
+  const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight+(traceRoom.free?'h':''):''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
   rail.classList.remove('tc-tight','tc-roll');rail.style.height='auto';let own=rail.offsetHeight;
   /* A short screen: close the controls up, and if they still do not fit above the dock, let the rail scroll; in the Lab, which has the most of them, the page scrolls instead. */
   if(lean){const room=Math.max(176,traceRoom(c));if(own>room){rail.classList.add('tc-tight');own=rail.offsetHeight;if(own>room&&!nativeHost){rail.classList.add('tc-roll');own=room}}}

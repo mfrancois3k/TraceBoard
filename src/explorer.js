@@ -62,12 +62,12 @@ function explorerControls(){
 }
 const explorerAnswer=()=>{if(mode==='nodes'){const g=lookup(pinned?activeNode:'')||null;return g?{name:g.id+' median '+metricName(),value:short(statCard(g).mid)}:{name:'groups shown',value:String(visibleGroups.size)}}const g=lookup(openedGroup)||lookup('A03');return {name:'median '+metricName(),value:short(statCard(g).mid)}};
 let batchWidth=0;
-const batchHeight=(w,seat)=>{const h=Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420)));return traceRoom.short()?Math.max(120,Math.min(w<420?h:Math.max(h,400),Math.floor(traceRoom(seat)-10))):h};
+const batchHeight=(w,seat)=>{const h=Math.round(w<420?w*1.02:Math.max(240,Math.min(innerHeight-575,w*.45,420)));return traceRoom.short()?Math.max(traceRoom.free?96:120,Math.min(w<420?h:Math.max(h,400),Math.floor(traceRoom(seat)-10))):h};
 function renderBatchChart(){
  const g=lookup(openedGroup)||lookup('A03');mapPanel.remove();if(!batchPanel.isConnected)lab.replaceChildren(batchPanel);
  const answer=node('div','labAnswer'),big=node('span','labBig'),unit=node('span','labUnit'),seat=node('div','histSeat');arrivalTag=null;
  batchPanel.replaceChildren(answer,node('p','labSub',g.id+' · '+settingsText(g)+' · '+runsText(g)),seat);answer.append(big,unit);big.textContent=short(statCard(g).mid);unit.textContent='median '+metricName();explorerControls();
- const w=batchWidth=Math.max(160,Math.round(seat.clientWidth)),box=hist(g,{w,h:batchHeight(w,seat),bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
+ /* measured from its place at the top, before the panel centres it */seat.style.marginBlock='0';batchWidth=seat.clientWidth;const w=Math.max(160,Math.round(batchWidth)),tall=batchHeight(w,seat);seat.style.marginBlock='';const box=hist(g,{w,h:tall,bins:w<420?22:40}),svg=q('svg',box);seat.append(box);
  const slots=index.bands(g).flat(),place=()=>chartRun?.group===g.id?slots.indexOf(chartRun.position):-1;
  const paint=()=>{const m=chartRun?.group===g.id?index.run(g,chartRun.position,analysis.metric):null;box.mark(m);big.textContent=short(m?m.value:statCard(g).mid);unit.textContent=m?metricName()+', seed '+m.seed:'median '+metricName();svg.setAttribute('aria-valuenow',String(place()+1));svg.setAttribute('aria-valuetext',m?'Seed '+m.seed+', '+metricName()+' '+short(m.value):'No run chosen, median '+short(statCard(g).mid));xk.clear.hidden=!m};
  if(slots.length){
@@ -173,6 +173,7 @@ function renderMap(focus=false){
  if(focus)q('[data-cohort="'+activeNode+'"]',graph)?.focus({preventScroll:true});
 }
 /* A turned phone or a resized window gets a map and bars of the right shape. */
+document.addEventListener('tb-room',()=>{if(usingBatch&&screen==='workspace'&&mode!=='nodes'&&q('.histSeat',batchPanel))renderBatchChart()});
 new ResizeObserver(()=>{if(!usingBatch||screen!=='workspace')return;if(mode==='nodes'){if(graph?.isConnected&&graph.clientWidth&&Math.abs(graph.clientWidth-(mapPanel.wide||0))>1){const first=!mapPanel.wide;mapPanel.wide=graph.clientWidth;if(!first)requestAnimationFrame(()=>renderMap())}}else{const w=q('.histSeat',batchPanel)?.clientWidth;if(w&&Math.abs(w-batchWidth)>1)requestAnimationFrame(()=>renderBatchChart())}}).observe(lab);
 /* Plan and run a new batch: matched pairs against a group you choose. */
 function planBatch(id){
