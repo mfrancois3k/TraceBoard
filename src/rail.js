@@ -68,7 +68,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   /* A long number is never cut: it is set smaller, and if that is not enough its power of ten goes on a second line. */
   for(const [,e] of long){const r=document.createRange(),over=()=>{r.selectNodeContents(e);return r.getBoundingClientRect().width/e.getBoundingClientRect().width};let k=over();if(k<=1.001)continue;e.dataset.small=1;const px=parseFloat(getComputedStyle(e).fontSize),size=v=>e.style.setProperty('font-size',v+'px','important');size(Math.max(11,Math.floor(20*px/k)/20));if(over()>1.001){e.style.setProperty('white-space','normal','important');say(e,e.textContent.replace('×10',' ×10'));k=over();if(k>1.001)size(Math.max(9,Math.floor(110/k)/10))}}
   /* Closed up, the value leaves the slider a real length: first it gives up its unit, then it takes the line below, and stays there. */
-  let grew=false;if(lean){const slim=m.map(([d,e])=>[d,e,e.parentNode]).filter(([,,t])=>shortTrack(t));for(const [d,e] of slim)say(e,brief(d,true));for(const [,,t] of slim)if(shortTrack(t)&&!t.classList.contains('tc-scrub')){t.classList.add('tc-long');grew=true}}return grew}
+  let grew=false;if(lean){const slim=m.map(([d,e])=>[d,e,e.parentNode]).filter(([,,t])=>shortTrack(t));for(const [d,e] of slim)if(/[a-z]{4}/.test(e.dataset.v)/* a counted word may go; %, SD and the like never */)say(e,brief(d,true));for(const [,,t] of slim)if(shortTrack(t)&&!t.classList.contains('tc-scrub')){t.classList.add('tc-long');grew=true}}return grew}
  const shortTrack=t=>{const w=q('.tc-mini',t).offsetWidth;return w>0&&w<30};
  function refresh(){
   const source=getSource();if(source!==id){close(false);hush();id=source}
