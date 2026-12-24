@@ -350,7 +350,7 @@ function host(p) {
   place = p; dot = el('button', 'askDot'); dot.type = 'button'; dot.title = 'Assistant'; dot.setAttribute('aria-label', 'Assistant'); dot.setAttribute('aria-expanded', 'false'); dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c4.8 0 8.6 3 8.6 6.9s-3.8 6.9-8.6 6.9c-1 0-2-.1-2.9-.4L4.8 19.8l1-3.6c-1.5-1.3-2.4-3.1-2.4-5.1 0-3.9 3.8-6.9 8.6-6.9z"/><path d="M8.3 11.1h.01M12 11.1h.01M15.7 11.1h.01"/></svg>'; dot.addEventListener('click', () => toggle());
   const put = () => { const had = document.activeElement === dot; if (tightDock.matches) p.dock.append(dot); else p.dock.after(dot); if (had) dot.focus({ preventScroll: true }); }; put(); tightDock.addEventListener('change', put);
 }
-function toggle() { if (on) return close(); freed?.(); ui ||= build(); const o = on = { button: dot, sim: place.sim(), grid: place.grid() }; seat(); o.button.setAttribute('aria-expanded', 'true'); ui.open(); ui.h.focus({ preventScroll: true }); o.timer = setInterval(ui.tick, 300); }
+function toggle() { if (on) return close(); freed?.(); document.querySelector('.tc-part:has(.askBody)')?.remove(); ui ||= build(); const o = on = { button: dot, sim: place.sim(), grid: place.grid() }; seat(); o.button.setAttribute('aria-expanded', 'true'); ui.open(); ui.h.focus({ preventScroll: true }); o.timer = setInterval(ui.tick, 300); }
 wide.addEventListener('change', () => { if (!on) return; const a = document.activeElement, had = ui.root.contains(a); leave(); seat(); if (had) a.focus({ preventScroll: true }); });
 Object.assign(window.TraceAsk, { host, close: () => { try { last = place?.here() || last; } catch {} close(true); } });
 })();
