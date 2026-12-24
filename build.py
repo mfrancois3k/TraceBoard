@@ -394,7 +394,7 @@ sub("this.height = height; this.points = [];","this.height = height; if (!TraceF
 sub("document.addEventListener('tb-theme', () => { readTheme(); redraw++; });","document.addEventListener('tb-theme', () => { readTheme(); redraw++; }); document.addEventListener('tb-font', () => { redraw++; });")
 sub('g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;','g.font = `${weight} ${size}px Inter, system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base; if (!TraceFont.done) return;')
 sub('--ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif','--ui: Inter, system-ui, -apple-system, sans-serif')
-sub("'650 13px system-ui'","'650 13px Inter, system-ui'");sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
+sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
