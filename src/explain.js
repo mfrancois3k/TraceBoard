@@ -338,16 +338,19 @@ function lift(o) {
   const space = lifted?.space || document.body.appendChild(el('div')), short = from + by + innerHeight - (document.querySelector('main').getBoundingClientRect().bottom + scrollY); clearTimeout(lifted?.t); space.setAttribute('aria-hidden', 'true'); space.style.height = Math.max(0, short) + 'px'; lifted = { from, space }; glide(from + by);
 }
 function lower(soft) { if (!lifted) return; const q = lifted, end = () => { q.space.remove(); if (lifted === q) lifted = null; }; if (!soft || calm.matches) { if (soft) glide(q.from); return end(); } glide(q.from); q.t = setTimeout(end, 900); }
-/* It leaves as it came, only quicker. Whatever opens meanwhile does not wait for it. */
-let going = null; const leave = (soft, then) => { const { host, grid, free } = on; free?.(); lower(soft); on.free = null; on.host = on.size = null; const end = () => { if (going !== end) return; going = null; clearTimeout(end.t); grid?.classList.remove('hasAsk', 'askGoing'); host.close?.(); host.remove(); then?.(); }; going = end; if (!soft || calm.matches) return end(); host.classList.add('askGoing'); if (host.parentNode === grid) grid.classList.add('askGoing'); end.t = setTimeout(end, 330); };
-function close(quiet) { if (!on) return; const { button, timer } = on, focus = () => { if (!quiet && !on && button.isConnected) button.focus({ preventScroll: true }); }; clearInterval(timer); ui.stop(); leave(!quiet, focus); on = null; button.setAttribute('aria-expanded', 'false'); focus(); }
+/* It leaves by the rule of every dialog (TraceChoreo.part): gone at once, with a still of it that steps away. The chart takes its room back meanwhile; a page that opens does not wait for that. */
+let freed = null; const leave = soft => {
+  const { host, grid, free } = on; free?.(); lower(soft); on.free = on.host = on.size = null; const beside = host.parentNode === grid; if (host.open) { if (soft) host.close(); } else if (soft) window.TraceChoreo?.part(host); host.remove(); if (!beside) return;
+  const end = () => { clearTimeout(end.t); if (freed === end) freed = null; grid.classList.remove('hasAsk', 'askGoing'); }; if (!soft || calm.matches) return end(); freed = end; grid.classList.add('askGoing'); end.t = setTimeout(end, 380);
+};
+function close(quiet) { if (!on) return; const { button, timer } = on; clearInterval(timer); ui.stop(); leave(!quiet); on = null; button.setAttribute('aria-expanded', 'false'); if (!quiet && button.isConnected) button.focus({ preventScroll: true }); }
 /* The button stands on the line of the dock; where there is no room beside it, it is the last thing in it. */
 let dot = null, place = null, last = null; const jump = go => { close(true); go(); toggle(); }; const tightDock = matchMedia('(max-width:374px),(max-height:480px) and (orientation:landscape)');
 function host(p) {
   place = p; dot = el('button', 'askDot'); dot.type = 'button'; dot.title = 'Assistant'; dot.setAttribute('aria-label', 'Assistant'); dot.setAttribute('aria-expanded', 'false'); dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c4.8 0 8.6 3 8.6 6.9s-3.8 6.9-8.6 6.9c-1 0-2-.1-2.9-.4L4.8 19.8l1-3.6c-1.5-1.3-2.4-3.1-2.4-5.1 0-3.9 3.8-6.9 8.6-6.9z"/><path d="M8.3 11.1h.01M12 11.1h.01M15.7 11.1h.01"/></svg>'; dot.addEventListener('click', () => toggle());
   const put = () => { const had = document.activeElement === dot; if (tightDock.matches) p.dock.append(dot); else p.dock.after(dot); if (had) dot.focus({ preventScroll: true }); }; put(); tightDock.addEventListener('change', put);
 }
-function toggle() { if (on) return close(); going?.(); ui ||= build(); const o = on = { button: dot, sim: place.sim(), grid: place.grid() }; seat(); o.button.setAttribute('aria-expanded', 'true'); ui.open(); ui.h.focus({ preventScroll: true }); o.timer = setInterval(ui.tick, 300); }
+function toggle() { if (on) return close(); freed?.(); ui ||= build(); const o = on = { button: dot, sim: place.sim(), grid: place.grid() }; seat(); o.button.setAttribute('aria-expanded', 'true'); ui.open(); ui.h.focus({ preventScroll: true }); o.timer = setInterval(ui.tick, 300); }
 wide.addEventListener('change', () => { if (!on) return; const a = document.activeElement, had = ui.root.contains(a); leave(); seat(); if (had) a.focus({ preventScroll: true }); });
 Object.assign(window.TraceAsk, { host, close: () => { try { last = place?.here() || last; } catch {} close(true); } });
 })();
