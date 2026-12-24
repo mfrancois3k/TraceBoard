@@ -73,6 +73,7 @@ function facts(f) {
   else if (!S) L.push('Result: impossible in every run'); else L.push(`Result of ${S.n.toLocaleString('en-US')} runs: median ${n(S.median, S.se.median)}${u}; 95% range ${n(S.lo, S.se.lo)} to ${n(S.hi, S.se.hi)}${u}; ${S.unstable ? 'mean and SD not stable, not shown' : `mean ${n(S.mean, S.se.mean)}${u}; SD ${n(S.sd, S.se.sd)}${u}`}; impossible runs ${S.bad ? chanceBad(S) : '0%'}`, `Chance above the limit ${+f.limit.toPrecision(6)}${u}: ${chance(f.w.above(f.limit))}`);
   if (f.rank?.length) L.push(`What drives the spread: ${f.rank.map(([k, v]) => `${k} ${Math.round(100 * v)}%`).join(', ')}`);
   if (I && f.same && (I.approx || I.usual)) L.push(`From the library: ${I.approx ? 'an approximation' : 'exact under its assumptions'}${I.usual ? `. Keep in mind: ${I.usual}` : ''}`);
+  if (f.kept) L.push('Kept version: the person kept this earlier version beside the present one, to compare the two. Everything above is the present one.', '<recipe>', f.kept.recipe, '</recipe>', `Answer line: ${f.kept.out}`, `Result of the kept version: ${plain(f.kept.says)}`);
   return L.map(t => t === '<recipe>' || t === '</recipe>' ? t : bare(t)).join('\n');
 }
 /* The turns for one call: rules and data first, then the last of the conversation, then the question. */
@@ -180,7 +181,7 @@ function starters(f) {
   if (f.kind === 'home') return ['How many people do I need?', 'How far could my estimate be off?', 'Which of my inputs matters most?']; if (f.kind) return [f.controls[0] && `What does “${f.controls[0][0]}” change?`, 'What does this leave out?'].filter(Boolean);
   const S = f.w?.stats, L = f.rank, out = []; if (f.why || !f.P) return ['Why does this not work out?']; if (!f.P.all.length) return ['Which input matters most?', 'What if an input were uncertain?']; if (!S) return ['Why is it impossible?'];
   if (S.unstable) out.push('Why is the mean unstable?'); else if (Math.abs(S.mean - S.median) > .04 * S.sd && show(S.mean, S.se.mean) !== show(S.median, S.se.median)) out.push(`Why is the mean ${S.mean > S.median ? 'above' : 'below'} the median?`); if (S.bad > .001) out.push('Why are some runs impossible?');
-  if (L?.length > 1) out.push(L[0][1] - L[1][1] > .06 ? `Why does ${nameOf(f, L[0][0])} matter most?` : 'What if the inputs moved together?'); if (f.item?.approx && f.same) out.push('When does this formula fail?'); return out.slice(0, 2);
+  if (f.kept) out.unshift('How does it compare with the kept version?'); if (L?.length > 1) out.push(L[0][1] - L[1][1] > .06 ? `Why does ${nameOf(f, L[0][0])} matter most?` : 'What if the inputs moved together?'); if (f.item?.approx && f.same) out.push('When does this formula fail?'); return out.slice(0, 2);
 }
 /* ---------- pages without a recipe ---------- */
 /* What the page says, in sentences: its answer, then its controls. */
