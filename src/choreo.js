@@ -36,11 +36,11 @@ function reveal(els){
  });
 }
 /* Pattern: masked split text. Words climb out of their own line. */
-function type(tl,el,at=0,{dir=1}={}){
+function type(tl,el,at=0,{dir=1,d=T.type,s:gap=.075}={}){
  if(!shown(el))return;
  if(!window.SplitText){tl.fromTo(el,{yPercent:40,opacity:0},{yPercent:0,opacity:1,duration:T.type,ease:OUT},at);return}
  const s=window.SplitText.create(el,{type:'words',mask:'words',wordsClass:'tc-word'});
- tl.fromTo(s.words,{yPercent:115*dir},{yPercent:0,duration:T.type,stagger:.075,ease:OUT},at);
+ tl.fromTo(s.words,{yPercent:115*dir},{yPercent:0,duration:d,stagger:gap,ease:OUT},at);
 }
 const rise=(tl,els,at,o={})=>{const v=[].concat(els).filter(shown);if(v.length)tl.fromTo(v,{opacity:0,y:o.y??22,x:o.x??0},{opacity:1,y:0,x:0,duration:o.d??T.rise,stagger:o.s??.07,ease:OUT},at)};
 /* Pattern: staggered cells. The equation assembles in reading order, then the answer counts up. */
@@ -101,7 +101,7 @@ function home(host,header,nav){
  const shelf=[...all('.homeShelf h2,.homeShelf .figurehead button,.tc-ask,.homeSide > .sheet',land)];
  run('home',tl=>{
   if(!greeted)rise(tl,[q('.brand strong',header),q('.brand small',header),q('.stylePick',header),q('.tb-search',header)],0,{y:-14,d:.8,s:.06});
-  type(tl,q('.heroCopy h1',land),.18,{dir:way});type(tl,q('.heroCopy .tc-view',land),.36,{dir:way});rise(tl,all('.heroCopy button',land),.55,{y:18*way,s:.06});
+  /* the title and its two buttons come with the first picture */type(tl,q('.heroCopy h1',land),0,{dir:way,d:.8,s:.05});type(tl,q('.heroCopy .tc-view',land),.16,{dir:way});rise(tl,all('.heroCopy button',land),0,{y:12*way,d:.45,s:0});
   all('.heroArt .tc-tile',land).forEach((t,i)=>{tl.fromTo(t,{opacity:0},{opacity:1,duration:.42,ease:'power1.out'},i*.04);tl.fromTo(q('img',t),{scale:1.08},{scale:1,duration:1.2,ease:OUT},i*.04)});
   rise(tl,q('.heroArt .pager',land),.2,{y:12});
   const near1=near(shelf);near1.filter(e=>e.tagName==='H2').forEach(h=>type(tl,h,.7,{dir:way}));rise(tl,near1.filter(e=>e.tagName!=='H2'),.78,{y:34*way,d:.95,s:.1});
