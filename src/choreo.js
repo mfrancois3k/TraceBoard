@@ -266,12 +266,27 @@ function panelIn(p,tab,sheet){
   tl.fromTo(parts(p),{opacity:0,y:14},{opacity:1,y:0,duration:.42,stagger:.035,ease:OUT},.1);
  });
 }
-function panelOut(p,tab,sheet,done){
- if(!allowed()){done();return}
- stop('panel');
- const end=()=>{gs.killTweensOf(p);done()};
- if(sheet)gs.to(p,{y:p.offsetHeight+20,duration:T.panelOut,ease:'power3.out',onComplete:end});
- else{const a=p.animate([{clipPath:'inset(0px 0px 0px 0px round 16px)',opacity:1},{clipPath:hole(p,tab),opacity:.35}],{duration:T.panelOut*1000,easing:'cubic-bezier(.3,.6,.2,1)',fill:'forwards'});a.onfinish=end;a.oncancel=end}
+/* Pattern: leaving. A dialog closes and hands the focus back at once; a still of it goes on without it: back into its tab, down past the edge it stands on, or a small step away.
+   Every dialog does this by itself when it closes. A panel that is no dialog calls TraceChoreo.part(panel) just before it goes. */
+const parted=new WeakSet();
+function part(d,{tab}={}){
+ if(!allowed()||!shown(d)||parted.has(d))return;parted.add(d);requestAnimationFrame(()=>parted.delete(d));
+ const b=d.getBoundingClientRect(),c=getComputedStyle(d),box=document.createElement('div'),veil=document.createElement('i'),g=document.createElement('div'),put=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],'important')};
+ box.className='tc-part';box.inert=true;box.setAttribute('aria-hidden','true');
+ g.className=d.className;g.style.cssText=d.style.cssText;g.append(...[...d.childNodes].map(n=>n.cloneNode(true)));
+ put(g,{position:'absolute',inset:'auto',left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px','min-width':0,'max-width':'none','max-height':'none',margin:0,'box-sizing':'border-box',overflow:'hidden',translate:'none',animation:'none',transition:'none',display:c.display,color:c.color,background:c.backgroundColor,border:c.border,'border-radius':c.borderRadius,padding:c.padding,'box-shadow':c.boxShadow});Object.assign(g.style,{transform:'none',clipPath:'none',opacity:1});
+ if(d.localName==='dialog')veil.style.background=getComputedStyle(d,'::backdrop').backgroundColor;
+ const from=all('*',d),to=all('*',g),moved=[];
+ from.forEach((e,i)=>{const t=to[i];t.removeAttribute('id');t.removeAttribute('name');t.removeAttribute('for');if(e.scrollTop||e.scrollLeft)moved.push([t,e]);if('value' in e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&e.type!=='file')t.value=e.value;
+  if(e.tagName==='CANVAS'&&e.width&&e.height){t.width=e.width;t.height=e.height;t.getContext('2d').drawImage(e,0,0)}});
+ box.append(veil,g);document.body.append(box);g.scrollTop=d.scrollTop;for(const [t,e] of moved){t.scrollTop=e.scrollTop;t.scrollLeft=e.scrollLeft}
+ const low=b.bottom>innerHeight-24&&b.width>innerWidth-40,ms=low||tab?T.panelOut*1000:180,o={duration:ms,easing:'cubic-bezier(.3,.6,.2,1)',fill:'forwards'};
+ const a=g.animate(low?[{transform:'none'},{transform:'translateY('+(innerHeight-b.top+20)+'px)'}]:tab?[{clipPath:'inset(0px 0px 0px 0px round 16px)',opacity:1},{clipPath:hole(d,tab),opacity:.35}]:[{transform:'none',opacity:1},{transform:'translateY(8px) scale(.985)',opacity:0}],o);
+ veil.animate([{opacity:1},{opacity:0}],o);a.onfinish=a.oncancel=()=>box.remove();setTimeout(()=>box.remove(),ms+400);
+}
+{const P=HTMLDialogElement.prototype,shut=P.close,show=P.showModal,heard=new WeakSet();
+ P.close=function(...v){if(this.open)try{part(this)}catch(e){console.warn(e)}return shut.apply(this,v)};
+ P.showModal=function(){if(!heard.has(this)){heard.add(this);this.addEventListener('cancel',e=>{if(e.target===this&&!e.defaultPrevented){e.preventDefault();this.close()}})}return show.call(this)};
 }
 function panelSwap(body,dir){run('panel',tl=>tl.fromTo([...body.children],{opacity:0,x:34*dir},{opacity:1,x:0,duration:T.swap,stagger:.03,ease:OUT},0))}
 function settle(p){if(!allowed()){p.style.transform='';return true}gs.to(p,{y:0,duration:.5,ease:'back.out(1.3)',clearProps:'transform'});return true}
@@ -315,5 +330,5 @@ function lab(host,dir,first){
   const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:flew==='turns'?.26:.32,ease:flew==='turns'?'power2.out':'power1.out'},flew==='turns'?.49:.47);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
   rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
 }
-window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,arrive,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
+window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,arrive,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,part,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
 })();
