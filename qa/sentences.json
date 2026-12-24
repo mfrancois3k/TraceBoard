@@ -1,0 +1,493 @@
+{
+"note": "What a sentence says about a number is held against that quantity. ok: nothing should be marked; bad: something should be. Truth from NumPy (N, total, half: 4,000,000 draws; bill, y, time: 1,000,000) and from an outside reviewer (C). The groups N, total, half and bill, y, time were each written before the check was corrected on them: on their first run 6 and 4 of 20 right ones were marked and 3 and 5 of 20 wrong ones missed.",
+"recipes": {
+"N": "N0 = 1000 ± 10%\nr = 0.3 ± 0.05\nt = 4\nN = N0 * exp(r*t)",
+"total": "cost = 200 ± 30%\nn = 50\nrate = 10% ± 3 points\nfix = 800 ± 100\ntotal = fix + n*rate*cost",
+"half": "CL = 5 ± 30%\nV = 40 ± 30%\nhalf_life = ln(2) * V / CL",
+"bill": "X = 12 ± 4\nprice = 3 to 5\nbill = price * sum(X, 30)",
+"y": "a = 8 ± 2\nb = 20% ± 5 points\ny = a * b + 1",
+"time": "dist = 120 ± 15%\nspeed = 40 to 80\ntime = dist / speed",
+"C": "dose = 320 ± 5%\nF = 70% ± 6 points\nCL = 4.2 ± 25%\nV = 31 ± 20%, moves with CL 0.4\nk = CL/V\nC = F*dose/V*exp(-k*6)"
+},
+"limits": {
+"N": 4000,
+"total": 2000,
+"half": 8.3,
+"bill": 1500,
+"y": 3,
+"time": 3,
+"C": 3.8
+},
+"ok": [
+[
+"C",
+"The median is 3.14 and the mean is 3.21."
+],
+[
+"C",
+"The middle 95% of results lie between 1.88 and 4.9."
+],
+[
+"C",
+"The SD is 0.78, so the coefficient of variation is about 24%."
+],
+[
+"C",
+"CL drives 70% of the spread, F 13%, V 12% and dose 5%."
+],
+[
+"C",
+"There is a 21% chance that C exceeds 3.8."
+],
+[
+"C",
+"There is a 79% chance that C stays below 3.8."
+],
+[
+"C",
+"About one in five runs exceeds 3.8."
+],
+[
+"C",
+"The range is about 3 wide, from 1.88 to 4.9."
+],
+[
+"C",
+"The mean sits 0.07 above the median."
+],
+[
+"C",
+"CL has a median of 4.2 with a CV of 25%."
+],
+[
+"C",
+"The variance is 0.61."
+],
+[
+"C",
+"F is 70% with an SD of 6 points, so F has a CV of 8.6%."
+],
+[
+"C",
+"After 6 hours the exponent k times 6 is about 0.81."
+],
+[
+"C",
+"The dose of 320 has an SD of about 16."
+],
+[
+"C",
+"The upper end is 1.56 times the median."
+],
+[
+"C",
+"V moves with CL, with a correlation of 0.4."
+],
+[
+"N",
+"About a fifth of the runs end up above 4000."
+],
+[
+"N",
+"Typically N comes out near 3,320, with a mean a little higher at 3,400."
+],
+[
+"N",
+"The growth rate r is responsible for 80% of the variation and N0 for the other 20%."
+],
+[
+"N",
+"N0 has an SD of roughly 100, since 10% of 1000 is 100."
+],
+[
+"N",
+"The probability that N falls short of 2500 is 10%."
+],
+[
+"N",
+"Only 3% of the results go past 5000."
+],
+[
+"N",
+"At the top of the range N reaches 5,100, which is 1.54 times the median."
+],
+[
+"total",
+"Roughly half of the uncertainty is due to rate, 45% to cost and just 6% to fix."
+],
+[
+"total",
+"In 31% of the runs the total is more than 2000."
+],
+[
+"total",
+"The mean of the total, 1,840, exceeds its median, 1,770, because cost is skewed."
+],
+[
+"total",
+"You would expect 50 times 10% times 200, which is 1000, on top of the fixed 800."
+],
+[
+"total",
+"The total has an SD of 460, a quarter of its mean."
+],
+[
+"total",
+"There is a 77% probability of a total over 1500."
+],
+[
+"total",
+"The rate stays between 5% and 17% in 95% of the runs."
+],
+[
+"half",
+"The chance that the half-life exceeds 12 h is only 3%."
+],
+[
+"half",
+"Clearance has a mean of 5.22 L/h, a little above its median of 5 L/h."
+],
+[
+"half",
+"With a probability of 0.78 the half-life is longer than 4 h."
+],
+[
+"half",
+"Volume and clearance each account for half of the spread."
+],
+[
+"half",
+"A half-life of 8.3 h or more turns up in one run out of six."
+],
+[
+"half",
+"The upper end of the range, 12.5 h, is five times the lower end, 2.5 h."
+],
+[
+"bill",
+"The bill sits around 1,430, and 95% of the time it falls between 1,060 and 1,860."
+],
+[
+"bill",
+"Price dominates: it carries 86% of the spread, while X adds only 14%."
+],
+[
+"bill",
+"Four in ten runs give a bill above 1500."
+],
+[
+"bill",
+"Adding 30 independent draws gives a sum with mean 360 and an SD of about 22."
+],
+[
+"bill",
+"Chances are 15% that the bill tops 1700."
+],
+[
+"bill",
+"83% of the simulated bills are above 1200."
+],
+[
+"bill",
+"The price is uniform, so every value from 3 to 5 is equally likely."
+],
+[
+"y",
+"On average y is 2.6, slightly above the median of 2.54."
+],
+[
+"y",
+"The two inputs share the spread almost evenly, 51% for a and 49% for b."
+],
+[
+"y",
+"Values of y below 2 occur in 14% of the runs."
+],
+[
+"y",
+"y goes above 4 only about 2% of the time."
+],
+[
+"y",
+"The variance of y is roughly 0.33."
+],
+[
+"y",
+"a has an SD of 2, which is 25% of its mean."
+],
+[
+"y",
+"The lower end of the 95% range is 1.66 and the upper end is 3.9."
+],
+[
+"time",
+"The trip takes 2.02 hours in the middle case, and longer than 3 hours in 7% of cases."
+],
+[
+"time",
+"Two thirds of the spread in time can be traced to speed."
+],
+[
+"time",
+"Speed has a mean of 60 and an SD of about 11.5."
+],
+[
+"time",
+"It is a coin flip whether the time exceeds 2, since the chance is 51%."
+],
+[
+"time",
+"The time has an SD of 0.53, so its coefficient of variation is 25%."
+],
+[
+"time",
+"With speed fixed at 60, only the 15% spread of dist would remain."
+]
+],
+"bad": [
+[
+"C",
+"The median is 3.41 and the mean is 3.21."
+],
+[
+"C",
+"The mean is 3.14."
+],
+[
+"C",
+"The SD is 0.61."
+],
+[
+"C",
+"The SD is 4.2."
+],
+[
+"C",
+"The 95% range is 1.88 to 5.4."
+],
+[
+"C",
+"The 95% range runs from 2.1 to 4.9."
+],
+[
+"C",
+"CL drives 13% of the spread."
+],
+[
+"C",
+"F drives 70% of the spread."
+],
+[
+"C",
+"V is the main driver with 70%."
+],
+[
+"C",
+"There is a 21% chance that C stays below 3.8."
+],
+[
+"C",
+"There is a 25% chance that C exceeds 3.8."
+],
+[
+"C",
+"The median is 320."
+],
+[
+"C",
+"The half-life is 5.1 hours."
+],
+[
+"C",
+"C has a standard deviation of 6."
+],
+[
+"C",
+"The correlation is 0.5."
+],
+[
+"C",
+"The elasticity with respect to CL is -0.7."
+],
+[
+"C",
+"Halving the dose gives a median of 1.57."
+],
+[
+"C",
+"The chance of more than 4.9 is 5%."
+],
+[
+"C",
+"The spread of CL is 70%."
+],
+[
+"C",
+"The median is 3.14 times the mean."
+],
+[
+"C",
+"With 4 inputs the median drops to 2."
+],
+[
+"N",
+"Four out of five runs end up above 4000."
+],
+[
+"N",
+"N0 accounts for 80% of the variation, r for the rest."
+],
+[
+"N",
+"The probability that N falls short of 2500 is 90%."
+],
+[
+"N",
+"N0 has a mean of 3,400."
+],
+[
+"N",
+"The typical result is 4000."
+],
+[
+"N",
+"The SD of N is 100."
+],
+[
+"N",
+"20% of the results are smaller than 4000."
+],
+[
+"N",
+"N lies between 1000 and 5,100 in 95% of the runs."
+],
+[
+"total",
+"Most of the uncertainty, 49%, comes from cost."
+],
+[
+"total",
+"In 69% of the runs the total is more than 2000."
+],
+[
+"total",
+"Its average is 800."
+],
+[
+"total",
+"The mean of the total is 1,770."
+],
+[
+"total",
+"The fixed part explains 45% of the variation, so fix matters a lot."
+],
+[
+"total",
+"There is a 10% probability of a total over 2500, or 31% of one under 2000."
+],
+[
+"total",
+"The standard deviation of cost is 30."
+],
+[
+"half",
+"The half-life exceeds 12 h in 17% of the runs."
+],
+[
+"half",
+"Clearance has a median of 40 L/h."
+],
+[
+"half",
+"The half-life has a coefficient of variation of 30%."
+],
+[
+"half",
+"Clearance alone explains 95% of the spread."
+],
+[
+"half",
+"The median half-life is 8.3 h."
+],
+[
+"bill",
+"X carries 86% of the spread."
+],
+[
+"bill",
+"Six in ten runs give a bill above 1500."
+],
+[
+"bill",
+"Chances are 41% that the bill tops 1700."
+],
+[
+"bill",
+"The bill has an SD of 4."
+],
+[
+"bill",
+"The bill averages 1,860."
+],
+[
+"bill",
+"95% of the time the bill falls between 1,430 and 1,860."
+],
+[
+"bill",
+"The price has a median of 12."
+],
+[
+"y",
+"The two inputs share the spread, 80% for a and 20% for b."
+],
+[
+"y",
+"Values of y below 3 occur in 22% of the runs."
+],
+[
+"y",
+"The SD of y is 2."
+],
+[
+"y",
+"The median of y is 8."
+],
+[
+"y",
+"y goes above 4 about 20% of the time."
+],
+[
+"y",
+"The mean of a is 2.6."
+],
+[
+"y",
+"The upper end of the 95% range is 3."
+],
+[
+"time",
+"One third of the spread in time can be traced to speed."
+],
+[
+"time",
+"Dist drives 66% of the spread."
+],
+[
+"time",
+"The trip takes longer than 3 hours in 34% of cases."
+],
+[
+"time",
+"The chance that the time stays under 2 is 51%."
+],
+[
+"time",
+"The time has a coefficient of variation of 15%."
+],
+[
+"time",
+"Speed has an SD of 0.53."
+]
+]
+}
