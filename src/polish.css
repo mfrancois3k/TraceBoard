@@ -423,7 +423,8 @@ body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-ta
 /* STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, cut down to the signs used here. SIL Open Font License 1.1, https://scripts.sil.org/OFL */
 /* Inter is part of the page, so that everyone sees the widths it was laid out with. */
 @font-face{font-family:Inter;font-weight:400 800;src:url(INTER) format("woff2");font-display:block}
-@font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-MATH) format("woff2");font-display:block}
+@font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-MATH) format("woff2");font-display:block;font-style:normal}
+@font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-ITALIC) format("woff2");font-display:block;font-style:italic}
 math.formula{font:400 1rem/1.2 "Traceboard Math","STIX Two Math","Cambria Math",Cambria,Georgia,serif;white-space:nowrap;font-synthesis:none}math.formula *{font-size:inherit}math.formula :is(msup,msub,msubsup)>:not(:first-child){font-size:max(.72em,10px)}math.formula mtd{padding:.12em 0;text-align:left}
 body button.simCard.simCard.simCard{align-items:stretch!important}
 .homeTools{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -455,3 +456,5 @@ body button.simCard.simCard.simCard{align-items:stretch!important}
 
 /* the drawn signs of chart types: as wide and as high on the line as a sign of the text */
 .tb-sign{display:inline-block;width:1em;height:1em;margin-right:.2em;vertical-align:-.13em}.tb-sign svg{display:block;width:100%;height:100%}#tb-expand .tb-sign{width:20px;height:20px;margin:0;vertical-align:middle}
+/* the signs between the matrices take the room they had before the built-in maths font, so nothing beside them moves */
+.eq .op.op{margin-inline:-.0925em;line-height:1.17}

@@ -401,6 +401,9 @@ sub("const icons={Matrix:'▦',Curve:'⌁',Scatter:'⠿',Intervals:'≡',Bars:'�
 sub("const b=button((icons[g.type]||'')+' '+g.title,e=>","const b=button(g.title,e=>")
 sub("b.dataset.figure=g.key;","b.prepend(signOf(icons[g.type]));b.dataset.figure=g.key;")
 sub('title="Expand figure">⛶</button>','title="Expand figure"></button>');sub("q('#tb-chart').prepend(icon('chart'));","q('#tb-chart').prepend(icon('chart'));q('#tb-expand').append(signOf('<path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/>'));")
+# --- the older equations are set in the built-in maths font too; their letters have its italic
+sub("url(TRACEBOARD-ITALIC)","url(data:font/woff2;base64,"+base64.b64encode((R/'src/fonts/traceboard-math-italic.woff2').read_bytes()).decode()+")")
+sub('--math: Cambria, "STIX Two Text"','--math: "Traceboard Math", Cambria, "STIX Two Text"');sub('math, .f { font-family: "Cambria Math"','math, .f { font-family: "Traceboard Math", "Cambria Math"')
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
