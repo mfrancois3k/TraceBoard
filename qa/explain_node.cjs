@@ -8,7 +8,9 @@ const half={name:'Half-life',answer:'half_life',unit:'h',inputs:{CL:{label:'Clea
 const HL=()=>seen('CL = 5 ± 30%\nV = 40 ± 30%\nhalf_life = ln(2) * V / CL',{limit:8.3,item:half});
 const PR=()=>seen('p = 20% ± 4 points\nhit = 500 ± 15%\nmiss = 50 ± 10%\nEV = p * hit + (1 - p) * miss',{limit:160});
 const NO=()=>seen('a = 10 ± 1\nb = 5 ± 0.5\ny = a * b',{limit:55});
+const EL=()=>seen('m = 48 ± 5\nc = 12 ± 1\nE = 12 * m * 0.8 - 5 * c',{limit:470});
 const RIGHT=[
+ [EL,'With the inputs at their middle:\n[[ E = 12*48*0.8 - 60 = 400.8 ]]\n[[ P(E > 470) = 7.6% ]]\n[[ P(E <= 470) = 0.92 ]]'],
  [HL,'The median half-life is 5.54 h, and 95% of the runs lie between 2.5 and 12.5 h. The mean, 6.05 h, sits above it because the long right tail pulls it up.'],
  [HL,'Line 1 says the clearance is about 5 L/h, give or take 30%. Line 2 does the same for the volume, 40 L. Line 3 divides the two and multiplies by ln(2), which is about 0.693.'],
  [HL,'Both inputs are lognormal. A quotient of two lognormals is lognormal again.\n[[ s_CL = sqrt(ln(1 + 0.3^2)) = 0.294 ]]\n[[ s = sqrt(2) * sqrt(ln(1 + 0.3^2)) = 0.415 ]]\n[[ mean = median * exp(s^2 / 2) ]]\nThe factor exp(s^2 / 2) is always above 1, so the mean is above the median.'],
@@ -33,6 +35,7 @@ const RIGHT=[
  [NO,'An SD of 1 on a mean of 10 is a relative spread of 10%. The SD is about 7, so roughly 68% of the runs lie within 7 of 50.'],
 ];
 const WRONG=[
+ [EL,'[[ P(E > 470) = 2% ]]\n[[ P(470 > E) = 60% ]]\n[[ E = 12*48*0.8 - 70 = 390.8 ]]',['2%','60%','70']],
  [HL,'The mean would be 5.6 h.',['5.6']],[NO,'The SD would drop to 5.',['5']],
  [HL,'The SD is 5 h.',['5']],[HL,'The mean is 5.54 h.',['5.54']],[HL,'The median is 6.05 h.',['6.05']],[HL,'The 95% range is 2.6 to 12.5 h.',['2.6']],[HL,'95% of the results lie between 2.5 and 40 h.',['40']],[HL,'The chance of more than 8.3 h is 50%.',['50%']],[HL,'30% of the runs are above 8.3 h.',['30%']],[NO,'The mean is 10.',['10']],[HL,'[[ SD = 5 ]]',['5']],[HL,'The chance of less than 8.3 h is 17%.',['17%']],
  [HL,'The median half-life is 6.2 h.',['6.2']],[HL,'95% of the runs lie between 3.5 and 12.5 h.',['3.5']],[HL,'The chance of more than 8.3 h is 27%.',['27%']],
