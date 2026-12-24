@@ -413,7 +413,7 @@ size = -1 / (2 * energy)  # half the long axis
 print(f"{show(eccentricity, 2)} eccentricity")
 print(f"one lap takes {show(size**1.5, 2)} years, from {show(size * (1 - eccentricity), 2)} to {show(size * (1 + eccentricity), 2)} AU")
 `,
-  equation(s, p) { const x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c });
+  equation(s, p) { const x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c }), g = s.d.slope(x, s);
     return `import warnings
 
 import numpy as np
@@ -428,14 +428,20 @@ def f(x):
 
 x = np.float64(${x})  # the point marked on the chart
 print(${digits('f(x)', y, s.d.keen(s, y))}, f"at x = {show(x, 2)}")
-print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a corner or a break here"' : 'f"slope {sig((f(x + 1e-4) - f(x - 1e-4)) / 2e-4, 3)}"'})
-print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {sig(quad(f, 0, x)[0], 3)}"'})
+${g !== g ? 'print("slope undefined: there is a corner or a break here")' : `h = ${s.step || 1}  # the step that suits this curve here
+near, nearer = ((f(x + d) - f(x - d)) / ((x + d) - (x - d)) for d in (h, h / 2))
+slope = ${g ? '(4 * nearer - near) / 3' : '0.0  # nothing left but rounding'}
+print("slope", ${digits('slope', g, 3)})`}
+${/here undefined/.test(s.answer()[2]) ? 'print("area from 0 to here undefined: the curve breaks or runs to infinity on the way")' : `area = quad(f, 0, x, epsabs=0, epsrel=1e-10, limit=500)[0]
+print("area from 0 to here", ${digits('area', s.d.area(x, s), 3)})`}
 `; },
   model(s, p) {
+    if (s.d.waits(s)) throw new Error('Still being worked out');
+    const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : q.far || 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
     return `import warnings
 
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import solve_ivp${q.exact ? '\nfrom scipy.optimize import fsolve' : ''}
 ${special(typed(s.F) + typed(s.G))}
 warnings.filterwarnings("ignore")  # outside its range a function gives nan, as on the page
 a, b, c = np.float64([${p.a}, ${p.b}, ${p.c}])
@@ -446,29 +452,36 @@ def rates(t, state):
     t = np.float64(t)
     return [${typed(s.F)},
             ${typed(s.G)}]
-
-def escaped(t, state):
-    return np.hypot(*state) - 1e4
+${q.kind === 'gone' ? `
+def escaped(t, state):  # ten thousand times where it began, and still growing
+    return np.hypot(*state) - ${s.mark.toExponential()}
 escaped.terminal = True
-
-run = solve_ivp(rates, (0, 40), start, method="${/stiff/.test(s.answer()[0]) ? 'Radau' : 'DOP853'}", events=escaped,
-                first_step=1e-3, rtol=1e-${/stiff/.test(s.answer()[0]) ? '8' : '10'}, atol=1e-10, dense_output=True)
+` : ''}
+run = solve_ivp(rates, (0, ${T}), start, method="${slow ? 'Radau' : 'DOP853'}",${q.kind === 'gone' ? ' events=escaped,' : ''}
+                first_step=1e-${slow ? 6 : 3}, rtol=1e-${slow ? 8 : 10}, atol=[${[0, 1].map(k => (1e-10 * Math.max(q.top?.[k] || 0, 1e-6 * all)).toExponential(1)).join(', ')}], dense_output=True)
 if run.status != 0:
-    print("Runs away: past 10,000" if run.status == 1 else "${/stiff/.test(s.answer()[0]) ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {show(run.t[-1], 1)}")
+    print("${q.kind === 'gone' ? `Runs away: past ${s.mark < 1e6 && s.mark >= 1 ? whole(s.mark) : s.mark.toExponential().replace('+', '')}` : slow ? 'Too stiff: no answer' : 'Stops: no value'}", f"after time {show(run.t[-1], ${s.end < 1 ? 2 : 1})}")
     raise SystemExit
+${q.kind === 'loop' ? `
+half = run.sol(np.linspace(${T / 2}, ${T}, 4001))  # the second half, once it has settled into a pattern
+level = (half[0].min() + half[0].max()) / 2
 
-t = np.linspace(20, 40, 2001)  # the second half, once it has settled into a pattern
-x, y = run.sol(t)
-level = x.mean()
-up = np.flatnonzero((x[:-1] < level) & (x[1:] >= level))  # x rising through its average
-part = (level - x[up]) / (x[up + 1] - x[up])
-when, height = t[up] + 0.01 * part, y[up] + part * (y[up + 1] - y[up])
-same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(y))  # earlier passes at the same place
-loop = when[-1] - when[same[-1]] if len(same) else ${/loop/.test(s.answer()[1]) ? 'np.diff(when).mean()' : 'None'}
-${/loop/.test(s.answer()[1]) ? `print(f"{show(loop, 2)} time for one loop")
-print(f"{show(x[-1], 2)}, {show(y[-1], 2)} at time 40")` : `print(f"{show(x[-1], 2)}, {show(y[-1], 2)} ${/settles/.test(s.answer()[1]) ? 'is where it settles' : 'at time 40'}")
-print(f"{show(loop, 2)} time for one loop" if len(same) else "it does not repeat")`}
-`; },
+def rising(t, state):  # x rises through the middle of its range
+    return state[0] - level
+rising.direction = 1
+
+again = solve_ivp(rates, (0, ${T}), start, method=run_method, events=rising, rtol=1e-${slow ? 8 : 10}, atol=run_atol)
+when, height = again.t_events[0], again.y_events[0][:, 1]
+same = np.flatnonzero(abs(height[:-1] - height[-1:]) < 0.001 * np.ptp(half[1]))  # earlier passes at the same place
+if len(same):
+    loop = when[-1] - when[same[-1]]
+    print(${q.places[2] ? digits('loop', q.d, q.places[2]) : 'show(loop, 2)'}, "time for one loop")
+else:
+    print("it does not repeat")
+` : q.kind !== 'gone' && q.kind !== 'stops' ? `
+x, y = ${q.exact ? `fsolve(lambda state: rates(${T}, state), run.y[:, -1], xtol=1e-13)` : 'run.y[:, -1]'}
+print(${[0, 1].map(k => q.at ? at(k, 'xy'[k]) : `show(${'xy'[k]}, 2)`).join(' + ", " + ')}, "${q.kind === 'settles' ? 'is where it settles' : `at time ${T}`}")
+` : ''}`.replace('method=run_method', `method="${slow ? 'Radau' : 'DOP853'}"`).replace('atol=run_atol', () => `atol=[${[0, 1].map(k => (1e-10 * Math.max(q.top?.[k] || 0, 1e-6 * all)).toExponential(1)).join(', ')}]`); },
   fourier: (s, p) => `import numpy as np
 
 waves = ${p.n}
@@ -744,13 +757,14 @@ function fitted(s) {
   if (M.line) return `import numpy as np\nfrom scipy import stats\n\n${table}\n${lines.join('\n')}\nfit = stats.linregress(x, y)\nbest = [fit.slope, fit.intercept]\nhalf = stats.t.ppf(0.975, len(x) - 2) * ${D.rows.every(q => q[1] === D.rows[0][1]) ? 'np.nan_to_num([fit.stderr, fit.intercept_stderr])  # no spread at all' : 'np.array([fit.stderr, fit.intercept_stderr])'}\nerror = np.sqrt(np.sum((y - y.mean() - fit.slope * (x - x.mean())) ** 2) / (len(x) - 2))\nprint(${says4(0, 'best[0]', r.best[0])}, "slope${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\nprint("p", ${r.p < .001 ? 'f"{fit.pvalue:.2g}"' : D.rows.every(q => q[1] === D.rows[0][1]) ? 'show(np.nan_to_num(fit.pvalue, nan=1), 3)' : 'show(fit.pvalue, 3)'})\n${error}\n`;
   const [args, body, more = ''] = FITTED[s.d.id](D), head = `${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'import warnings\n\n' : ''}import numpy as np\nfrom scipy import stats\nfrom scipy.optimize import curve_fit${r.ties ? ', minimize_scalar' : ''}\n${more}\n${/\b(log|sqrt|power)\(|\*\*|solve_ivp/.test(body) ? 'warnings.filterwarnings("ignore")  # a trial value may give nan on the way\n' : ''}${table}\ndef curve(${args}):\n${body}\n\n`;
   if (r.fail || r.rival || r.loose[0]) return `${head}${lines.join('\n')}\nbest = ${list(r.best)}  # the closest the page came\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - ${P.length}))\nprint("${r.fail ? 'No fit' : 'Not pinned down'}")\nprint("${r.fail || (r.rival ? 'two different curves fit equally well' : 'many values fit equally well')}")\n${error}\n${r.rival ? `other = ${list(r.rival)}\nprint("${low(P[T.apartAt(r)][1])}", ${[['best', r.best], ['other', r.rival]].sort((a, b) => a[1][T.apartAt(r)] - b[1][T.apartAt(r)]).map(([n, q]) => says4(T.apartAt(r), `${n}[${T.apartAt(r)}]`, q[T.apartAt(r)])).join(', "or", ')})\nprint("the other one, residual error", ${three(`np.sqrt(np.sum((${Y} - ${at('other')}) ** 2) / (${N} - ${P.length}))`, T.missOf(M, { ...D, q: r.rival }))})\n` : ''}print("spread of the data", ${three(`np.std(${Y}, ddof=1)`, r.sd)})\n`;
-  const Z = r.near?.phase, near = T.missOf(M, { ...D, q: r.best }), start = (r.ties ? [13] : [3, 4, 5, 6, 8, 10, 13]).map(d => r.best.map(v => +v.toPrecision(d))).find(q => T.missOf(M, { ...D, q }) ** 2 < near ** 2 + .01 * r.sd ** 2) || r.best, two = (f, a, b) => D.two ? `lambda x, *q: curve(x, *q)[keep]` : 'curve';
+  const far = Math.max(...D.rows.flatMap(q => q.slice(1)).map(v => Math.abs(v ?? 0))) / (r.sd || 1); /* a small change around a large value needs longer steps to be seen */ const Z = r.near?.phase, near = T.missOf(M, { ...D, q: r.best }), start = (r.ties ? [13] : [3, 4, 5, 6, 8, 10, 13]).map(d => r.best.map(v => +v.toPrecision(d))).find(q => T.missOf(M, { ...D, q }) ** 2 < near ** 2 + .01 * r.sd ** 2) || r.best, two = (f, a, b) => D.two ? `lambda x, *q: curve(x, *q)[keep]` : 'curve';
   const names = D.names.join(', '), turned = Z ? `middle = ${r.near.mid}  # far from zero, so the phase is counted from here while fitting\n\n\ndef angle(${names}, x=middle):\n    return ${write(Z.n)}\n\n\ndef home(q):  # back to a phase counted from zero\n    q = np.array(q, dtype=float)\n    turn, q[${Z.i}] = q[${Z.i}], 0\n    none = angle(*q)\n    q[${Z.i}] = middle\n    q[${Z.i}] = (turn - none) / ((angle(*q) - none) / middle)\n    return q\n\n\n` : '';
-  return `${head}${turned}start = ${list(start)}  # near the answer; least squares finds the rest\n${Z ? `start[${Z.i}] = angle(*start)\n` : ''}${lines.join('\n')}\n${Z ? 'found' : 'best'}, cov = curve_fit(${Z ? 'lambda x, *q: curve(x, *home(q))' : two()}, x, ${Y}, p0=start, ${/solve_ivp/.test(body) ? 'method="trf", jac="3-point", diff_step=1e-4, x_scale="jac"' : 'maxfev=5000'}, ftol=1e-12, xtol=1e-12)${Z ? `\nbest = home(found)\nstep = 1e-6 * np.abs(found) + 1e-300\nstep[${Z.i}] = 1e-3\nmove = np.array([(home(found + d) - home(found - d)) / (2 * d.sum()) for d in np.diag(step)]).T\ncov = move @ cov @ move.T` : ''}\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - len(best)))\n${r.loose.some(Boolean) && !r.near ? `# What the data say nothing about is left out of the intervals\nslope = np.array([(${at('(best + d)')} - ${at('(best - d)')}) / (2 * d.sum()) for d in np.diag(${T.FITS[s.d.id].step || 1e-5} * np.abs(best) + 1e-300)]).T\nsize = np.linalg.norm(slope, axis=0)\nsize[size * np.abs(best) < ${T.FITS[s.d.id].mute || 1e-9} * np.linalg.norm(${Y})] = np.inf\n_, much, way = np.linalg.svd(slope / size, full_matrices=False)\nkept = much ** 2 > ${T.FITS[s.d.id].dull || 1e-13} * much[0] ** 2\ncov = error ** 2 * (way[kept].T / much[kept] ** 2 @ way[kept]) / np.outer(size, size)\n` : ''}${R ? tied(R, r) : `half = stats.t.ppf(0.975, ${N} - len(best)) * np.sqrt(np.diag(cov))\n`}${T.headed(M, r) ? explained('best', r.r2, moved ? ' at the best fit' : '') + '\n' : ''}print(${mark(0)}, "${low(P[0][1])}${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\n${error}\n`;
+  return `${head}${turned}start = ${list(start)}  # near the answer; least squares finds the rest\n${Z ? `start[${Z.i}] = angle(*start)\n` : ''}${lines.join('\n')}\n${Z ? 'found' : 'best'}, cov = curve_fit(${Z ? 'lambda x, *q: curve(x, *home(q))' : two()}, x, ${Y}, p0=start, ${/solve_ivp/.test(body) ? 'method="trf", jac="3-point", diff_step=1e-4, x_scale="jac", gtol=None' : far > 1e4 ? `method="trf", jac="3-point", diff_step=${(2.2e-16 * far) ** (1 / 3) < 1e-5 ? '1e-5' : ((2.2e-16 * far) ** (1 / 3)).toExponential(0)}, x_scale="jac", gtol=None` : 'maxfev=5000'}, ftol=1e-12, xtol=1e-12)${Z ? `\nbest = home(found)\nstep = 1e-6 * np.abs(found) + 1e-300\nstep[${Z.i}] = 1e-3\nmove = np.array([(home(found + d) - home(found - d)) / (2 * d.sum()) for d in np.diag(step)]).T\ncov = move @ cov @ move.T` : ''}\nerror = np.sqrt(np.sum((${Y} - ${at('best')}) ** 2) / (${N} - len(best)))\n${r.loose.some(Boolean) && !r.near ? `# What the data say nothing about is left out of the intervals\nslope = np.array([(${at('(best + d)')} - ${at('(best - d)')}) / (2 * d.sum()) for d in np.diag(${T.FITS[s.d.id].step || 1e-5} * np.abs(best) + 1e-300)]).T\nsize = np.linalg.norm(slope, axis=0)\nsize[size * np.abs(best) < ${T.FITS[s.d.id].mute || 1e-9} * np.linalg.norm(${Y})] = np.inf\n_, much, way = np.linalg.svd(slope / size, full_matrices=False)\nkept = much ** 2 > ${T.FITS[s.d.id].dull || 1e-13} * much[0] ** 2\ncov = error ** 2 * (way[kept].T / much[kept] ** 2 @ way[kept]) / np.outer(size, size)\n` : ''}${R ? tied(R, r) : `half = stats.t.ppf(0.975, ${N} - len(best)) * np.sqrt(np.diag(cov))\n`}${T.headed(M, r) ? explained('best', r.r2, moved ? ' at the best fit' : '') + '\n' : ''}print(${mark(0)}, "${low(P[0][1])}${moved ? ' at the best fit' : ''}")\n${main}\n${others.join('\n')}\n${error}\n`;
 }
 
 /* The same script for the kept setting: a stand-in with the same data, seed and answer. */
-function keptSim(sim) { const k = new window.TraceSims.Sim(sim.d, {}); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
+const HELD = new WeakMap(); /* a model's path is worked out once */
+function keptSim(sim) { if (HELD.has(sim.kept)) return HELD.get(sim.kept); const k = new window.TraceSims.Sim(sim.d, {}); if (sim.d.pump) HELD.set(sim.kept, k); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
 const isImport = l => /^(import|from) /.test(l);
 function python(sim) {
   const { d } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;

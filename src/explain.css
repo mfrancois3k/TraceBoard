@@ -54,3 +54,5 @@ body .askDot.askDot[aria-expanded=true]{background:var(--tb-accent)!important;co
 @media(max-width:374px) and (max-height:660px) and (orientation:portrait){:is(#_,.simScreen) .figure>.figurehead h1{font-size:.8rem!important;line-height:1.06}}
 /* beside the open panel the matrix equation keeps to one row, or to two small ones, with its answer above the dock */
 @media(min-width:1021px){.tb-precision-active .hasAsk #tb-native #shape .eq:not([hidden]){--s:min(11.5dvh,max(44px,(100vw - clamp(350px,29vw,440px) - 14px)*.125 - 69px),116px)}}
+/* on a very short phone the half sheet saves room around its title and its field, so the answer keeps its lines */
+@media(max-height:600px) and (max-width:740px){.askSheet.askHalf .askTop{padding:14px 12px 2px}.askSheet.askHalf .askBody .askFoot.askFoot{padding-block:4px 6px}.askSheet.askHalf .askStarts{margin-bottom:4px}}
