@@ -229,25 +229,25 @@ const apartAt = r => r.rival.map((v, i) => [Math.abs(v - r.best[i]) / (r.half[i]
 const headed = (M, r) => !!M.typed && r.r2 > 1e-9 && !r.fail && !r.rival && !r.loose[0], shareOf = (M, D) => Math.max(0, 1 - missOf(M, D) ** 2 * D.r.v / (D.r.sd ** 2 * (D.r.n - 1)));
 /* never rounded up to all of it */
 const share = r => { const v = 100 * r; let d = 1; while (d < 6 && v < 100 && +v.toFixed(d) >= 100) d++; return num(v, d) + '%'; };
-/* A large value known far better than four digits show, such as a moment counted in years or seconds, gets the decimals its range supports. */
+/* A value known far better than four digits show, such as a moment counted in years or seconds, gets the decimals its range supports. */
 const ends = (r, i) => r.ties ? r.ties.range[i] : [r.best[i] - r.half[i], r.best[i] + r.half[i]];
-const places = (r, i) => { if (!r.best || !r.half || r.loose?.[i] || tidy(1234.5) !== '1,235') return null; const [a, b] = ends(r, i), v = Math.abs(r.best[i]), w = (b - a) / 2; return v >= 1000 && v < 1e13 && w > 0 && w < (v < 1e6 ? 2 : v / 200) ? Math.min(6, Math.max(0, 1 - Math.floor(Math.log10(w)))) : null; };
-const written = (r, i, v) => { const n = places(r, i); return n === null ? tidy(v, 4) : (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
+const places = (r, i) => { if (!r.best || !r.half || r.loose?.[i] || tidy(1234.5) !== '1,235') return null; const [a, b] = ends(r, i), v = Math.abs(r.best[i]), w = (b - a) / 2; if (v < 1000 && w > 0 && w > 1e-11 * v && 1 - Math.floor(Math.log10(w)) > 3 - Math.floor(Math.log10(v || w))) return 1 - Math.floor(Math.log10(w)); return v >= 1000 && v < 1e13 && w > 0 && w < (v < 1e6 ? 2 : v / 200) ? Math.min(6, Math.max(0, 1 - Math.floor(Math.log10(w)))) : null; };
+const written = (r, i, v) => { const n = places(r, i); return n === null ? tidy(v, 4) : Math.abs(v) < 1e-3 ? tidy(v, n + 1 + Math.floor(Math.log10(Math.abs(v) || 1))) : (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
 const span = (r, i) => ends(r, i).map(v => written(r, i, v)).join(' to '), worth = (r, i) => r.ties?.either[i] ? '±' + written(r, i, Math.abs(r.best[i])) : written(r, i, r.best[i]);
 function answer(s) {
   const M = FITS[s.d.id], D = s.data, r = D.r, P = M.pars(D), low = t => t.length > 2 ? t[0].toLowerCase() + t.slice(1) : t, hint = r.phase ? `Better with a phase: ${r.phase}` : '', read = s.F?.echo ? ` · read as ${s.F.echo}` : '', name = i => low(P[i][1]);
   if (r.best && !atBest(D) && headed(M, r)) return [share(shareOf(M, D)), 'of the variation explained', `Residual error ${tidy(missOf(M, D), 3)} · ${tidy(r.rse, 3)} at the best fit`];
-  if (r.best && !atBest(D)) return [tidy(D.q[0], 4), name(0), `Residual error ${tidy(missOf(M, D), 3)} · ${tidy(r.rse, 3)} at the best fit`];
+  if (r.best && !atBest(D)) return [written(r, 0, D.q[0]), name(0), `Residual error ${tidy(missOf(M, D), 3)} · ${tidy(r.rse, 3)} at the best fit`];
   if (r.fail) return ['No fit', '', r.fail + (r.rse ? ` · residual error ${tidy(r.rse, 3)}, spread of the data ${tidy(r.sd, 3)}` : '') + (hint && ` · ${hint}`) + read];
   const loose = P.flatMap((_, i) => r.loose[i] ? [name(i)] : []), rest = P.flatMap((_, i) => !i ? [] : [`${name(i)} ${r.loose[i] ? 'not pinned down' : `${worth(r, i)} (${span(r, i)})`}`]), end = [M.given?.(D), /* the hint takes its place, so the chart below stays where it was */ hint || `residual error ${tidy(r.rse, 3)}`].filter(Boolean).join(' · ');
   /* on a phone the values stand on the controls beside, so only their ranges are repeated */
   const brief = from => P.flatMap((_, i) => i < from ? [] : [r.loose[i] ? `${name(i)} not pinned down` : `${name(i)} ${span(r, i)}`]);
-  if (r.rival) { const k = apartAt(r), [a, b] = [r.best[k], r.rival[k]].sort((x, y) => x - y); return ['Not pinned down', '', `Two different curves fit equally well: ${name(k)} ${tidy(a, 4)} or ${tidy(b, 4)} · ${end}` + read]; }
+  if (r.rival) { const k = apartAt(r), [a, b] = [r.best[k], r.rival[k]].sort((x, y) => x - y); return ['Not pinned down', '', `Two different curves fit equally well: ${name(k)} ${written({ ...r, loose: [] }, k, a)} or ${written({ ...r, loose: [] }, k, b)} · ${end}` + read]; }
   if (headed(M, r)) return [share(r.r2), 'of the variation explained', [`${name(0)} ${worth(r, 0)} (${span(r, 0)})`, ...rest, end].join(' · ') + read, [...brief(0), end].join(' · ') + read];
   return r.loose[0] ? ['Not pinned down', '', [loose.length > 1 ? `Many values of ${loose.join(' and ')} fit equally well` : `Many values of ${loose[0]} fit equally well`, ...rest.filter((_, i) => !r.loose[i + 1]), end].join(' · ') + read] : [worth(r, 0), name(0), [`95% interval ${span(r, 0)}`, ...rest, ...(M.line ? [r.p < .001 ? 'p < 0.001' : 'p = ' + num(r.p, 3)] : []), end].join(' · ') + read, [`95%: ${span(r, 0)}`, ...brief(1), end].join(' · ') + read];
 }
 /* What the side controls need: a name, a range around the best value, and four digits. */
-const controls = s => { const D = s.data, trim = v => +v.toPrecision(12); return FITS[s.d.id].pars(D).map(([k, name, pos], i) => { const v = D.r.best?.[i] ?? D.q[i], a = Math.abs(v) || .4, step = trim(10 ** (Math.floor(Math.log10(a)) - 3)), hi = trim(Math.ceil(2.5 * a / step) * step); return { i, name, min: pos ? step : -hi, max: hi, step, value: D.q[i], show: x => D.r.best ? written(D.r, i, x) : tidy(x, 4) }; }); };
+const controls = s => { const D = s.data, trim = v => +v.toPrecision(12); return FITS[s.d.id].pars(D).map(([k, name, pos], i) => { const v = D.r.best?.[i] ?? D.q[i], a = Math.abs(v) || .4, fine = places(D.r, i), step = trim(10 ** Math.min(Math.floor(Math.log10(a)) - 3, fine == null ? 99 : -fine)), hi = trim(Math.ceil(2.5 * a / step) * step); return { i, name, min: pos ? step : -hi, max: hi, step, value: D.q[i], show: x => D.r.best ? written(D.r, i, x) : tidy(x, 4) }; }); };
 
 /* The rows of a saved file: the data, the fitted value at each and what is left over. */
 const file = s => { const M = FITS[s.d.id], D = s.data, o = M.at(D.q, D.rows.map(r => r[0]), D), J = M.outs(D); return [[...D.cols, ...J.flatMap(j => ['fitted ' + D.cols[j + 1], D.cols[j + 1] + ' minus fitted'])], D.rows.map((r, i) => [...r, ...J.flatMap(j => [o[j][i], r[j + 1] == null ? null : r[j + 1] - o[j][i]])])]; };

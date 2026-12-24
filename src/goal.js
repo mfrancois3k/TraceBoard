@@ -13,7 +13,7 @@ const plain = x => { const t = String(+x.toPrecision(14)); return t.includes('e'
 const SIMS = new WeakMap(), as = s => !s.d ? s : SIMS.get(s) || SIMS.set(s, simModel(s)).get(s);
 function simModel(s) {
   const put = (w, x) => w.text ? plain(x) : x;
-  return { id: s.d.id, first: FIRST[s.d.id], title: s.d.title, coarse: s.d.id === 'groups' ? 30 : 120, /* where a control ends is only a choice: when the answer was still changing there, name the control as what ends, not the simulation. None of something, or the fewest there can be, is a limit of its own */ ends(w) { const x = s.p[w.k]; if (w.text || x !== w.lo && x !== w.hi || x === w.lo && (!x || w.count && x < 3)) return ''; const in1 = w.count ? x + (x === w.lo ? 1 : -1) : x + (x === w.lo ? .02 : -.02) * (w.hi - w.lo), told = this.words(w, x), by = this.words(w, in1); return told[0] === by[0] ? '' : `${w.name} ${/^\S{3,}[^uais\s]s(\s|$)/.test(w.name) && !/^\S+['’]s/.test(w.name) ? 'end' : 'ends'} at ${s.d.params.find(q => q[0] === w.k)[6](x)}`; }, answer: () => s.answer(), dead: () => !!s.data || !!s.err,
+  return { ...(s.d.unit ? { unit: y => s.d.unit(s, y), stride: y => s.d.stride(s, y) } : {}), id: s.d.id, first: FIRST[s.d.id], title: s.d.title, coarse: s.d.id === 'groups' ? 30 : 120, /* where a control ends is only a choice: when the answer was still changing there, name the control as what ends, not the simulation. None of something, or the fewest there can be, is a limit of its own */ ends(w) { const x = s.p[w.k]; if (w.text || x !== w.lo && x !== w.hi || x === w.lo && (!x || w.count && x < 3)) return ''; const in1 = w.count ? x + (x === w.lo ? 1 : -1) : x + (x === w.lo ? .02 : -.02) * (w.hi - w.lo), told = this.words(w, x), by = this.words(w, in1); return told[0] === by[0] ? '' : `${w.name} ${/^\S{3,}[^uais\s]s(\s|$)/.test(w.name) && !/^\S+['’]s/.test(w.name) ? 'end' : 'ends'} at ${s.d.params.find(q => q[0] === w.k)[6](x)}`; }, answer: () => s.answer(), dead: () => !!s.data || !!s.err,
     ways: () => [...s.d.params.filter(q => q[0] !== 'z' && (!q[7] || q[7](s))).map(([k, name, lo, hi, step, , show]) => ({ k, name, lo, hi, step, count: show === whole })), ...(s.d.pair ? s.d.fields.map(([k, name]) => { const [l, r, n] = s.d.span(s); return { k, name, lo: l, hi: r, step: n ? 1 : .01, count: n, text: true }; }) : [])],
     at: w => w.text ? (w.k === 'lo' ? s.a : s.b) : s.p[w.k], value: (w, x) => exactly(s, w.k, put(w, x)), words: (w, x) => inWords(s, w.k, put(w, x)), context: k => JSON.stringify(Object.entries(s.p).filter(q => q[0] !== k)) + s.seed + (s.x ?? '') + (s.o ?? ''),
     move(w, x, held) { s.got = { ...s.got, [w.k]: x }; s.set(w.k, put(w, x)); if (held && w.k in s.v) s.v[w.k] = s.p[w.k]; } };
@@ -61,7 +61,7 @@ function hone(m, w, T, goal, unit, r, end) {
   return best ? { ...best, met: hit() } : r;
 }
 /* The last digit the page shows for this answer. */
-const digit = (s, a, y) => { const M = as(s), m = amount(a), sig = SIG[M.id]; return M.unit ? M.unit() : sig ? 10 ** (Math.max(-300, Math.floor(Math.log10(Math.abs(y) || 1))) - sig + 1) : a[1].endsWith('in line') ? (Math.abs(y) < 1 ? 1 / 60 : .1) : 10 ** -(m ? m.d : PLACES[M.id] ?? 1); };
+const digit = (s, a, y) => { const M = as(s), m = amount(a), sig = SIG[M.id]; return M.unit ? M.unit(y) : sig ? 10 ** (Math.max(-300, Math.floor(Math.log10(Math.abs(y) || 1))) - sig + 1) : a[1].endsWith('in line') ? (Math.abs(y) < 1 ? 1 / 60 : .1) : 10 ** -(m ? m.d : PLACES[M.id] ?? 1); };
 const finer = (u, goal) => goal ? Math.min(u, Math.abs(goal) / 100) : u;
 /* "40", "10%", "$1,200", "0,05", "−3", "1e-4" */
 const typed = t => { t = t.trim().replace(/−/g, '-').replace(/[$%°<>\s]/g, ''); if (/^-?(0?,\d+|\d+,(\d{1,2}|\d{4,}))$/.test(t)) t = t.replace(',', '.'); t = t.replace(/,(?=\d{3})/g, ''); return /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? +t : NaN; };
@@ -97,7 +97,7 @@ function touch({ sim, model = as(sim), big, note, over, rail, fields = [], live 
   const aim = goal => { start(); tail = null; g.goal = goal; g.typed = true; g.due = true; g.tried = null; live(); };
   /* One step up or down: the next digit shown, or the next whole setting that moves the answer that way. */
   const step = n => {
-    start(); tail = null; const w = W(), x0 = at(m, w), y = value(m, w, x0); if (!Number.isFinite(y)) return; const u = m.stride?.() ?? digit(m, m.answer(), y);
+    start(); tail = null; const w = W(), x0 = at(m, w), y = value(m, w, x0); if (!Number.isFinite(y)) return; const u = m.stride?.(y) ?? digit(m, m.answer(), y);
     if (w.count && !m.slow?.()) { let x = x0, was = y; const most = 60; for (let i = 0; i < Math.abs(n); i++) { let c = null; for (let d = 1; d <= most && c == null; d++) for (const q of [x - d, x + d]) if (q >= w.lo && q <= w.hi) { const v = value(m, w, q); if (n > 0 ? v > was + .5 * finer(u, was) : v < was - .5 * finer(u, was)) { c = q; was = v; break; } } if (c == null) break; x = c; } g.typed = g.due = false; if (x !== x0) { move(w, x); say2(''); } else say2(edge(n > 0 ? 'Highest' : 'Lowest', y, x0)); return; }
     const base = g.due ? g.goal : Math.round(y / u) * u; g.goal = +(base + n * u).toPrecision(12); g.typed = true; g.chosen = true; g.due = true;
   };
