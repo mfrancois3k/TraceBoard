@@ -144,7 +144,7 @@ class Work {
     for (let b = 0; b < this.blocks; b++) {
       const zs = joint(P, (r, tag) => tag === '' ? size === SIZE ? layer(seed, order.get(r.name), b) : layer(seed, order.get(r.name), b).subarray(0, size) : fresh(size, stream(seed, b, tag, r.name)));
       let y = yield* solve(P, size, zs, '', (k, d) => this.pole(k, d)); if (typeof y === 'number') y = new Float64Array(size).fill(y);
-      const ok = y.filter(Number.isFinite); this.n += size; this.bad += size - ok.length; yield size; ok.sort(); yield size; let m = 0, v = 0; for (const x of ok) m += x; m /= ok.length; for (const x of ok) v += (x - m) ** 2;
+      const ok = y.filter(Number.isFinite); this.n += size; this.bad += size - ok.length; yield size; ok.sort(); yield size; let m = 0, v = 0, r = 0; for (const x of ok) m += x; m /= ok.length; /* what adding many large numbers rounded away */ for (const x of ok) r += x - m; m += r / ok.length; for (const x of ok) v += (x - m) ** 2;
       if (ok.length) this.each.push({ n: ok.length, m, v: v / ok.length, q: [.025, .5, .975].map(p => at(ok, p)), s: ok }); yield size; this.sorted = merge(this.sorted, ok); this.sum = null; yield size;
     }
     this.done = true;
