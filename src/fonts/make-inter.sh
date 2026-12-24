@@ -1,6 +1,6 @@
 #!/bin/sh
-# inter.woff2 is a cut-down copy of Inter Variable 4.1 (SIL Open Font License, OFL-inter.txt), from npm inter-ui 4.1.1, variable/InterVariable.woff2.
-# Weights 400 to 800 at the text size (opsz 14, the cut that the static "Inter" files have). Latin with accents (also Vietnamese), Greek, Cyrillic,
+# inter.woff2 is a cut-down copy of Inter Variable 4.0 (SIL Open Font License, OFL-inter.txt), from npm inter-ui 4.0.0, variable/InterVariable.woff2.
+# Weights 400 to 800 at the text size (opsz 14); widths equal those of the static Inter 4.0 files. Latin with accents (also Vietnamese), Greek, Cyrillic,
 # super- and subscripts, signs, arrows. Needs: pip install fonttools brotli.  sh make-inter.sh InterVariable.woff2
 set -e; D="$(dirname "$0")"; T="$(mktemp -d)"
 fonttools varLib.instancer "$1" opsz=14 wght=400:800 -o "$T/i.ttf"
