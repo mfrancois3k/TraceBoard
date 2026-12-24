@@ -66,7 +66,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  function fit(){const lean=rail.classList.contains('tc-tight'),at=rail.clientWidth+' '+lean+' '+getComputedStyle(rail).fontSize,m=list.filter(d=>d.range).map(d=>[d,q('[data-tb-control="'+d.key+'"] small',rail)]).filter(([,e])=>e?.clientWidth&&e.dataset.fit!==at);if(rail.dataset.at!==at){rail.dataset.at=at;all('.tc-long',rail).forEach(t=>t.classList.remove('tc-long'))}for(const [,e] of m){e.dataset.fit=at;say(e,e.dataset.v)}
   const long=m.filter(([,e])=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05});for(const [d,e] of long)say(e,brief(d,true));
   /* Closed up, the value leaves the slider a real length: first it gives up its unit, then it takes the line below, and stays there. */
-  let grew=false;if(lean){const slim=m.map(([d,e])=>[d,e,e.parentNode]).filter(([,,t])=>shortTrack(t));for(const [d,e] of slim)say(e,brief(d,true));for(const [,,t] of slim)if(shortTrack(t)&&!t.classList.contains('tc-scrub')){t.classList.add('tc-long');grew=true}}return grew}
+  let grew=false;if(lean){const slim=m.map(([d,e])=>[d,e,e.parentNode]).filter(([,,t])=>shortTrack(t));for(const [d,e] of slim)if(/[a-z]{4}/.test(e.dataset.v)/* a counted word may go; %, SD and the like never */)say(e,brief(d,true));for(const [,,t] of slim)if(shortTrack(t)&&!t.classList.contains('tc-scrub')){t.classList.add('tc-long');grew=true}}return grew}
  const shortTrack=t=>{const w=q('.tc-mini',t).offsetWidth;return w>0&&w<30};
  function refresh(){
   const source=getSource();if(source!==id){close(false);hush();id=source}
