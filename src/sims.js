@@ -351,7 +351,7 @@ function thumb(host, d) { const pl = new Plot(host, { height: () => Math.max(90,
 
 /* On a phone the chart fills what is left above the dock. Offsets, unlike rectangles, ignore a move in progress. */
 /* the least a chart may have on a very short phone, and still be read */
-const LEAST = 164;
+const LEAST = 160;
 const room = at => { let y = 0; for (let e = at; e; e = e.offsetParent) y += e.offsetTop; return innerHeight - y - (document.querySelector('.dock')?.offsetHeight || 54) - 50; };
 function mount(host, { choreo, back, onOpen }) {
   host.classList.add('deskScreen', 'labScreen', 'simScreen'); const make2 = (at, tag, cls, t) => at.appendChild(el(tag, cls, t)), grid = make2(host, 'div', 'workgrid'), fig = make2(grid, 'article', 'sheet figure'), head = make2(fig, 'div', 'figurehead'), h = make2(head, 'h1'), acts = make2(head, 'div', 'figActions'), chips = make2(fig, 'div', 'shorts labTabs'), native = make2(fig, 'div', 'labNative scene'), ctrl = make2(grid, 'div', 'labCtrl'); h.tabIndex = -1; chips.setAttribute('role', 'group');
