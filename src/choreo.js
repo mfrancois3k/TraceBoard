@@ -101,7 +101,7 @@ function home(host,header,nav){
  const shelf=[...all('.homeShelf h2,.homeShelf .figurehead button,.tc-ask,.homeSide > .sheet',land)];
  run('home',tl=>{
   if(!greeted)rise(tl,[q('.brand strong',header),q('.brand small',header),q('.stylePick',header),q('.tb-search',header)],0,{y:-14,d:.8,s:.06});
-  /* the title and its two buttons come with the first picture */type(tl,q('.heroCopy h1',land),0,{dir:way,d:.8,s:.05});type(tl,q('.heroCopy .tc-view',land),.16,{dir:way});rise(tl,all('.heroCopy button',land),0,{y:12*way,d:.45,s:0});
+  /* The title and its two buttons come with the first picture. Behind the opening curtain they wait until it lets them be seen. */const late=q('.spectral-gate',document)?.22:0;type(tl,q('.heroCopy h1',land),late,{dir:way,d:.8,s:.05});type(tl,q('.heroCopy .tc-view',land),late+.16,{dir:way});rise(tl,all('.heroCopy button',land),late,{y:12*way,d:.45,s:0});
   all('.heroArt .tc-tile',land).forEach((t,i)=>{tl.fromTo(t,{opacity:0},{opacity:1,duration:.42,ease:'power1.out'},i*.04);tl.fromTo(q('img',t),{scale:1.08},{scale:1,duration:1.2,ease:OUT},i*.04)});
   rise(tl,q('.heroArt .pager',land),.2,{y:12});
   const near1=near(shelf);near1.filter(e=>e.tagName==='H2').forEach(h=>type(tl,h,.7,{dir:way}));rise(tl,near1.filter(e=>e.tagName!=='H2'),.78,{y:34*way,d:.95,s:.1});
