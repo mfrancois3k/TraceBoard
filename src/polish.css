@@ -458,3 +458,5 @@ body button.simCard.simCard.simCard{align-items:stretch!important}
 .tb-sign{display:inline-block;width:1em;height:1em;margin-right:.2em;vertical-align:-.13em}.tb-sign svg{display:block;width:100%;height:100%}#tb-expand .tb-sign{width:20px;height:20px;margin:0;vertical-align:middle}
 /* the signs between the matrices take the room they had before the built-in maths font, so nothing beside them moves */
 .eq .op.op{margin-inline:-.0925em;line-height:1.17}
+/* two lists share the room of three on a narrow screen */
+@media(max-width:740px){.labCols:not(:has(>:nth-child(3):not([hidden]))){grid-template-columns:repeat(2,minmax(0,1fr))}}
