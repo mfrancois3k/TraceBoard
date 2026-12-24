@@ -47,7 +47,7 @@ function askScene(){
  if(screen==='home'||screen==='charts')return{kind:'home',key:'home',list:askList(),first:ASKFIRST};
  const s={kind:'page',title:'',value:'',unit:'',sub:'',about:'',own:false,typed:[],notes:'',code:'',controls:askControls(),mark:''};
  if(screen==='sim'){
-  const S=sims.sim,d=S.d;s.title=d.title;s.about=catName(d.cat);s.typed=d.fields.map(q=>[q[1],String(S.p[q[0]])]);s.own=!!S.data;
+  const S=sims.sim,d=S.d;s.title=d.title;s.about=catName(d.cat);s.typed=d.fields.map(q=>[q[1],String(S.p[q[0]])]);s.own=!!S.data;s.wait=!!S.d.waits&&!S.data&&!S.err&&S.d.waits(S);
   if(S.err)s.why=S.err;else{const a=S.answer();[s.value,s.unit]=a;s.sub=a[2]||'';if(S.kept)s.sub+=`${s.sub&&' · '}kept beside it: ${S.kept.ans[0]} ${S.kept.ans[1]}`}
   if(!S.data)try{s.code=window.TraceCode.python(S)}catch{}else s.notes=askFit(d.id,S.data);
  }else if(screen==='lab'){
