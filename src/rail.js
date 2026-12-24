@@ -63,8 +63,11 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(set)all('.tc-pip',t).forEach((p,i)=>p.classList.toggle('on',set[i]));
  }
  /* A value that does not fit its final width shows only its number; the miniature beside it has given way first. */
- function fit(){const at=rail.clientWidth+' '+rail.classList.contains('tc-tight')+' '+getComputedStyle(rail).fontSize,m=list.filter(d=>d.range).map(d=>[d,q('[data-tb-control="'+d.key+'"] small',rail)]).filter(([,e])=>e?.clientWidth&&e.dataset.fit!==at);for(const [,e] of m){e.dataset.fit=at;say(e,e.dataset.v)}
-  const long=m.filter(([,e])=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05});for(const [d,e] of long)say(e,brief(d,true))}
+ function fit(){const lean=rail.classList.contains('tc-tight'),at=rail.clientWidth+' '+lean+' '+getComputedStyle(rail).fontSize,m=list.filter(d=>d.range).map(d=>[d,q('[data-tb-control="'+d.key+'"] small',rail)]).filter(([,e])=>e?.clientWidth&&e.dataset.fit!==at);if(rail.dataset.at!==at){rail.dataset.at=at;all('.tc-long',rail).forEach(t=>t.classList.remove('tc-long'))}for(const [,e] of m){e.dataset.fit=at;say(e,e.dataset.v)}
+  const long=m.filter(([,e])=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05});for(const [d,e] of long)say(e,brief(d,true));
+  /* Closed up, the value leaves the slider a real length: first it gives up its unit, then it takes the line below, and stays there. */
+  let grew=false;if(lean){const slim=m.map(([d,e])=>[d,e,e.parentNode]).filter(([,,t])=>shortTrack(t));for(const [d,e] of slim)say(e,brief(d,true));for(const [,,t] of slim)if(shortTrack(t)&&!t.classList.contains('tc-scrub')){t.classList.add('tc-long');grew=true}}return grew}
+ const shortTrack=t=>{const w=q('.tc-mini',t).offsetWidth;return w>0&&w<30};
  function refresh(){
   const source=getSource();if(source!==id){close(false);hush();id=source}
   const active=Boolean((!isActive||isActive())&&!desk.classList.contains('full'));if(!active)close(false);
@@ -91,7 +94,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  const spot=(r,v)=>((v-r.min)/(r.max-r.min))**(1/(r.dataset.curve||1)),valueAt=(r,u)=>+r.min+(r.max-r.min)*Math.min(1,Math.max(0,u))**(r.dataset.curve||1);
  function scrub(t,key){
   let from=null,moved=false;const d=()=>list.find(e=>e.key===key);
-  t.addEventListener('pointerdown',e=>{moved=false;const c=d();if(e.button||!e.isPrimary||!c||c.range.disabled||panel)return;from={id:e.pointerId,x:e.clientX,y:e.clientY,v:spot(c.range,+c.range.value),w:Math.max(40,q('.tc-mini',t).clientWidth-10),on:false}});
+  t.addEventListener('pointerdown',e=>{moved=false;const c=d();if(e.button||!e.isPrimary||!c||c.range.disabled||panel)return;from={id:e.pointerId,x:e.clientX,y:e.clientY,v:spot(c.range,+c.range.value),w:Math.max(rail.classList.contains('tc-tight')?t.clientWidth-16:40,q('.tc-mini',t).clientWidth-10),on:false}});
   t.addEventListener('pointermove',e=>{if(!from||e.pointerId!==from.id)return;const dx=e.clientX-from.x,c=d();if(!c)return;
    if(!from.on){if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-from.y))return;from.on=moved=true;from.x=e.clientX;t.setPointerCapture(from.id);t.classList.add('tc-scrub');if(c.sw&&!isOn(c))c.sw.click();return}
    setRange(c.range,valueAt(c.range,from.v+dx/from.w));refresh()});
@@ -102,7 +105,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
     it only grows while a view is open, so nothing jumps during a drag. */
  const native=nativeHost||q('#tb-native',figure),charts=all('.scene .eq,.scene .panel,.labPanel',native);let need=0,needFor='';
  const edge=()=>rail.classList.toggle('tc-end',rail.scrollTop+rail.clientHeight>=rail.scrollHeight-4);rail.addEventListener('scroll',edge,{passive:true});
- function align(){settle();fit()}
+ function align(){settle();if(fit())settle()}
  function settle(){
   if(rail.hidden)return;if(desk.classList.contains('tc-stack')){rail.style.height=rail.style.marginTop='';native.style.removeProperty('--tc-pair');return}const c=(nativeHost?all('.labPanel',native):charts).find(e=>!e.classList.contains('tc-hold')&&e.getClientRects().length);if(!c)return;
   const lean=traceRoom.short(),key=rail.dataset.signature+innerWidth+(lean?'x'+document.documentElement.clientHeight:''),at=rail.scrollTop;if(needFor!==key){needFor=key;need=0}
