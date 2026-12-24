@@ -285,6 +285,7 @@ const ROUNDED = new Set();
 function precise(t, v) {
   /* one that was solved for shows as many digits as its control does, or three when that would say too little; the exact field has them all */
   if (ROUNDED.has(v)) { const s = +(/\d[\d,]*(?:\.\d+)?/.exec(t)?.[0].replace(/,/g, '') ?? NaN), x = Math.abs(v); if (/×/.test(t) || [1, 100, 60].some(k => Math.abs(s - k * x) <= 5e-3 * k * x)) return t; v = +v.toPrecision(3); }
+  if (/×\s?10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(t)) return t; /* a power of ten has all its digits already */
   const f = [Math.abs(v)]; if (/%/.test(t)) f.unshift(100 * f[0]); if (/ a second$/.test(t)) f.push(60 * f[0]); if (/×/.test(t)) f.push(Math.exp(f[0]));
   for (const m of [...t.matchAll(/(?<![\d.,])\d[\d,]*(?:\.\d+)?/g)].reverse()) { const shown = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, x = f.find(q => Math.abs(q - shown) <= .5000001 * 10 ** -d); if (x == null) continue; const y = +x.toPrecision(12); if (Math.abs(y - shown) < 1e-11 * (1 + y) || !clean(x)) return t; const before = t.slice(0, m.index), sign = v < 0 && !shown && !/[−±]/.test(before) ? '−' : ''; return before.replace(/\$?$/, c => sign + c) + y.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 12 }) + t.slice(m.index + m[0].length); }
   return t;
@@ -394,7 +395,7 @@ sub("this.height = height; this.points = [];","this.height = height; if (!TraceF
 sub("document.addEventListener('tb-theme', () => { readTheme(); redraw++; });","document.addEventListener('tb-theme', () => { readTheme(); redraw++; }); document.addEventListener('tb-font', () => { redraw++; });")
 sub('g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;','g.font = `${weight} ${size}px Inter, system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base; if (!TraceFont.done) return;')
 sub('--ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif','--ui: Inter, system-ui, -apple-system, sans-serif')
-sub("'650 13px system-ui'","'650 13px Inter, system-ui'");sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
+sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
