@@ -436,7 +436,7 @@ ${/here undefined/.test(s.answer()[2]) ? 'print("area from 0 to here undefined: 
 print("area from 0 to here", ${digits('area', s.d.area(x, s), 3)})`}
 `; },
   model(s, p) {
-    const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
+    const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : q.far || 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
     return `import warnings
 
 import numpy as np
