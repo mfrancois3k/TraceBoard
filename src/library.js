@@ -44,8 +44,8 @@ let formulaAt=null,formulaPlace=null;
 function leaveFormulas(){formulaPlace=galSide==='formulas'?{type:galType,find:galQuery,y:scrollY}:null}
 function backToFormulas(){
  const place=formulaPlace;galSide='formulas';galType=place?.type||'All';galQuery=place?.find||'';route('charts');
- const c=formulaAt&&q('[data-formula="'+formulaAt+'"]',library);if(!c){if(place)scrollTo({top:place.y,behavior:'instant'});return}
- c.focus({preventScroll:true});if(place)scrollTo({top:place.y,behavior:'instant'});const r=c.getBoundingClientRect(),d=q('.dock')?.getBoundingClientRect(),low=d&&d.top>innerHeight/2?d.top:innerHeight;if(r.top<70||r.bottom>low)c.scrollIntoView({block:'center',behavior:'instant'});storeRoute('replace');
+ const c=formulaAt&&q('[data-formula="'+formulaAt+'"]',library);if(!c){if(place)scrollTo({top:place.y,behavior:'instant'});choreo?.arrive(library);return}
+ c.focus({preventScroll:true});if(place)scrollTo({top:place.y,behavior:'instant'});const r=c.getBoundingClientRect(),d=q('.dock')?.getBoundingClientRect(),low=d&&d.top>innerHeight/2?d.top:innerHeight;if(r.top<70||r.bottom>low)c.scrollIntoView({block:'center',behavior:'instant'});choreo?.arrive(library);storeRoute('replace');
 }
 function renderGallery(){
  galSide=isChapter(galType)?'formulas':galType==='All'?galSide:'sims';
