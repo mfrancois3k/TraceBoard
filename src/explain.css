@@ -1,7 +1,7 @@
 
 /* Assistant: beside the chart on a wide screen, a sheet from below elsewhere. Its words live here and nowhere else on the page. */
 .askSide{align-self:stretch;position:relative;min-width:0;border:1px solid var(--tb-line);border-radius:var(--tb-radius);background:var(--tb-surface);overflow:hidden}
-.simScreen .workgrid.hasAsk{grid-template-columns:minmax(0,1fr) clamp(350px,29vw,440px);gap:14px}.askSide .askBody{position:absolute;inset:0}
+.workgrid.workgrid.hasAsk{grid-template-columns:minmax(0,1fr) clamp(350px,29vw,440px);gap:14px}.askSide .askBody{position:absolute;inset:0}
 .askBody{display:flex;flex-direction:column;min-height:0;color:var(--tb-ink);font:400 .98rem/1.5 var(--tb-font)}
 .askTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px}.askTop h2{margin:0;font-family:var(--tb-font);font-weight:720;letter-spacing:-.02em;font-size:1.15rem;outline-offset:4px}.askTools{display:flex;gap:8px}.askBody button{min-height:44px}
 .askFlow{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:2px 16px 14px;outline:none}.askFlow p{margin:0 0 9px;overflow-wrap:anywhere}
@@ -25,9 +25,21 @@
 @media(max-height:360px){.askStarts{display:none}.askRow{flex:1}}
 /* with less room for the title, the tools show their pictures */
 @media(min-width:1021px) and (max-width:1360px){.hasAsk .figActions .tc-icon:not([hidden]){width:48px;min-height:44px;padding:0!important;display:grid;place-items:center}.hasAsk .figActions .tc-icon svg{display:block}.hasAsk .figActions .tc-icon span{display:none}}
-/* Its place in the title row, with the one kept free for Undo: on a short phone the name of the formula stands before the tabs, on its side the tabs end earlier. (#_ only outweighs the rules it follows.) */
-@media(max-width:480px) and (max-height:840px) and (orientation:portrait){:is(#_,.simScreen) .figure>.figurehead:has(.askTool:not([hidden])){position:relative;grid-template-columns:minmax(0,1fr)!important}:is(#_,.simScreen) .figurehead:has(.askTool:not([hidden])) h1{position:absolute;top:calc(100% + 6px);left:0;width:40%;height:44px;max-width:none;margin:0;display:flex;align-items:center;font-size:.88rem;line-height:1.08}:is(#_,.simScreen) .figure:has(.askTool:not([hidden]))>.labTabs{margin-left:calc(40% + 8px)}}
-@media(max-height:480px) and (orientation:landscape){:is(#_,.simScreen) .figure:has(.askTool:not([hidden]))>.labTabs{--acts:min(319px,297px + max(0px,100vw - 740px))}}
+/* The button: a round of the dock's own making, on its line at the right edge, or the last thing in it. It steps aside with the dock. */
+.askDot.askDot{display:grid;place-items:center;box-sizing:border-box;padding:0!important;border-radius:999px!important;color:var(--tb-ink);cursor:pointer}.askDot svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.askDot path+path{stroke-width:2.5}
+body>.askDot.askDot{position:fixed;z-index:6;right:max(8px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:54px;height:54px;min-height:54px;margin:0;background:var(--tb-surface);border:1px solid var(--tb-line);box-shadow:0 8px 24px #12271d26;transition:translate .45s var(--tc-out),background-color .3s ease,color .3s ease}
+body .askDot.askDot[aria-expanded=true]{background:var(--tb-accent)!important;color:var(--tb-onaccent)!important}.dock.tc-away:not(:focus-within)~.askDot:not(:focus-visible,[aria-expanded=true]){translate:0 calc(100% + 30px)}
+@media(min-width:741px){body>.askDot.askDot{right:max(18px,env(safe-area-inset-right))}}
+@media(max-width:340px){.dock:has(.askDot) button{min-width:52px}}
+@media(max-height:480px) and (orientation:landscape){.tb-head .tb-search{margin-left:290px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:740px){.tb-head .tb-search{margin-left:0}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:620px){.dock.dock{gap:0}.dock.dock button{min-width:44px;padding-inline:4px!important}}
+/* On a page without a recipe it is a small card: above its button, or from below on a phone. */
+.askSide.askFloat{position:fixed;z-index:7;right:18px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);width:min(400px,calc(100vw - 36px));box-shadow:0 18px 50px #12271d33}.askSide.askFloat .askBody{position:static;max-height:calc(100vh - 170px)}
+.askSheet.sheet.modal.askBare{inset:auto 0 0;height:auto;max-height:calc(var(--h,100dvh) - 8px)}.askBare .askBody{height:auto;max-height:inherit}.askBare .askSum{border:0}
 /* A narrower chart beside the panel keeps its height: the tabs stay on one line and a long name takes no more than the tools do. */
 @media(min-width:1021px){.simScreen .hasAsk .labTabs.shorts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.simScreen .hasAsk .labTabs.shorts button{flex:none}.simScreen .hasAsk .figure .figurehead h1{font-size:1.25rem;line-height:1.1}}
 .formulaFlight{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;white-space:nowrap}.formulaText.landing{opacity:0}
+
+/* A long name beside the tools of a short phone: smaller, so that the controls end above the dock. (#_ only outweighs the rules it follows.) */
+@media(max-width:374px) and (max-height:660px) and (orientation:portrait){:is(#_,.simScreen) .figure>.figurehead h1{font-size:.8rem!important;line-height:1.06}}
