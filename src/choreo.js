@@ -286,7 +286,7 @@ function part(d,{tab}={}){
 }
 {const P=HTMLDialogElement.prototype,shut=P.close,show=P.showModal,heard=new WeakSet();
  P.close=function(...v){if(this.open)try{part(this)}catch(e){console.warn(e)}return shut.apply(this,v)};
- P.showModal=function(){if(!heard.has(this)){heard.add(this);this.addEventListener('cancel',e=>{if(e.target===this&&!e.defaultPrevented){e.preventDefault();this.close()}})}return show.call(this)};
+ P.showModal=function(){all('.tc-part').forEach(e=>e.remove());/* the next one takes its place */if(!heard.has(this)){heard.add(this);this.addEventListener('cancel',e=>{if(e.target===this&&!e.defaultPrevented){e.preventDefault();this.close()}})}return show.call(this)};
 }
 function panelSwap(body,dir){run('panel',tl=>tl.fromTo([...body.children],{opacity:0,x:34*dir},{opacity:1,x:0,duration:T.swap,stagger:.03,ease:OUT},0))}
 function settle(p){if(!allowed()){p.style.transform='';return true}gs.to(p,{y:0,duration:.5,ease:'back.out(1.3)',clearProps:'transform'});return true}
