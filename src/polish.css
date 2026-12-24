@@ -33,6 +33,7 @@ body:not(:has(.deskScreen.tc-notes:not([hidden]))) .tc-source{display:none}
 .hero button.primary.primary.primary.primary{background:var(--tb-onbar);color:var(--tb-bar);border-color:var(--tb-onbar)}
 #tb-controls-jump{align-content:center}
 .dock{transition:translate .45s var(--tc-out)}.dock.tc-away:not(:focus-within){translate:0 calc(100% + 30px)}
+.tc-part{position:fixed;inset:0;z-index:59;overflow:hidden;pointer-events:none}.tc-part>i{position:absolute;inset:0}
 .tc-ghost{position:fixed;z-index:5;overflow:hidden;pointer-events:none;margin:0!important;background:var(--tb-bg)}
 @media(hover:none){.tb-head .brand:hover .mark{background:var(--tb-mist);color:var(--tb-accent)}}
 @media(prefers-reduced-motion:no-preference){.mapLayout .nodePreview,.float{animation:tc-pop .34s var(--tc-out);transform-origin:0 0}#tb-lab .preview-leader{animation:tc-draw .5s .08s var(--tc-out) backwards}@keyframes tc-pop{from{opacity:0;transform:translateY(-8px) scale(.94)}}@keyframes tc-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
@@ -91,7 +92,7 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
 .tc-reel-source{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tc-reel{display:inline-flex;font-size:46px;line-height:1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tc-wheel{display:block;height:1em;overflow:hidden}.tc-wheel>span{display:block;white-space:pre;line-height:1;transition:transform .45s var(--tc-out)}
-.tc-slow .tc-wheel>span{transition-duration:1.3s}.tc-slow .tc-wheel:nth-child(4)>span{transition-delay:.08s}.tc-slow .tc-wheel:nth-child(5)>span{transition-delay:.16s}.tc-snap .tc-wheel>span{transition:none!important}
+.tc-slow .tc-wheel>span{transition-duration:1.3s}.tc-slow .tc-wheel:nth-child(4)>span{transition-delay:.08s}.tc-slow .tc-wheel:nth-child(5)>span{transition-delay:.16s}:is(.tc-snap,.labTouch.held) .tc-wheel>span,body:has(.tc-scrub) .tc-wheel>span{transition:none!important}
 .tc-word-mask,.tc-word{padding-bottom:.12em;margin-bottom:-.12em}
 .tc-flight{position:fixed;z-index:5;object-fit:contain;border-radius:10px;transform-origin:0 0;pointer-events:none;background:var(--tb-card);max-width:none}
 /* stacking deck */
@@ -116,7 +117,7 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
  .tb-search:focus-within{grid-column:1/-1;position:absolute;left:0;right:0;top:8px;width:auto;z-index:3}
  #tb-shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:1px;mask-image:linear-gradient(90deg,#000 88%,transparent)}#tb-shortcuts>button{flex:none;white-space:nowrap;min-height:44px!important;font-size:.82rem!important;padding:6px 10px!important}
  
- #oneArea>div{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>div i{height:28px!important}
+ #oneArea>.touch{grid-template-columns:repeat(9,minmax(0,1fr))!important;font-size:10px!important;gap:1px!important}#oneArea>.touch i{height:28px!important}
  
  body button.tc-tab.tc-tab.tc-tab.tc-tab{padding:8px 7px;gap:4px;min-height:60px}.tc-tab .tc-name{font-size:.75rem;letter-spacing:-.015em}.tc-tab small{font-size:.76rem}
  body button.tc-act.tc-act.tc-act.tc-act{padding:5px 6px;gap:5px}.tc-act .tc-name{font-size:.71rem;letter-spacing:-.015em}.tc-glyph{width:15px;height:15px}
@@ -135,14 +136,14 @@ body .tc-inked>button.on:not(.strip button),body .tc-inked>button[aria-current=p
 @media(prefers-reduced-motion:reduce){.tc-card{position:static;margin-bottom:14px}.tc-deck-head{position:static}.tc-wheel>span{transition:none}}
 @media(max-width:400px){:root{--tc-rail:86px;--tc-gap:6px}.tb-precision-active .figure{padding:10px 7px}.tb-precision-active #shape .cells{grid-template-columns:repeat(2,34px)!important;font-size:12px!important}.tb-precision-active #shape .cells i{height:34px!important}.tb-precision-active #shape .eq{gap:10px 3px}.tb-precision-active #tb-native .panel :is(th,td){font-size:12px;padding-inline:2px}}
 @media(max-width:740px){body .stepper button:not(.strip button):not(.eight button):not(.scene button),body button.primary.primary:not(.strip button):not(.eight button):not(.scene button),#tb-batch-open#tb-batch-open{min-height:44px}.nodeGraph button.cohort small{font-size:.68rem!important}}
-@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>div,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
+@media(min-width:900px){.tb-precision-active #tb-native :is(#oneArea,#soFar,#big8,#oneStudy):not([hidden]){align-items:center}#oneArea>.touch,:is(#soFar,#big8,#oneStudy) .cells{zoom:1.25}}
 .hero button.primary.primary.primary.primary{background:var(--tb-onbar)!important;color:var(--tb-bar)!important;border-color:var(--tb-onbar)!important}
 .figure:has(#tb-lab:not([hidden])) #tb-batch-open{display:none!important}
 #tb-controls-jump{align-self:center}
 /* text over the dock fades out instead of colliding with it */
 body::after{content:"";position:fixed;inset:auto 0 0;height:104px;z-index:5;pointer-events:none;background:linear-gradient(transparent,var(--tb-bg) 62%);transition:opacity .3s ease}body:has(.dock.tc-away)::after{opacity:0}
 .nodeOrigin>p,.graphHint,#tb-lab>p.quiet,.map+p.quiet{display:none}
-@media(max-width:740px){#oneArea>div,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
+@media(max-width:740px){#oneArea>.touch,.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{font-size:11px!important;letter-spacing:-.045em}.hist svg text{font-size:23px}.nodePreview .hist svg text{font-size:16px}}
 /* intro */
 .sg-full{left:0;right:0;width:auto;background-image:radial-gradient(ellipse at 50% 60%,var(--tb-sg-glow),transparent 78%)}
 .sg-bands{inset:8% 4% 0}.sg-bands i{will-change:transform}
@@ -151,9 +152,9 @@ body::after{content:"";position:fixed;inset:auto 0 0;height:104px;z-index:5;poin
 /* chart tiles: each one is a button to its own chart */
 .tc-tiles{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%}
 body button.tc-tile.tc-tile.tc-tile{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0!important;min-width:0;min-height:0;overflow:hidden;text-align:left;border:1px solid var(--tb-line);border-radius:12px;background:var(--tb-surface)!important;color:var(--tb-ink)!important;cursor:pointer}
-.tc-tile picture{display:block;min-height:0;overflow:hidden;background:#fff}.tc-tile img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none!important;border-radius:0!important;transition:scale .5s var(--tc-press)}
+.tc-tile picture{display:block;min-height:0;overflow:hidden;background:var(--tb-surface)}.tc-tile img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none!important;border-radius:0!important;transition:scale .5s var(--tc-press)}
 .tc-tile span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;font-size:.8rem;font-weight:640;line-height:1.2;border-top:1px solid var(--tb-line)}.tc-tile span::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:1.6px 1.6px 0 0;rotate:45deg;opacity:.55;transition:translate .25s var(--tc-press)}
-@media(prefers-color-scheme:dark){.tc-tile picture{background:#141f1b}}
+
 @media(hover:hover){.tc-tile:hover img{scale:1.045}.tc-tile:hover span::after{translate:3px 0;opacity:1}}
 .tc-tiles[data-n="3"] .tc-tile:first-child{grid-row:span 2}
 .hero .tc-stage{height:clamp(270px,33vw,330px)}.hero .tc-view{font-size:1.15rem;font-weight:600;opacity:.86}
@@ -173,3 +174,290 @@ body button.tc-tile.tc-tile.tc-tile{position:relative;display:grid;grid-template
 @media(prefers-reduced-motion:reduce){.tc-card-in{height:auto}.tc-tiles{height:300px}}
 .tc-card-in{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)}@media(max-width:740px){.tc-card-in{grid-template-columns:minmax(0,1fr)}}
 .tc-tiles[data-n="2"]{grid-template-columns:minmax(0,1fr)}
+
+/* Numbers you can touch */
+.touch{touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline-offset:3px}
+.touch i{position:relative;cursor:pointer;transition:scale .18s var(--tc-out)}.touch i.fixed{cursor:default}
+.touch i.hand::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--tb-accent);box-shadow:0 0 0 1.5px var(--tb-card)}
+.touch i.sel{z-index:2;outline:2.5px solid var(--tb-accent);outline-offset:1px;scale:1.12;border-radius:4px}
+@media(hover:hover){.touch i:not(.fixed):hover{z-index:1;outline:1.5px solid var(--tb-accent);outline-offset:0}}
+.touch:not(:focus-visible){outline:none}
+canvas.tap{cursor:pointer}canvas.sideways{cursor:ew-resize;touch-action:pan-y}
+.handRead{margin-top:12px}
+.handReset{position:absolute;right:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font:600 .8rem/1 var(--tb-font);color:var(--tb-ink);background:var(--tb-surface,var(--tb-card));border:1px solid var(--tb-line);border-radius:99px;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .28s,translate .38s var(--tc-out),visibility 0s .3s}
+.handReset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.handReset.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .28s,translate .38s var(--tc-out)}
+.scene .panel,.scene .eq{position:relative}
+@media(prefers-reduced-motion:reduce){.touch i,.handReset{transition:opacity .15s;translate:0 0}.touch i.sel{scale:1}}
+@media(max-width:740px){.handReset{width:44px;height:44px;padding:0;justify-content:center}.handReset span{display:none}.handReset svg{width:19px;height:19px}}
+.panel .read{position:relative;width:100%;box-sizing:border-box}.read .handReset{right:0;bottom:auto;top:12px}
+
+/* The Lab */
+.labScreen h1{margin:0;font-size:clamp(1.25rem,2.4vw,1.7rem);letter-spacing:-.02em;outline:none}
+.labScreen .figure>.labTabs{grid-row:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.labTabs button{min-height:44px;white-space:nowrap}
+.labScreen .figure>.labNative{grid-row:3;padding:0}.labScreen .labPage[hidden]{display:none}
+.labPanel{box-sizing:border-box;margin-right:calc(var(--tc-rail) + var(--tc-gap));min-height:var(--tc-pair,0);border:1px solid var(--tb-line)!important;border-radius:14px;background:var(--surface);padding:22px 24px!important;display:flex;flex-direction:column;gap:6px;min-width:0}
+.labAnswer{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.labBig{font-size:clamp(2.6rem,7vw,4.4rem);font-weight:680;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}.labAnswer .tc-reel{font-size:clamp(2.6rem,7vw,4.4rem);font-weight:680;letter-spacing:-.045em;line-height:1}.labBig.found{color:var(--tb-accent)}
+.labUnit{font-size:1.1rem;font-weight:600;color:var(--tb-quiet)}.labSub{margin:0;font-size:1rem;color:var(--tb-quiet);min-height:1.5em}.labFoot{margin:6px 0 0;font-size:.82rem;color:var(--tb-quiet);font-variant-numeric:tabular-nums}
+.labPlot{min-width:0;margin-top:8px}.labThree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}.labMini{min-width:0}.labCap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 4px;font-size:.86rem}.labCap span{color:var(--tb-quiet);font-variant-numeric:tabular-nums}.labMini b{transition:color .3s}.labMini.lead b{color:var(--tb-accent)}
+.labData{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;margin-top:8px}.labGrid{position:relative;min-width:0;padding-bottom:4px}.labGrid .handReset{right:-8px;bottom:-6px}.labNames{display:block;margin-top:6px;font-size:.8rem;color:var(--tb-quiet)}
+.labTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}.labTable th,.labTable td{padding:9px 6px;text-align:right;border-top:1px solid var(--tb-line);font-weight:500}.labTable thead th{border:0;font-size:.82rem;color:var(--tb-quiet)}.labTable th:first-child{text-align:left}.labTable tr{cursor:default!important}.labTable .sum>*{font-weight:680}
+.labList{display:grid;gap:10px}.labRun{display:grid;gap:8px;padding:14px;border:1px solid var(--tb-line);border-radius:12px;transition:opacity .22s,scale .26s var(--tc-out)}.labRun.gone{opacity:0;scale:.97}.labRunHead,.labRunFoot{display:flex;align-items:center;gap:10px}.labRunHead b{font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}.labRunFoot small{flex:1;min-width:0;font-size:.82rem;color:var(--tb-quiet)}.labName{flex:1;min-width:0;font:600 1rem/1.3 var(--tb-font);color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:8px;margin-left:-8px;min-height:44px}.labName:hover,.labName:focus{border-color:var(--tb-line)}
+.labBar{height:6px;border-radius:6px;background:var(--tb-mist)}.labBar i{display:block;height:100%;border-radius:6px;background:var(--tb-accent);transition:width .6s var(--tc-out)}.labX{width:44px;padding:0!important;display:grid;place-items:center}.labX svg{width:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.labEmpty{display:grid;justify-items:center;gap:12px;padding:60px 10px;text-align:center}.labEmpty p{margin:0;font-size:1.15rem;font-weight:600}
+.labDialog{width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box}.labTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.labTop h2{margin:0}.labDialog textarea{box-sizing:border-box;width:100%;height:min(300px,38dvh);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--tb-ink);background:var(--tb-bg);border:1px solid var(--tb-line);border-radius:12px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
+.labSeg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.labSeg button[aria-pressed=true]{background:var(--tb-accent);color:var(--tb-onaccent)}.labOut{display:grid;gap:10px}.labOut img{display:block;max-width:100%;max-height:48dvh;margin:auto;border-radius:12px;border:1px solid var(--tb-line)}.labOut p{margin:0;text-align:center}.labSave{display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--tb-accent);color:var(--tb-onaccent)!important;font-weight:650;text-decoration:none}.labRow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}.labRow input{max-width:100%;color:inherit}.labErr{margin:8px 0 0;color:var(--minus,#c0392b);font-weight:600;min-height:1.4em}
+.labToast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;translate:-50% 16px;padding:12px 18px;border-radius:99px;font-weight:620;color:var(--tb-bg);background:var(--tb-ink);opacity:0;pointer-events:none;transition:opacity .25s,translate .45s var(--tc-out)}.labToast.on{opacity:1;translate:-50% 0}
+@media(max-width:740px){.labPanel{padding:14px 10px!important}.labThree,.labData{grid-template-columns:minmax(0,1fr);gap:14px}.labAnswer{gap:6px}.labUnit{font-size:.98rem}.labSub{font-size:.9rem;line-height:1.35}.labTable{font-size:.84rem}.labTable th,.labTable td{padding:8px 2px}.labRun{padding:10px}.labRunFoot{flex-wrap:wrap}.labRunFoot small{flex-basis:100%}.labGrid .cells{width:100%;box-sizing:border-box;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){.labToast,.labRun,.labBar i{transition:opacity .15s}}
+.labCtrl{display:none}.labScreen .workgrid{grid-template-columns:minmax(0,1fr)}
+.labScreen h1{font-family:var(--tb-font);font-weight:700}
+.labScreen .labPanel.panel{border:1px solid var(--tb-line)!important}
+.tc-rail.tc-stick{overflow:clip!important}.tc-rail.tc-stick>*{position:sticky;top:76px;flex:none!important;height:auto!important}.tc-rail.tc-stick button.tc-act.tc-act.tc-act{min-height:64px;border-bottom:1px solid var(--tb-line)}
+.labTabs button[aria-pressed=true]{color:var(--tb-onaccent)!important;background:var(--tb-accent)!important;border-color:var(--tb-accent)!important}
+.labEmpty button,.labOut button.primary,.labRow button.primary{min-height:46px;padding:10px 18px;border:0;border-radius:12px;font:650 .95rem/1 var(--tb-font);color:var(--tb-onaccent);background:var(--tb-accent);cursor:pointer}
+.labRunFoot button{min-height:44px;padding:8px 14px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:inherit;font:600 .88rem/1 var(--tb-font);cursor:pointer}
+
+/* Home tools, whole pictures, gallery thumbnails */
+.homeGrid{grid-template-columns:minmax(0,1fr)!important}.heroArt{position:relative}.tc-old{position:absolute!important;inset:0 0 auto;z-index:0;pointer-events:none}
+.homeTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+body button.homeTool.homeTool{display:grid;align-content:space-between;justify-items:start;gap:18px;min-height:112px;padding:16px!important;text-align:left;font:640 1rem/1.25 var(--tb-font);color:var(--tb-ink);background:var(--tb-surface);border:1px solid var(--tb-line);border-radius:16px;cursor:pointer;transition:border-color .2s}
+.homeTool svg{width:26px;height:26px;fill:none;stroke:var(--tb-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.homeTool:hover{border-color:var(--tb-accent)!important}
+@media(min-width:741px){.tc-tile img{object-fit:contain;object-position:50% 50%!important}.tc-tiles[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .tc-stage{height:clamp(330px,42vw,460px)}.homeShelf .cards .tc-ask{height:300px}}
+@media(max-width:740px){.homeTools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body button.homeTool.homeTool{min-height:104px;padding:12px!important;font-size:.94rem}}
+.rowPic{grid-row:span 2;width:64px;height:52px;overflow:hidden;border-radius:8px;border:1px solid var(--tb-line)}.rowPic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+#tb-inspector fieldset.pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}#tb-inspector fieldset.pick legend{float:none;margin:0 0 6px}#tb-inspector fieldset.pick label{text-align:center;padding-inline:4px}
+#tb-inspector fieldset.pick label:has(:checked),#tb-inspector .do.main{background:var(--tb-accent);border-color:var(--tb-accent);color:var(--tb-onaccent)}
+.galleryRow:has(.rowPic){grid-template-columns:64px minmax(0,1fr)!important;column-gap:14px!important}
+.tc-icon svg{display:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:740px){.tc-icon{width:44px;min-height:44px;padding:0!important;display:grid;place-items:center}.tc-icon[hidden]{display:none!important}.tc-icon svg{display:block}.tc-icon span{display:none}.figurehead .figActions{flex-wrap:nowrap;gap:5px}}
+.labSeg button[aria-pressed=true]{background:var(--tb-accent)!important;color:var(--tb-onaccent)!important;border-color:var(--tb-accent)!important}
+
+/* The library and its simulations */
+.simGroup{margin-top:26px}.simGroup h2{margin:0 0 12px;font-size:1.2rem}
+.simGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+body button.simCard.simCard.simCard{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;gap:0!important;width:100%;min-height:0;margin:0;padding:0!important;overflow:hidden;text-align:left;border:1px solid var(--tb-line);border-radius:16px;background:var(--surface);color:var(--tb-ink);cursor:pointer;transition:border-color .2s}
+.simCard .simPic{grid-column:1/-1;display:block;height:138px;overflow:hidden;padding:0;pointer-events:none}.simPic canvas{display:block;width:100%}
+.simCard strong{padding:11px 14px 13px;font:640 .96rem/1.25 var(--tb-font);border-top:1px solid var(--tb-line)}.simCard small{padding:12px 14px 12px 0;border-top:1px solid var(--tb-line);color:var(--tb-quiet);font:600 .85rem/1.35 var(--tb-font)}
+.simPic picture,.simPic img{display:block;width:100%;height:100%;object-fit:contain}
+@media(hover:hover){.simCard:hover{border-color:var(--tb-accent)!important}}
+.libraryScreen .filters.shorts{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}.libraryScreen button.chartType{display:flex!important;flex:none;align-items:baseline;gap:7px;min-height:44px!important;padding:11px 15px!important;white-space:nowrap}.chartType small{grid-column:auto;opacity:.7}
+.libraryScreen>input{width:100%;margin-top:12px}
+.simField{display:flex;align-items:center;gap:10px;margin:6px 0 2px;font:600 1rem/1.2 var(--tb-font)}.simField span{flex:none;color:var(--tb-quiet)}.simField input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:var(--tb-ink);font:600 1.05rem/1.2 ui-monospace,Menlo,Consolas,monospace}.simField input[aria-invalid=true]{border-color:var(--miss)}
+.homeSubjects .simGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:740px){.simGrid,.homeSubjects .simGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.simCard .simPic{height:112px}.simCard strong{padding:9px 10px 11px;font-size:.88rem}.simCard small{padding:9px 10px 11px 0}.simGroup{margin-top:20px}}
+body button.simCard.simCard.simCard{grid-template-rows:138px minmax(0,1fr)!important}
+@media(max-width:740px){body button.simCard.simCard.simCard{grid-template-rows:112px minmax(0,1fr)!important}.simScreen .labTabs.shorts,.libraryScreen .filters.shorts{flex-wrap:nowrap!important;margin-inline:-10px;padding-inline:10px;-webkit-mask:linear-gradient(90deg,transparent,#000 12px calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 12px calc(100% - 28px),transparent)}.simScreen .labTabs button{flex:none}.simField{gap:7px;font-size:.88rem}.simField input{font-size:.92rem;padding:8px}.labScreen .figurehead{padding-bottom:0!important;margin-bottom:0!important}}
+.labCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.labCols[hidden]{display:none}.labCols label{display:grid;gap:4px;font:600 .82rem/1.2 var(--tb-font);color:var(--tb-quiet)}.labCols select{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid var(--tb-line);border-radius:10px;background:var(--surface);color:var(--tb-ink);font:600 .95rem/1.2 var(--tb-font)}.labFound{margin:8px 0 0;font-size:.9rem;color:var(--tb-quiet)}
+.labList,.labRun,.labRunHead,.labRunFoot,.labRuns{min-width:0}.labRunHead,.labRunFoot{flex-wrap:wrap}.labRunHead .labName{flex:1 1 130px;min-width:0;width:auto}.labRunFoot small{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.labRunHead b{white-space:nowrap}
+@media(max-width:740px){.labRunHead .labName{flex-basis:100%}.simScreen .labTabs.shorts::after,.libraryScreen .filters.shorts::after{content:'';flex:0 0 34px}}
+.tc-hold.tc-hold.tc-hold{position:absolute!important;margin:0!important;z-index:2;pointer-events:none;overflow:hidden;box-sizing:border-box}
+@media(max-width:740px){#tb-controls-jump{display:none!important}}
+@media(max-width:740px){.figurehead .figActions{flex-wrap:nowrap!important}.desk.full .figurehead .figActions .tc-icon,.full .figurehead .figActions .tc-icon{flex:0 1 40px;min-width:36px}}
+
+/* The Lab: compare saved runs, and the gain CV rows folded away */
+.labCompare{min-width:0;margin-bottom:10px;animation:labIn .9s var(--tc-out) both}.labCompare[hidden],.labTable[hidden],.labNote[hidden]{display:none}@keyframes labIn{from{opacity:0;translate:0 10px}}
+.labKey{list-style:none;margin:6px 0 0;padding:0}.labKey li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 2px;border-top:1px solid var(--tb-line)}.labKey span{overflow-wrap:anywhere;font-weight:600}.labKey b{white-space:nowrap;font-variant-numeric:tabular-nums}.labKey small{grid-column:2/-1;font-size:.82rem;color:var(--tb-quiet);font-variant-numeric:tabular-nums}
+.labKey .labDot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 .8rem/1 var(--tb-font);color:#000;background:var(--c)}
+.labSide{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:16px}.labSide>div{display:grid;gap:7px;align-content:start;min-width:0}.labSide b{font-size:clamp(1.5rem,5vw,2.4rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.labSide span{overflow-wrap:anywhere;font-weight:600;font-size:.92rem}.labSide small{font-size:.82rem;color:var(--tb-quiet)}
+.labTick{display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px -6px -10px;cursor:pointer}.labTick input{width:20px;height:20px;margin:0;accent-color:var(--tb-accent);cursor:inherit}.labTick input:focus-visible{outline:3px solid var(--tb-accent);outline-offset:3px}.labTick:has(input:disabled){opacity:.4;cursor:default}
+.labMore{align-self:flex-start;min-height:44px;margin-top:4px;padding:8px 14px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:inherit;font:600 .92rem/1 var(--tb-font);font-variant-numeric:tabular-nums;cursor:pointer}.labMore::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -3px;transition:rotate .5s var(--tc-out)}.labMore[aria-expanded=true]::after{rotate:225deg;translate:0 1px}
+textarea.labName{display:block;field-sizing:content;min-height:44px;box-sizing:border-box;padding-block:11px;resize:none;overflow:hidden}
+.labTwo{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+@media(max-width:740px){.labRunHead:has(.labTick) .labName{flex-basis:calc(100% - 60px)}}
+@media(prefers-reduced-motion:reduce){.labCompare{animation:none}.labMore::after{transition:none}}
+
+/* Contrast, targets and focus */
+@media(prefers-color-scheme:light){:root{--ink3:#6c6c6c;--noise:#e05d18;--dep:#00987b;--minus:#b07700}}
+:root{--tb-edge:color-mix(in srgb,var(--tb-quiet) 78%,var(--tb-surface));--tb-alert:#b3261e;scroll-padding:88px 0 112px}
+@media(prefers-color-scheme:dark){:root{--tb-alert:#ff9a90}}
+#tb-query#tb-query,#gal-query#gal-query,.simField input,.tc-exact input,.labDialog textarea,.labCols select{border-color:var(--tb-edge)}
+.tc-check{background:color-mix(in srgb,var(--tb-quiet) 85%,var(--tb-surface))}
+.tc-exact input[aria-invalid=true],.simField input[aria-invalid=true]{border:2px solid var(--tb-alert)}.tc-exact input{min-height:44px}
+.tc-note{margin:-4px 0 0;font-size:.82rem;color:var(--tb-quiet)}.tc-note:empty{display:none}.tc-exact:has([aria-invalid=true])+.tc-note,.labErr{color:var(--tb-alert)}
+.chartType small{opacity:1}.stylePick summary{min-height:44px;box-sizing:border-box}#tb-expand{min-width:44px}.handReset{min-height:44px}
+.tc-tab:has(.tc-radio,.tc-presets) small{white-space:normal}
+.tc-cross{position:fixed;left:-17px;top:-17px;z-index:9;width:28px;height:28px;border:3px solid var(--tb-accent);border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px var(--surface)}
+.tc-cross[hidden]{display:none}canvas:focus-visible{outline:3px solid #377db5;outline-offset:2px;border-radius:8px}
+@media(forced-colors:active){
+ .tc-mini,.tc-check,.touch i,.swatch,.cells i,.labBar,.tc-panel input[type=range]{forced-color-adjust:none}
+ .tc-check,.tc-mini.tc-switch{outline:1px solid CanvasText}
+ button[aria-pressed=true],button[aria-current=page],.tc-choices label:has(:checked){outline:2px solid Highlight!important;outline-offset:-3px}
+ .tc-inked>.tc-ink{display:none}:focus-visible{outline:3px solid CanvasText!important}
+}
+body button.tc-tab.tc-tab:has(.tc-range){touch-action:pan-y}.tc-scrub{cursor:ew-resize}.tc-scrub .tc-knob{transition:none}
+.tc-tile.tc-tile picture,.tc-tile.tc-tile img{background:var(--tb-surface)!important}
+/* control panel: the name keeps one line, the live answer sits under it */
+.tc-head{flex-wrap:wrap;gap:0 10px}.tc-live{order:3;flex-basis:100%;margin:0}.tc-live[hidden]{display:none}
+.tc-body{margin-inline:-7px;padding-inline:7px;padding-top:4px}
+@media(min-width:741px){.tc-panel{width:340px}.tc-switcher{flex-wrap:wrap;overflow:visible}
+ .stepper{position:relative;z-index:6;justify-content:flex-start!important}#tb-next{margin-left:auto}}
+@media(max-width:740px){.tb-head .tb-search:focus-within{grid-area:auto;inset:0;display:grid;align-items:center;padding:0 12px;background:var(--tb-bar)}}
+/* a long lab page: the first block pairs with the controls, the rest runs full width below */
+ .labScreen .labPanel.panel:has(>.labTable){--split:1;display:grid;grid-template:auto auto 1fr/minmax(0,1fr) var(--tc-rail);gap:0 var(--tc-gap);margin-right:0;padding:0!important;border:0!important;background:none;min-height:0}
+ .labPanel:has(>.labTable)::before{content:"";grid-area:1/1/4/2;box-sizing:border-box;min-height:var(--tc-pair,0);border:1px solid var(--tb-line);border-radius:14px;background:var(--surface)}
+ .labPanel:has(>.labTable)>*{grid-column:1/-1}.labPanel:has(>.labTable)>.labAnswer{grid-area:1/1;margin:22px 24px 6px}.labPanel:has(>.labTable)>.labSub{grid-area:2/1;margin:0 24px}.labPanel:has(>.labTable)>.labData{grid-area:3/1;margin:8px 24px 18px}
+ .labPanel>.labTable{box-sizing:border-box;border-collapse:separate;border-spacing:0;margin-top:var(--tc-gap);padding:6px 18px;border:1px solid var(--tb-line);border-radius:14px;background:var(--surface)}
+@media(max-width:740px){
+ .labScreen .labPanel.panel:has(>.labThree){--split:1;display:grid;grid-template:auto auto 1fr/minmax(0,1fr) var(--tc-rail);gap:0 var(--tc-gap);margin-right:0;padding:0!important;border:0!important;background:none;min-height:0}
+ .labPanel:has(>.labThree)::before{content:"";grid-area:1/1/4/2;box-sizing:border-box;min-height:var(--tc-pair,0);border:1px solid var(--tb-line);border-radius:14px;background:var(--surface)}
+ .labPanel:has(>:is(.labThree,.labTable))>.labAnswer{grid-area:1/1;margin:14px 10px 6px}.labPanel:has(>:is(.labThree,.labTable))>.labSub{grid-area:2/1;margin:0 10px}
+ .labPanel>.labThree,.labPanel>.labData{display:contents}
+ .labMini:first-child,.labData>.labGrid{grid-area:3/1;margin:14px 10px}
+ .labMini:nth-child(n+2),.labData>.labPlot{grid-column:1/-1;margin-top:var(--tc-gap);padding:14px 10px;border:1px solid var(--tb-line);border-radius:14px;background:var(--surface)}
+ .labPanel>.labTable{padding:6px 10px}
+}
+.labSeg button{min-width:44px}.labRow input[type=file]{min-height:44px;box-sizing:border-box;padding:0;font:inherit;font-size:14px;color:var(--tb-quiet);min-width:0;max-width:100%}input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;margin:0 12px 0 0;border:1px solid var(--tb-line);border-radius:9px;background:transparent;color:var(--tb-ink);cursor:pointer}input[type=file]:hover::file-selector-button{background:var(--tb-mist)}.labName{border-bottom-color:var(--tb-edge);border-radius:8px 8px 0 0}
+#tb-node-dock :is(input,select),#tb-lab-inspect :is(input,select){min-height:44px}#tb-node-dock input:not([type=range]),#tb-lab-inspect :is(select,input:not([type=range])){border-color:var(--tb-edge)}#tb-collapse{min-width:44px}
+/* large text: the rail grows with it, then moves under the chart */
+:root{--tc-rail:max(140px,8.75rem)}.brand .mark{flex:none}
+@media(max-width:740px){:root{--tc-rail:max(94px,5.875rem)}.tb-head .brand{min-width:0}.tb-head .brand strong{font-size:min(1.2rem,5.4vw)}.tb-head .brand small{font-size:min(.68rem,3vw)}}
+@media(max-width:400px){:root{--tc-rail:max(86px,5.375rem)}}
+.tc-stack{--tc-rail:0px;--tc-gap:0px}.tc-stack .figure.figure{grid-template-columns:minmax(0,1fr)}.tc-stack .figure.figure>.tc-rail{grid-area:auto;margin-top:8px}.tc-stack .labPanel.panel::before{min-height:0}.tc-stack #tb-group-tabs{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(max-width:740px){.homeScreen .hero h1{font-size:min(1.9rem,11vw)}.hero .heroCopy{display:flex;flex-wrap:wrap;justify-content:space-between}.hero .heroCopy h1{flex:1 0 100%}}
+html:has(dialog[open],.dock:focus-within,.tb-head:focus-within){scroll-padding:0}
+/* many controls: shorter rows, so the whole rail stays above the dock */
+.tc-sets:has(>:nth-child(7)){grid-auto-rows:auto;align-content:stretch}
+body .tc-sets:has(>:nth-child(7)) button.tc-tab.tc-tab.tc-tab.tc-tab{min-height:44px;gap:2px;padding-block:4px}.tc-sets:has(>:nth-child(7)) .tc-mini{height:10px}
+.tc-acts:first-child{flex:1;grid-auto-rows:1fr}.labTable>:first-child>tr:first-child>*{border-top:0}
+.labPair{display:flex;gap:8px;flex-wrap:wrap}.labPair>button{flex:1 1 130px}
+
+/* the narrowest phones: Chart and Nodes keep their pictures, so the tools stay on one row */
+@media(max-width:740px){.desk.full .figurehead .figActions .tc-icon,.full .figurehead .figActions .tc-icon{flex:none;min-width:44px}}
+@media(max-width:411px){.full .figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}.full #tb-mode .tb-icon svg{width:19px;height:19px}}
+@media(max-width:389px){.figurehead .figActions{gap:4px}.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
+@media(max-width:340px){.tb-precision-active :is(#big8,#soFar,#oneStudy) .cells{letter-spacing:-.07em;padding-inline:1px}}
+/* a picture shorter than its panel sits in the middle of it */
+.simScreen .labPanel.panel{display:flex;flex-direction:column}.simScreen .labPanel>.labPlot{margin-block:auto}.simScreen .labPanel>.labPlot>canvas{display:block}
+/* the number sits beside its matrix, so the row below clears the dock */
+@media(min-width:900px){#tb-native .panel:is(#big8,#oneStudy):not([hidden]){display:grid;grid-template:1fr auto auto 1fr/auto auto;justify-content:center;align-items:center;gap:0 56px}#tb-native :is(#big8,#oneStudy)>.cells{grid-area:1/1/5/2;margin:0}#tb-native :is(#big8,#oneStudy)>:not(.cells){grid-area:2/2}#tb-native #oneStudy>:last-child{grid-area:3/2}}
+.labScreen:not(.tb-precision-active) .labPanel.panel{margin-right:0}
+/* Few controls: larger, together at the top, with the actions at the foot. The rail still matches the chart's height. */
+/* Compare: the kept answer, marked with the colour of its faint line. */
+.simKept{display:flex;align-items:center;gap:8px;color:var(--tb-ink)}.simKept[hidden]{display:none}.simKept::before{content:"";flex:none;width:22px;border-top:3px dashed var(--kept,var(--tb-ink));opacity:.75}
+body .simScreen .figActions button.tc-icon.tc-icon[aria-pressed=true]{background:var(--tb-mist);border-color:var(--tb-accent)}
+@media(prefers-reduced-motion:no-preference){.simKept:not([hidden]){animation:simKept .7s cubic-bezier(.16,1,.3,1)}@keyframes simKept{from{opacity:0;transform:translateY(6px)}}}
+.labCols input{box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid var(--tb-edge);border-radius:10px;background:var(--surface);color:var(--tb-ink);font:600 .95rem/1.2 var(--tb-font)}
+/* Nodes and Batch explorer: the map and the bars sit in the same panel as every chart, in the colours of the style */
+.figure>#tb-lab{min-width:0}.tb-precision-active .figure>#tb-lab{grid-column:1/-1;grid-row:3}#tb-lab{--tb-node:var(--tb-accent);--tb-canvas:var(--surface)}
+.deskScreen:not(.tb-precision-active) #tb-lab .labPanel.panel{margin-right:0}
+#tb-lab .mapPanel.panel{padding:12px 14px 8px!important;justify-content:center}#tb-lab .mapLayout.mapLayout{display:block;scroll-margin:0}
+#tb-lab .nodeGraph{min-height:0;background:none;border-radius:0}
+#tb-lab .nodeGraph .settingsLink{opacity:.5;stroke:var(--tb-line);stroke-width:1.5}#tb-lab .nodeGraph line{stroke-dasharray:3 4;opacity:.8}
+#tb-lab button.cohort.cohort.cohort{width:var(--node-w,104px);height:auto;min-height:44px!important;gap:1px;padding:2px!important;color:var(--tb-ink)!important}
+#tb-lab .cohort .cluster-orbit{height:36px;border-radius:9px;overflow:hidden;background:var(--tb-card);border:1px solid var(--tb-line);transition:border-color .2s ease,background-color .2s ease}
+#tb-lab .cohort .cluster-orbit svg{position:absolute;inset:3px 5px 0;width:calc(100% - 10px);height:calc(100% - 3px);fill:var(--tb-accent)}
+#tb-lab .cohort:is(:hover,:focus-visible,.picked) .cluster-orbit{border-color:var(--tb-accent);background:var(--tb-mist);box-shadow:none;outline:0}#tb-lab .cohort.picked .cluster-orbit{box-shadow:0 0 0 2px var(--tb-accent)}
+#tb-lab .nodeGraph .cohort strong{color:var(--tb-ink);font-size:.76rem}#tb-lab .nodeGraph .cohort small.small,#tb-lab .nodeGraph button.cohort small{font-size:.74rem!important;color:var(--tb-quiet);font-variant-numeric:tabular-nums}
+#tb-lab .nodeGraph:not(.bandsGraph) .cohort{grid-template-columns:auto auto;justify-content:center;column-gap:7px}#tb-lab .nodeGraph .cohort .cluster-orbit{grid-column:1/-1;justify-self:stretch;width:100%}
+#tb-lab .nodeGraph:not(.bandsGraph) button.cohort{grid-template-columns:1fr auto auto 1fr}#tb-lab .nodeGraph:not(.bandsGraph) .cohort strong{grid-column:2}#tb-lab .nodeGraph:not(.bandsGraph) .cohort small{grid-column:3}
+#tb-lab .nodeGraph.narrow:not(.bandsGraph) button.cohort{width:calc(25% - 4px);min-width:44px;display:block}#tb-lab .nodeGraph.narrow .cohort :is(strong,small){display:block}
+.mapHead{position:absolute;font-size:.78rem;font-weight:620;line-height:1.2;color:var(--tb-quiet);white-space:nowrap}.mapCol{transform:translateX(-50%)}.mapAxis{color:var(--tb-ink)}.bandHead{left:4px;top:4px;color:var(--tb-ink)}
+#tb-lab .bandsGraph button.band.band.band{width:min(210px,31%)}#tb-lab .bandsGraph .cohort .cluster-orbit{height:clamp(90px,18vh,150px)}#tb-lab .bandsGraph .cohort :is(strong,small){white-space:normal}
+#tb-lab .nodeList{display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;padding:0 3px 6px;box-sizing:border-box}#tb-lab .nodeList>svg{display:none}
+#tb-lab .nodeList :is(.listHead,button.cohort.cohort.cohort){display:grid;grid-template-columns:52px 44px minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;flex:none;padding:4px 12px 4px 6px!important;text-align:left}
+#tb-lab .nodeList .listHead{position:sticky;top:0;z-index:1;background:var(--surface);font-size:.78rem;color:var(--tb-quiet)}.listHead b:first-child{grid-column:1/3}
+#tb-lab .nodeList button.cohort.cohort.cohort{min-height:48px!important;border:1px solid var(--tb-line)!important;border-radius:10px;background:var(--tb-card)!important}#tb-lab .nodeList .cohort.picked{border-color:var(--tb-accent)!important}#tb-lab .nodeList .cohort .cluster-orbit{height:30px;border:0;box-shadow:none!important;background:none!important}
+#tb-lab .nodeList .cohort small{font-size:.9rem!important;font-weight:650;color:var(--tb-ink);font-variant-numeric:tabular-nums}
+.nodeFacts{margin:0;font-size:.82rem;line-height:1.35;color:var(--tb-quiet)}#tb-lab .nodePreview{padding:12px;display:grid;gap:9px;background:var(--tb-card)}#tb-lab .nodePreview .figurehead{flex-wrap:nowrap;padding:0;border:0}#tb-lab .nodePreview .figurehead strong{font-size:1.05rem}
+#tb-lab .nodePreview button.button,#tb-lab .nodePreview button.minor.minor,.modal .customRow button.minor.minor{min-height:44px!important}#tb-lab .nodePreview .hist{padding:0;border:0;max-height:none!important}#tb-lab .nodePreview .hist svg{max-height:none!important;height:auto}#tb-lab .nodePreview .hist svg text{font-size:12px!important}
+#tb-lab .nodePreview .mapModes{display:grid;grid-template-columns:1fr 1fr}#tb-lab .run-rows button{min-height:44px!important}#tb-lab .previewActions{gap:6px}
+#tb-lab .noNodes{position:absolute;inset:30% 0 auto;text-align:center}
+#tb-lab .histSeat{margin-top:auto;min-width:0}#tb-lab .histSeat .hist{padding:0;border:0;background:none}#tb-lab .histSeat .hist svg{width:100%;height:auto;touch-action:pan-y;cursor:ew-resize;border-radius:8px}#tb-lab .histSeat .hist svg text{font-size:13px;fill:var(--tb-quiet)}#tb-lab .histbar{fill:var(--tb-accent)}
+.run-mark circle{fill:var(--minus);stroke:var(--surface);stroke-width:3}#tb-lab .run-marker{stroke:var(--minus);stroke-width:2;stroke-dasharray:none}
+.customRow{display:flex;align-items:center;gap:8px;min-height:52px}.customRow b{flex:1}.batchLine{margin:4px 0;font-weight:620}
+@media(max-width:740px){#tb-lab .mapPanel.panel{padding:10px 6px 4px!important}#tb-lab .mapLayout .nodePreview:not([hidden]):not(.pinned-preview){display:none!important}#tb-lab .mapLayout .nodePreview.pinned-preview{position:fixed;z-index:12;inset:auto 0 0;width:auto;margin:0;max-height:min(62dvh,560px);overflow:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -12px 42px #101b2055}#tb-lab .nodeList :is(.listHead,button.cohort.cohort.cohort){grid-template-columns:40px 34px minmax(0,1fr) auto;gap:2px 7px}}
+#tb-lab .nodeGraph:not(.bandsGraph):not(.narrow) .cohort small{margin-left:7px}.tb-head .brand{min-height:44px}
+@media(max-width:740px){.labScreen .labTabs.shorts{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.labScreen .labTabs button{flex:none}}@media(max-width:350px){.labScreen .labTabs.shorts{gap:4px}.labScreen .labTabs.labTabs button{padding-inline:9px!important}}
+@media(min-width:741px) and (max-width:1020px){.figActions .tc-icon:not([hidden]){width:48px;min-height:44px;padding:0!important;display:grid;place-items:center}.figActions .tc-icon svg{display:block}.figActions .tc-icon span{display:none}}
+@media(max-width:740px){#tb-lab .nodeList .listHead{grid-template-columns:1fr auto}#tb-lab .nodeList .listHead b:first-child{grid-column:auto}.nodeList .listHead b:nth-child(2){display:none}#tb-lab .nodeList button.cohort.cohort.cohort{grid-template-columns:34px 1fr auto}#tb-lab .nodeList .cohort .nodeFacts{grid-column:1/-1;grid-row:2}}
+.tc-rail button:focus-visible{outline-offset:-3px!important;border-radius:12px}
+.tc-tile[data-chart="matrix"] img{object-fit:contain;object-position:50% 50%!important}
+/* the answer can be touched: a dotted line under it, the same everywhere */
+.labTouch{position:relative;display:inline-flex;align-items:baseline}.labTouch.live{cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:6px;box-sizing:content-box;min-width:44px;padding-block:4px;margin-block:-4px}
+.labTouch.live::after{content:"";position:absolute;left:2px;right:2px;bottom:1px;height:3px;background:radial-gradient(circle,var(--tb-accent) 1.4px,transparent 1.7px) 0 50%/8px 3px repeat-x;opacity:.6;transition:opacity .3s ease}.labTouch.live:is(:hover,:focus-visible,.held)::after{opacity:1}
+/* a finger gets more than the digits */
+.labTouch.live::before{content:"";position:absolute;inset:-8px -4px}
+.labTouch.typing>:not(input){visibility:hidden;position:absolute}.labTouch.typing::after{display:none!important}
+input.labType{font:inherit;font-size:clamp(2.6rem,7vw,4.4rem);font-weight:680;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;color:var(--tb-ink);background:transparent;border:0;border-bottom:3px solid var(--tb-accent);border-radius:0;padding:0;margin:0 0 -3px;height:1.05em;min-height:0;max-width:100%;outline:0}input.labType[aria-invalid=true]{border-color:var(--noise)}
+body button.tc-tab.tc-tab.tc-tab.tc-tab.tc-goal{background:var(--tb-mist)}.tc-tab.tc-goal::before{transform:scaleY(1)}.simField.tc-goal input{border-color:var(--tb-accent);box-shadow:0 0 0 2px var(--tb-accent)}
+.read .labTouch{justify-self:start}.read .labTouch.live{margin-top:0;outline-offset:0}.read .simGoal{color:var(--tb-ink)}body .labDialog input[type=file]{color:transparent}.read .labTouch input.labType{font-size:46px;font-weight:600;letter-spacing:-.02em}.read:has(.tc-reel) .labTouch input.labType{font-size:clamp(2.6rem,7vw,4.4rem);font-weight:680;letter-spacing:-.045em}.labSub.simGoal{align-content:start}.simGoal[hidden]{display:none}.simGoal{color:var(--tb-ink)}.labOr{margin:6px 0 0;color:var(--tb-quiet)}
+@media(max-width:400px){body .labScreen .figure>.labTabs>button.do,body .labScreen .figure>.labTabs>button{padding-inline:9px!important}.labScreen .tc-tab .tc-name{font-size:.71rem;letter-spacing:-.035em}.labScreen .tc-tab small{letter-spacing:-.035em}body .labScreen .tc-rail button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{padding-block:5px;min-height:50px}}
+/* Home: your own file is one press away */
+.hero .heroUpload{display:inline-flex;align-items:center;gap:8px;min-height:44px}.heroUpload svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero .heroCopy button.heroOpen.heroOpen.heroOpen{min-height:44px;background:transparent;color:var(--tb-onbar);border:1px solid color-mix(in srgb,var(--tb-onbar) 45%,transparent)}
+.labFile{margin:0 0 2px;font-weight:650;overflow-wrap:anywhere}.labUses{flex-wrap:wrap;justify-content:flex-start}.labUses button{flex:1 1 150px}
+@media(min-width:741px){.hero .heroCopy .heroUpload{margin-right:8px}.hero .heroCopy button{vertical-align:middle;margin-top:0;margin-bottom:0}}
+@media(max-width:740px){.hero .heroCopy .tc-view{flex:1 0 100%}.hero .heroCopy{gap:8px!important}.hero .heroCopy button{flex:1 1 0;align-self:stretch;justify-content:center;margin:0}}
+@media(max-width:360px){.hero .heroCopy .heroUpload{gap:6px;padding-inline:6px;white-space:nowrap}}
+/* Few controls share the height of the chart: each row and what is in it grows, so none is a small thing in a large space. */
+.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))){--k:14px}
+@media(min-width:741px){.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))){--k:18px}}
+.tc-sets:not(:has(>:nth-child(5))) .tc-range{height:var(--k,12px)}.tc-sets:not(:has(>:nth-child(5))) .tc-line{inset:calc((var(--k,12px) - 3px)/2) 0 auto;height:3px}
+.tc-sets:not(:has(>:nth-child(5))) .tc-range .tc-knob{width:calc(100% - var(--k,10px));height:var(--k,10px)}.tc-sets:not(:has(>:nth-child(5))) .tc-range .tc-knob::after{width:var(--k,10px);height:var(--k,10px)}
+.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab{gap:clamp(8px,1.5vh,18px)}
+.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.15rem;font-weight:640;color:var(--tb-ink)}@media(max-width:400px){.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.03rem;letter-spacing:-.02em}}.simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-pip{height:9px;border-radius:5px}
+@media(min-width:741px) and (min-height:481px){.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5)))>button.tc-tab.tc-tab.tc-tab.tc-tab{gap:clamp(8px,1.5vh,16px);padding-inline:12px}
+ .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-name{font-size:.98rem}.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:.95rem}.tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) .tc-pip{height:10px;max-width:none;border-radius:5px}
+ .simScreen .tc-rail:not(.tc-tight) .tc-sets:not(:has(>:nth-child(5))) small{font-size:1.5rem;letter-spacing:-.02em}}
+/* The equation fills its panel: the matrices on one line, their number below them. */
+@media(min-width:1000px) and (min-height:640px){
+ .tb-precision-active #tb-native #shape .eq:not([hidden]){--s:min(11.5dvh,6.9vw,12.5vw - 63px,116px);min-height:max(var(--tc-pair,0px),min(100dvh - 420px,640px));gap:min(3.4dvh,36px) min(1.5vw,24px)}
+ .tb-precision-active #shape .mat .cells{grid-template-columns:repeat(2,var(--s))!important;font-size:calc(var(--s)*.25)!important;gap:3px}.tb-precision-active #shape .mat .cells i{height:var(--s)!important}
+ #shape .eq .op{font-size:28px}#shape .mat small .f{font-size:21px}
+ .tb-precision-active #shape .eq .read{flex-basis:100%;justify-items:center;margin:0}.tb-precision-active #shape .eq .read>*{justify-self:center!important}.tb-precision-active #shape .eq .read small{font-size:1rem}.tb-precision-active #shape .eq .read :is(.big,.tc-reel){font-size:clamp(3rem,8.4dvh,5rem)}
+}
+/* A narrow screen shows a typed equation whole: its name sits inside the box, above the text. */
+@media(max-width:400px),(max-height:480px) and (max-width:900px){
+ .labPanel .simField{position:relative;display:block;margin:0}.labPanel .simField span{position:absolute;left:10px;top:5px;font-size:11.5px;line-height:1;pointer-events:none}.labPanel .simField input{box-sizing:border-box;width:100%;min-height:48px;padding:18px 7px 4px;font-size:16px;letter-spacing:-.095em}
+}
+@media(max-width:340px){.labPanel .simField input{padding-inline:5px;letter-spacing:-.115em}}
+/* Room for pasted data grows with the data. */
+.labDialog textarea{display:block;height:auto;field-sizing:content;min-height:112px;max-height:min(300px,38dvh)}
+.labDialog :is(.labFound,.labErr):empty{margin:0;min-height:0}
+.drawAhead{position:fixed!important;left:-4000px;top:0;width:min(1180px,100vw);visibility:hidden;pointer-events:none;contain:strict;height:400px}
+
+/* Formulas in the Library */
+.galSides{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:420px;margin:12px 0 0!important}.galSides.galSides button{padding:10px 14px!important;font:640 1rem/1.2 var(--tb-font)!important}
+.formulaCard .simPic{display:grid!important;place-items:center;color:var(--tb-ink)}
+/* STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, cut down to the signs used here. SIL Open Font License 1.1, https://scripts.sil.org/OFL */
+/* Inter is part of the page, so that everyone sees the widths it was laid out with. */
+@font-face{font-family:Inter;font-weight:400 800;src:url(INTER) format("woff2");font-display:block}
+@font-face{font-family:"Traceboard Mono";font-weight:400 700;src:url(TRACEBOARD-MONO) format("woff2");font-display:block}
+@font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-MATH) format("woff2");font-display:block;font-style:normal}
+@font-face{font-family:"Traceboard Math";src:url(TRACEBOARD-ITALIC) format("woff2");font-display:block;font-style:italic}
+math.formula{font:400 1rem/1.2 "Traceboard Math","STIX Two Math","Cambria Math",Cambria,Georgia,serif;white-space:nowrap;font-synthesis:none}math.formula *{font-size:inherit}math.formula :is(msup,msub,msubsup)>:not(:first-child){font-size:max(.72em,10px)}math.formula mtd{padding:.12em 0;text-align:left}
+body button.simCard.simCard.simCard{align-items:stretch!important}
+.homeTools{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.homeTools{grid-template-columns:repeat(2,minmax(0,1fr))}.homeTool[data-tool=formula]{grid-column:1/-1}}
+@media(max-width:359px){.simGrid:has(.formulaCard){grid-template-columns:minmax(0,1fr)}}
+/* Formula: the line being simulated is the way into the recipe */
+.formulaRow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:6px 0 2px;padding:6px 12px;border:1px solid var(--tb-edge);border-radius:10px;background:transparent;color:var(--tb-ink);font:600 1rem/1.35 var(--tb-font);text-align:left;cursor:pointer}.formulaRow:hover{background:var(--tb-mist)}.formulaRow svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}.formulaText{flex:1;min-width:0;overflow-wrap:anywhere;overflow:hidden}.formulaText math{display:block math;width:max-content}
+.formulaTop{display:flex;gap:8px}.formulaKeys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.formulaKeys button{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid var(--tb-line);border-radius:10px;background:transparent;color:var(--tb-ink);font:600 .95rem/1 var(--tb-font);cursor:pointer}.labDialog.formulaDialog textarea{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-height:480px){.labDialog.formulaDialog textarea{min-height:0;height:104px;max-height:104px;field-sizing:fixed}.formulaRow svg{display:none}}.formulaDialog .labErr,.formulaDialog .labFound{margin:10px 0;min-height:1.4em}
+.figActions>.undoLast{animation:undoIn .7s cubic-bezier(.22,.8,.3,1)}.figActions>.undoLast.first{order:-1}@keyframes undoIn{from{opacity:0;transform:translateX(10px)}}
+@media(max-width:400px) and (max-height:840px) and (orientation:portrait){.labScreen:not(.simScreen) .figurehead h1{max-width:calc(100vw - 182px)}.simScreen .figurehead h1{max-width:calc(100vw - 229px)}}
+@media(max-width:400px) and (orientation:portrait){.simScreen .figActions>:first-child:not(.undoLast){display:none!important}}
+@media(max-width:345px){#tb-batch-open{display:none!important}}
+@media(max-width:450px) and (orientation:portrait){.figurehead #tb-mode#tb-mode{gap:0;padding:0}.tb-precision-active .figurehead #tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode button{width:44px;min-width:44px;padding:0!important;gap:0;font-size:0!important}#tb-mode .tb-icon svg{width:19px;height:19px}}
+/* Room for the words, though not for their pictures too, and still for Undo. */
+@media(min-width:410px) and (max-width:450px) and (orientation:portrait){.tb-precision-active .figurehead #tb-mode#tb-mode#tb-mode button,.figurehead #tb-mode#tb-mode#tb-mode button{width:auto;min-width:44px;padding:0 8px!important;font-size:.9rem!important}#tb-mode#tb-mode .tb-icon{display:none}}
+@media(prefers-reduced-motion:reduce){.figActions>.undoLast{animation:none}}
+/* A library formula's limit and source, one line under it in the same frame */
+.formulaBox{margin:6px 0 2px;border:1px solid var(--tb-edge);border-radius:10px;overflow:hidden}.formulaBox .formulaRow{margin:0;border:0;border-radius:0}.formulaNote{position:relative;display:flex;align-items:center;gap:12px;height:28px;padding:0 12px 4px;font:500 13px/24px var(--tb-font);color:var(--tb-quiet)}.formulaNote[hidden]{display:none}.formulaWords{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.formulaSource{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;color:inherit;text-decoration:underline;text-underline-offset:3px}.formulaNote svg,.formulaSource svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.formulaNote .formulaSource::before,.formulaMore::before{content:"";position:absolute;inset:-16px -12px -4px}.formulaSource.short{font-size:0;gap:0}.formulaMore{position:relative;display:inline-flex;align-items:center;gap:6px;height:24px;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+:is(.formulaSource,.formulaMore):hover{color:var(--tb-ink)}.formulaNote :focus-visible{outline-offset:-1px}.formulaLimit p{margin:0 0 8px;color:var(--tb-ink);font-size:1rem}.formulaLimit .formulaSource{min-height:44px;color:var(--tb-ink);flex-shrink:1;overflow-wrap:anywhere}
+/* A short upright phone keeps its height for the chart: the line becomes one icon where the pencil was, and the whole formula still opens the editor */
+@media(max-height:640px) and (orientation:portrait){.formulaBox:has(.formulaNote:not([hidden])){display:flex}.formulaNote{flex:none;width:40px;height:auto;padding:0;justify-content:center}.formulaNote :is(.formulaSource,.formulaMore){font-size:0;gap:0;width:40px;align-self:stretch;height:auto;justify-content:center}.formulaNote :is(.formulaSource,.formulaMore)::before{inset:0 0 0 -4px}.formulaNote svg{width:20px;height:20px}.formulaWords{display:block;flex:0 0 0}.formulaWords:empty{display:none}.formulaBox:has(.formulaNote:not([hidden])) .formulaRow{flex:1;width:auto;min-width:0;padding-right:0}.formulaBox:has(.formulaNote:not([hidden])) .formulaRow svg{display:none}}
+.labTouch.nudge,.labTouch.nudge~.labUnit/* the unit goes along, so the two never meet */{animation:numberNudge 2.6s cubic-bezier(.45,.05,.3,1)}@keyframes numberNudge{0%,100%{transform:none}28%{transform:translateX(9px)}58%{transform:translateX(-5px)}80%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.labTouch.nudge,.labTouch.nudge~.labUnit{animation:none}}
+/* A number that only reports, on Batch and one study's result, is set lighter than one that can be moved. */
+.batchPanel .labBig.labBig,#tb-native #oneStudy .read .big.big{font-weight:480;color:var(--tb-muted,var(--tb-ink))}
+/* On its side a phone gives a formula enough width to stay in proper type on one line */
+@media(max-height:480px) and (orientation:landscape){.deskScreen .labPanel.labPanel:has(>.labPlot):has(>.formulaBox){grid-template-columns:clamp(180px,40%,230px) minmax(0,1fr)}}
+
+/* the drawn signs of chart types: as wide and as high on the line as a sign of the text */
+.tb-sign{display:inline-block;width:1em;height:1em;margin-right:.2em;vertical-align:-.13em}.tb-sign svg{display:block;width:100%;height:100%}#tb-expand .tb-sign{width:18px;height:18px;margin:0;vertical-align:middle}
+/* the signs between the matrices take the room they had before the built-in maths font, so nothing beside them moves */
+.eq .op.op{margin-inline:-.0925em;line-height:1.17}
+/* two lists share the room of three on a narrow screen */
+@media(max-width:740px){.labCols:not(:has(>:nth-child(3):not([hidden]))){grid-template-columns:repeat(2,minmax(0,1fr))}}

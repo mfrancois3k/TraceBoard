@@ -1,0 +1,58 @@
+
+/* Assistant: beside the chart on a wide screen, a sheet from below elsewhere. Its words live here and nowhere else on the page. */
+.askSide{align-self:stretch;position:relative;min-width:0;border:1px solid var(--tb-line);border-radius:var(--tb-radius);background:var(--tb-surface);overflow:hidden}
+/* The panel takes its room from the chart little by little, and gives it back the same way; its own words keep their width meanwhile. */
+@property --ask{syntax:'<length>';inherits:true;initial-value:0px}
+.workgrid.workgrid.hasAsk{--ask:clamp(350px,29vw,440px);--askW:clamp(350px,29vw,440px);grid-template-columns:minmax(0,1fr) var(--ask);gap:min(14px,var(--ask));transition:--ask .6s cubic-bezier(.45,.05,.25,1)}.workgrid.workgrid.hasAsk.askGoing{--ask:0px;transition-duration:.34s}@starting-style{.workgrid.workgrid.hasAsk{--ask:0px}}.askSide .askBody{position:absolute;inset:0 auto 0 0;width:calc(var(--askW,100%) - 2px)}.askSide.askStay{align-self:start;position:sticky;top:72px}
+.askBody{display:flex;flex-direction:column;min-height:0;color:var(--tb-ink);font:400 .98rem/1.5 var(--tb-font)}
+.askTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px}.askTop h2{margin:0;font-family:var(--tb-font);font-weight:720;letter-spacing:-.02em;font-size:1.15rem;outline-offset:4px}.askTools{display:flex;gap:8px}.askBody button{min-height:44px}
+.askFlow{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:2px 16px 14px;outline:none}.askFlow p{margin:0 0 9px;overflow-wrap:anywhere}
+.askSum{padding:0 0 12px;border-bottom:1px solid var(--tb-line)}.askNote{color:var(--tb-quiet);font-size:.86rem;line-height:1.4;padding:12px 0 2px}
+.askMe{width:fit-content;max-width:88%;margin:14px 0 10px auto;padding:9px 13px;border-radius:14px 14px 4px 14px;background:var(--tb-mist);white-space:pre-wrap;overflow-wrap:anywhere;scroll-margin-top:6px}
+.askClaude ul{margin:0 0 9px;padding-left:20px}.askClaude li{margin:0 0 5px;overflow-wrap:anywhere}.askClaude small{display:block;color:var(--tb-quiet);font-size:.84rem;margin:2px 0 8px}
+.askMath{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:4px 0 11px;padding:9px 12px;border-radius:10px;background:var(--tb-mist);max-width:100%;box-sizing:border-box;overflow:auto hidden}.askMath math{font-size:1.12em}.askMath small{flex:1 0 100%;margin:3px 0 0}.askRaw{font:500 .92rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;display:block}
+.askOdd{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--tb-accent)}.askMath .askWrong{color:var(--tb-ink);font-weight:650}
+.askOpen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:6px 0 10px;padding:8px 8px 8px 12px;border:1px solid var(--tb-line);border-radius:12px}.askOpen span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;font-weight:600}
+.askWait{display:flex;align-items:center;gap:10px;color:var(--tb-quiet)}.askWait i{width:9px;height:9px;border-radius:50%;background:var(--tb-accent);animation:askPulse 1.8s ease-in-out infinite}@keyframes askPulse{50%{opacity:.25;transform:scale(.7)}}
+.askBody .askFoot.askFoot{display:block;min-width:0;padding:8px 16px 14px;border-top:1px solid var(--tb-line);margin:0}.askBody .askFoot.askFoot[hidden],.askNote[hidden],.askLog[hidden],.askTools [hidden]{display:none!important}
+.askStarts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px;padding:3px 0}.askStarts button[hidden]{display:none}.askStarts button{flex:0 1 auto;padding:8px 13px;border:1px solid var(--tb-line);border-radius:99px;background:transparent;color:var(--tb-ink);font:600 .88rem/1.2 var(--tb-font);cursor:pointer}.askStarts button[aria-pressed=true]{background:var(--tb-accent)!important;color:var(--tb-onaccent)!important;border-color:var(--tb-accent)!important}.askStarts button:disabled{opacity:.5}
+.askRow{display:flex;align-items:flex-end;gap:8px}.askRow textarea{flex:1;min-width:0;box-sizing:border-box;min-height:44px;max-height:150px;resize:none;padding:10px 12px;border:1px solid var(--tb-edge,var(--tb-line));border-radius:12px;background:transparent;color:var(--tb-ink);font:400 16px/1.4 var(--tb-font);overflow:hidden auto}.askRow button{min-width:64px}
+.askVoice{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.askSheet.sheet.modal{box-sizing:border-box;position:fixed;inset:auto 0 var(--b,0px) 0;margin:0 auto;padding:0;width:min(100vw,720px);max-width:none;height:var(--tall,calc(var(--h,100dvh) - 8px));max-height:none;border-radius:18px 18px 0 0;overflow:hidden}.askSheet .askBody{height:100%}.askSheet .askBody .askFoot.askFoot{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+/* Half of a phone, so that the curve stays in view; the handle takes it to full height and back, by a tap or a pull. */
+.tb-head{transition:translate .4s var(--tc-out,ease-out)}html.askUp .tb-head{translate:0 -101%}html.askLow .deskScreen.deskScreen :is(.labPanel>.labPlot,.histSeat){margin-block:8px 0}
+/* the sheet says this line too */@media(max-height:600px){html.askLow .labPanel>.labSub{display:none}}
+.askSheet::backdrop{background:#0006;transition:background-color .4s ease}.askSheet.askHalf{box-shadow:0 -14px 44px #0b1a1433}.askSheet.askHalf::backdrop{background:#0000}
+.askGrip.askGrip{display:none;flex:1;min-width:44px;height:44px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;cursor:grab}.askSheet .askGrip.askGrip:not([hidden]){display:block}.askGrip::before{content:'';position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--tb-quiet);opacity:.55}.askSheet .askTop{position:relative;touch-action:none;padding-top:18px}
+@media(prefers-reduced-motion:no-preference){.askSide{animation:askIn .6s var(--tc-out,ease-out)}.askSheet{animation:askUp .55s var(--tc-out,ease-out)}.askSheet:not(.askPull){transition:height .42s var(--tc-out,ease-out)}@keyframes askIn{from{opacity:0;transform:translateX(26px)}}@keyframes askUp{from{opacity:0;transform:translateY(60px)}}}
+@media(prefers-reduced-motion:reduce){.workgrid.workgrid.hasAsk{transition:none}}
+@media(prefers-reduced-motion:reduce){.askWait i{animation:none}}
+@media(max-width:360px){.askTop,.askBody .askFoot.askFoot{padding-inline:12px}.askFlow{padding-inline:12px}}
+@media(max-height:480px){.askTop,.askSheet .askTop{padding:6px 14px 4px}.askSheet .askGrip.askGrip:not([hidden]){display:none}.askBody .askFoot.askFoot{padding:6px 14px 8px;display:flex;gap:10px;align-items:flex-end}.askStarts{flex:1 1 55%;min-width:0;margin:0;padding:0}.askRow{flex:1 1 45%;min-width:0}}
+@media(max-height:360px) and (max-width:600px){.askStarts{display:none}.askRow{flex:1}}
+/* writing here does not move the page */
+html:has(.askSide :focus){scroll-padding:0}
+/* with less room for the title, the tools show their pictures */
+@media(min-width:1021px) and (max-width:1360px){.hasAsk .figActions .tc-icon:not([hidden]){width:48px;min-height:44px;padding:0!important;display:grid;place-items:center}.hasAsk .figActions .tc-icon svg{display:block}.hasAsk .figActions .tc-icon span{display:none}}
+/* The button: a round of the dock's own making, on its line at the right edge, or the last thing in it. It steps aside with the dock. */
+.askDot.askDot{display:grid;place-items:center;box-sizing:border-box;padding:0!important;border-radius:999px!important;color:var(--tb-ink);cursor:pointer}.askDot svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.askDot path+path{stroke-width:2.5}
+body>.askDot.askDot{position:fixed;z-index:6;right:max(8px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:54px;height:54px;min-height:54px;margin:0;background:var(--tb-surface);border:1px solid var(--tb-line);box-shadow:0 8px 24px #12271d26;transition:translate .45s var(--tc-out),background-color .3s ease,color .3s ease}
+body .askDot.askDot[aria-expanded=true]{background:var(--tb-accent)!important;color:var(--tb-onaccent)!important}.dock.tc-away:not(:focus-within)~.askDot:not(:focus-visible,[aria-expanded=true]){translate:0 calc(100% + 30px)}
+@media(min-width:741px){body>.askDot.askDot{right:max(18px,env(safe-area-inset-right))}}
+@media(max-width:340px){.dock:has(.askDot) button{min-width:52px}}
+@media(max-height:480px) and (orientation:landscape){.tb-head .tb-search{margin-left:290px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:740px){.tb-head .tb-search{margin-left:0}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:620px){.dock.dock{gap:0}.dock.dock button{min-width:44px;padding-inline:4px!important}}
+/* On Home and in the Library it is a card above its button; with no Claude to talk to, no higher than its few lines on a phone either. */
+.askSide.askFloat{position:fixed;z-index:7;right:18px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);width:min(400px,calc(100vw - 36px));box-shadow:0 18px 50px #12271d33}.askSide.askFloat .askBody{position:static;width:auto;max-height:calc(100vh - 170px)}
+.askSheet.sheet.modal.askBare{inset:auto 0 0;height:auto;max-height:calc(var(--h,100dvh) - 8px)}.askBare .askBody{height:auto;max-height:inherit}.askBare .askSum{border:0}.askLead{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.askLead[hidden]{display:none}.askLead button{text-align:left}
+/* A narrower chart beside the panel keeps its height: the tabs stay on one line and a long name takes no more than the tools do. */
+@media(min-width:1021px){.hasAsk .figure>.shorts.shorts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hasAsk .figure>.shorts.shorts button{flex:none}:is(#_,.hasAsk) .figure .figurehead :is(h1,h2){font-size:1.25rem;line-height:1.1}}
+.formulaFlight{position:fixed;left:0;top:0;z-index:60;pointer-events:none;transform-origin:0 0;white-space:nowrap}.formulaText.landing{opacity:0}
+
+/* A long name beside the tools of a short phone: smaller, so that the controls end above the dock. (#_ only outweighs the rules it follows.) */
+@media(max-width:374px) and (max-height:660px) and (orientation:portrait){:is(#_,.simScreen) .figure>.figurehead h1{font-size:.8rem!important;line-height:1.06}}
+/* beside the open panel the matrix equation keeps to one row, or to two small ones, with its answer above the dock */
+@media(min-width:1021px){.tb-precision-active .hasAsk #tb-native #shape .eq:not([hidden]){--s:min(11.5dvh,max(44px,(100vw - clamp(350px,29vw,440px) - 14px)*.125 - 69px),116px)}}
+/* on a very short phone the half sheet saves room around its title and its field, so the answer keeps its lines */
+@media(max-height:600px) and (max-width:740px){.askSheet.askHalf .askTop{padding:14px 12px 2px}.askSheet.askHalf .askBody .askFoot.askFoot{padding-block:4px 6px}.askSheet.askHalf .askStarts{margin-bottom:4px}}

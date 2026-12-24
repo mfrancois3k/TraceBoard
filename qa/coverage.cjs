@@ -1,0 +1,5 @@
+// How often the bootstrap interval in the library really catches the truth, using the page's own code on fresh samples.
+// node qa/coverage.cjs 4000 gives the table kept in src/sims.js (def 'bootstrap', `real`).
+const {chromium}=require('playwright');const R=+process.argv[2]||1000,SIZES=(process.argv[3]||'5,6,7,8,9,10,11,12,15,20,21,30,50,80').split(',').map(Number),STATS=(process.argv[4]||'mean,median').split(',');
+(async()=>{const br=await chromium.launch(),p=await br.newPage();await p.goto(process.env.NEW||'http://127.0.0.1:8792/');
+for(const stat of STATS)for(const n of SIZES)console.log(stat,n,await p.evaluate(([stat,n,R])=>{const d=TraceSims.LIB.find(q=>q.id==='bootstrap'),truth=stat==='median'?Math.E:(()=>{let m=0;for(let i=0;i<4e5;i++){const z=-8+(i+.5)/25000;m+=clamp(Math.exp(1+.55*z),.2,11.5)*bell(z)/25000}return m})();const s={p:{n,stat},rng:E.makeRng(n*7+(stat==='mean')),mini:true};let hit=0;for(let r=0;r<R;r++){d.init(s);while(s.res.length<1000)d.step(s);const[a,b]=d.ends(s);if(a<=truth&&truth<=b)hit++}return(hit/R).toFixed(3)},[stat,n,R]));await br.close()})();
