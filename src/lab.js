@@ -230,7 +230,8 @@ for g in range(1, G):
     elif both or min(len(a), len(b)) < 2: print(names[g], "-", names[0], "not given:", "only 1 area holds both groups" if both else "a group is in only 1 area"); continue
     else: t = stats.ttest_ind(list(b.values()), list(a.values()), equal_var=False); se = math.sqrt(sum(np.var(list(x.values()), ddof=1) / len(x) for x in (a, b)))
     ci = t.confidence_interval(); middle = (ci.low + ci.high) / 2
-    print(names[g], "-", names[0], *(round(float(x), max(0, 1 - math.floor(math.log10(se)))) for x in (middle, ci.low, ci.high)), "p", float(f"{t.pvalue:.3g}"), "from", len(both) or len(a) + len(b), "areas")`}
+    k = max(0, 1 - math.floor(math.log10(se)))  # decimals: two digits of the standard error
+    print(names[g], "-", names[0], *(f"{x:.{k}f}" if k < 7 else f"{round(float(x), k):g}" for x in (middle, ci.low, ci.high)), "p", float(f"{t.pvalue:.3g}"), "from", len(both) or len(a) + len(b), "areas")`}
 `; }
 function recordsR(d, blanks) { const ai = new Map(d.areas.map((a, i) => [a, i + 1])), gi = new Map(d.groups.map((g, i) => [g, i + 1])); return `# area number, group number, value. Groups: ${d.groups.map((g, i) => i + 1 + ' ' + g.replace(/[\r\n]/g, ' ')).join(', ')}
 d <- read.csv(header = FALSE, col.names = c("area", "group", "value"), text = "
@@ -270,7 +271,8 @@ for (g in 2:G) {
   a <- average[, 1]; b <- average[, g]; both <- !is.na(a) & !is.na(b)
   if (sum(both) == 1 || min(sum(!is.na(a)), sum(!is.na(b))) < 2) { cat(names[g], "-", names[1], "not given:", if (any(both)) "only 1 area holds both groups" else "a group is in only 1 area", "\\n"); next }
   t <- if (any(both)) t.test(b[both], a[both], paired = TRUE) else t.test(b[!is.na(b)], a[!is.na(a)])
-  cat(names[g], "-", names[1], round(c(mean(t$conf.int), t$conf.int), max(0, 1 - floor(log10(t$stderr)))), "p", signif(t$p.value, 3), "from", if (any(both)) sum(both) else sum(!is.na(a)) + sum(!is.na(b)), "areas\\n")
+  k <- max(0, 1 - floor(log10(t$stderr))); x <- c(mean(t$conf.int), t$conf.int)  # k decimals: two digits of the standard error
+  cat(names[g], "-", names[1], if (k < 7) formatC(x, k, format = "f") else round(x, k), "p", signif(t$p.value, 3), "from", if (any(both)) sum(both) else sum(!is.na(a)) + sum(!is.na(b)), "areas\\n")
 }`}
 `; }
 /* k decimals of a number too small to write out: 3.16 × 10⁻⁷ */
