@@ -413,7 +413,7 @@ size = -1 / (2 * energy)  # half the long axis
 print(f"{show(eccentricity, 2)} eccentricity")
 print(f"one lap takes {show(size**1.5, 2)} years, from {show(size * (1 - eccentricity), 2)} to {show(size * (1 + eccentricity), 2)} AU")
 `,
-  equation(s, p) { const x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c });
+  equation(s, p) { const x = clamp(s.x, -p.z, p.z), y = s.F({ x, a: p.a, b: p.b, c: p.c }), g = s.d.slope(x, s);
     return `import warnings
 
 import numpy as np
@@ -428,8 +428,12 @@ def f(x):
 
 x = np.float64(${x})  # the point marked on the chart
 print(${digits('f(x)', y, s.d.keen(s, y))}, f"at x = {show(x, 2)}")
-print(${/slope undefined/i.test(s.answer()[2]) ? '"slope undefined: there is a corner or a break here"' : 'f"slope {sig((f(x + 1e-4) - f(x - 1e-4)) / 2e-4, 3)}"'})
-print(${/here undefined/.test(s.answer()[2]) ? '"area from 0 to here undefined: the curve breaks or runs to infinity on the way"' : 'f"area from 0 to here {sig(quad(f, 0, x)[0], 3)}"'})
+${g !== g ? 'print("slope undefined: there is a corner or a break here")' : `h = ${s.step || 1}  # the step that suits this curve here
+near, nearer = ((f(x + d) - f(x - d)) / ((x + d) - (x - d)) for d in (h, h / 2))
+slope = ${g ? '(4 * nearer - near) / 3' : '0.0  # nothing left but rounding'}
+print("slope", ${digits('slope', g, 3)})`}
+${/here undefined/.test(s.answer()[2]) ? 'print("area from 0 to here undefined: the curve breaks or runs to infinity on the way")' : `area = quad(f, 0, x, epsabs=0, epsrel=1e-10, limit=500)[0]
+print("area from 0 to here", ${digits('area', s.d.area(x, s), 3)})`}
 `; },
   model(s, p) {
     const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
