@@ -39,7 +39,7 @@ body .simScreen .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc
  #tb-native #oneStudy>.cells{grid-column:1/-1;margin:0!important}#tb-native #oneStudy>.read{margin:8px 0 0!important;align-self:start;max-width:84px}#tb-native #oneStudy>:last-child{margin:8px 0 0!important;gap:8px!important}#oneStudy>:last-child small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#oneStudy>:last-child>div{flex:1;min-width:0}#oneStudy>:last-child canvas{width:100%!important;max-width:58px;height:auto!important;aspect-ratio:1}#oneStudy>:last-child small{font-size:12px!important;line-height:1.2!important;margin-top:2px!important}
 }
 /* The test and its level stand in the methods text and in their own controls: here the curve has the room. */
-@media(max-width:400px) and (max-height:700px){.labSub .labTest{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:400px) and (max-height:700px),(max-width:740px) and (max-height:600px){.labSub .labTest{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:740px) and (max-height:600px){
  .tb-precision-active :is(#big8,#soFar,#oneStudy) .cells.cells i{height:22px!important}#oneArea>.touch.touch i{height:22px!important}
  .tb-precision-active :is(#big8,#oneStudy) .cells.cells i{height:20px!important}
