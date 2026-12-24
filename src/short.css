@@ -103,3 +103,5 @@ body .simScreen .tc-rail.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc
  .simScreen .figure:has(.figActions>:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden])~:not([hidden]))>.labTabs{--acts:min(272px,250px + max(0px,100vw - 740px))}
  .tb-precision-active .figure:has(#tb-export:not([hidden])):has(.figActions>:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump)~:not([hidden],#tb-controls-jump))>#tb-shortcuts{--acts:374px}
 }
+/* room for seven signs such as 200,000 beside a slider of 20 px */
+@media(max-width:400px){.simScreen .tc-rail.tc-tight.tc-tight.tc-tight.tc-tight .tc-tab small{letter-spacing:-.045em}body .simScreen .tc-rail.tc-tight.tc-tight.tc-tight button.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab.tc-tab{column-gap:3px!important}}
