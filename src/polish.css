@@ -452,3 +452,6 @@ body button.simCard.simCard.simCard{align-items:stretch!important}
 .batchPanel .labBig.labBig,#tb-native #oneStudy .read .big.big{font-weight:480;color:var(--tb-muted,var(--tb-ink))}
 /* On its side a phone gives a formula enough width to stay in proper type on one line */
 @media(max-height:480px) and (orientation:landscape){.deskScreen .labPanel.labPanel:has(>.labPlot):has(>.formulaBox){grid-template-columns:clamp(180px,40%,230px) minmax(0,1fr)}}
+
+/* the drawn signs of chart types: as wide and as high on the line as a sign of the text */
+.tb-sign{display:inline-block;width:1em;height:1em;margin-right:.2em;vertical-align:-.13em}.tb-sign svg{display:block;width:100%;height:100%}#tb-expand .tb-sign{width:20px;height:20px;margin:0;vertical-align:middle}

@@ -396,6 +396,11 @@ sub("document.addEventListener('tb-theme', () => { readTheme(); redraw++; });","
 sub('g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;','g.font = `${weight} ${size}px Inter, system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base; if (!TraceFont.done) return;')
 sub('--ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif','--ui: Inter, system-ui, -apple-system, sans-serif')
 sub("'650 13px system-ui'","'650 13px Inter, system-ui'");sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
+# --- the signs of the chart types and of Expand are drawn like the dock's icons, so they look the same for everyone
+sub("const icons={Matrix:'▦',Curve:'⌁',Scatter:'⠿',Intervals:'≡',Bars:'▥',Arrows:'↗'};","const icons={Matrix:'<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 9.4h16M4 14.6h16M9.4 4v16M14.6 4v16\"/>',Curve:'<path d=\"M3 18c5 0 5-12 9-12s4 12 9 12\"/>',Scatter:'<path stroke-width=\"3.6\" d=\"M7 6h.01M16 5h.01M11.500 11h.01M19 12h.01M5 15h.01M14 19h.01\"/>',Intervals:'<path d=\"M4 6h11M8 12h12M5 18h9\"/>',Bars:'<path stroke-width=\"3\" d=\"M5 19v-6M12 19V5M19 19v-9\"/>',Arrows:'<path d=\"M6 18 18 6M9 6h9v9\"/>'},signOf=d=>{const n=document.createElement('span');n.className='tb-sign';n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox=\"0 0 24 24\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">'+d+'</svg>';return n};")
+sub("const b=button((icons[g.type]||'')+' '+g.title,e=>","const b=button(g.title,e=>")
+sub("b.dataset.figure=g.key;","b.prepend(signOf(icons[g.type]));b.dataset.figure=g.key;")
+sub('title="Expand figure">⛶</button>','title="Expand figure"></button>');sub("q('#tb-chart').prepend(icon('chart'));","q('#tb-chart').prepend(icon('chart'));q('#tb-expand').append(signOf('<path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/>'));")
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
