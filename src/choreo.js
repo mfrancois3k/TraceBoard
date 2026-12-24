@@ -30,7 +30,8 @@ function reveal(els){
   const heads=v.filter(e=>/^H[1-3]$/.test(e.tagName)),rest=v.filter(e=>!heads.includes(e));
   heads.forEach(h=>type(gs.timeline({scrollTrigger:{trigger:h.parentNode,start:'clamp(top 92%)',toggleActions:'play none none reverse'}}),h));
   if(rest.length){gs.set(rest,{opacity:0,y:30});S.batch(rest,{start:'clamp(top 95%)',interval:.06,
-   onEnter:b=>ctx.add(()=>gs.to(b,{opacity:1,y:0,duration:.85,stagger:.08,ease:OUT,overwrite:true})),
+   /* After a jump the batch holds every row that was passed: those are simply there, and the delay counts from the first one in view. */
+   onEnter:b=>ctx.add(()=>{const past=b.filter(e=>e.getBoundingClientRect().bottom<0),seen=b.filter(e=>!past.includes(e));if(past.length)gs.set(past,{opacity:1,y:0,overwrite:true});if(seen.length)gs.to(seen,{opacity:1,y:0,duration:.85,stagger:{each:Math.min(.08,.4/seen.length)},ease:OUT,overwrite:true})}),
    onLeaveBack:b=>ctx.add(()=>gs.to(b,{opacity:0,y:30,duration:.35,stagger:.04,ease:'power2.out',overwrite:true}))})}
  });
 }
@@ -87,7 +88,7 @@ function workspace({kind='route',order=[],view,key,kindOf,figureEl,desk,nodes=fa
 /* Pattern: bars grow from their baseline. */
 function bars(host){const r=all('.histbar',host).filter(shown);if(r.length)run('bars',tl=>r.forEach((b,i)=>{const y=+b.getAttribute('y'),h=+b.getAttribute('height');tl.fromTo(b,{attr:{y:y+h,height:0}},{attr:{y,height:h},duration:.95,ease:OUT},.1+i*.05)}))}
 /* Pattern: animated list. */
-function list(key,els){run(key,tl=>rise(tl,els.slice(0,12),0,{y:20,d:.6,s:.05}))}
+function list(key,els){run(key,tl=>rise(tl,near(els).filter(e=>e.getBoundingClientRect().bottom>0).slice(0,12),0,{y:20,d:.6,s:.05}))}
 function preview(el,dir=1){run('preview-card',tl=>{type(tl,q('h2',el),0);rise(tl,all('p,button',el),.12,{y:14,s:.05});const f=q('.gallery-image-frame',el);if(f)tl.fromTo(f,{clipPath:'inset(0% 0% 100% 0% round 10px)'},{clipPath:'inset(0% 0% 0% 0% round 10px)',duration:1,ease:DRAW},.15)})}
 function slide(copy,img,dir,old){
  const ok=run('home',tl=>{if(old)tl.fromTo(old,{xPercent:0,opacity:1},{xPercent:-12*dir,opacity:0,duration:.6,ease:'power2.out'},0).call(()=>old.remove(),[],.62);type(tl,q('.tc-view',copy),0,{dir});rise(tl,q('button',copy),.1,{y:0,x:24*dir,d:.7});rise(tl,all('.tc-tile span',img),.35,{y:10*dir,d:.6,s:.06});
@@ -232,7 +233,10 @@ function links(graph){
  linkWatch?.disconnect();linkWatch=new ResizeObserver(draw);linkWatch.observe(graph);draw();
 }
 /* The dock steps aside while reading down and returns on the way up. */
-let lastY=0;addEventListener('scroll',()=>{const d=q('.dock'),y=scrollY;if(!d||Math.abs(y-lastY)<8)return;d.classList.toggle('tc-away',y>lastY&&y>120&&y<document.documentElement.scrollHeight-innerHeight-60);lastY=y},{passive:true});
+let lastY=0;
+/* Back at a place: the rows in view are there at once, those below still wait for the reader, and the jump is not reading down. */
+function arrive(host){lastY=scrollY;q('.dock')?.classList.remove('tc-away');if(host){stop('gallery','gallery-rows','reveal');reveal(all('.galleryRow',host))}}
+addEventListener('scroll',()=>{const d=q('.dock'),y=scrollY;if(!d||Math.abs(y-lastY)<8)return;d.classList.toggle('tc-away',y>lastY&&y>120&&y<document.documentElement.scrollHeight-innerHeight-60);lastY=y},{passive:true});
 const inks=()=>['#tb-mode','.dock','#tb-inspector-tabs','#tb-shortcuts'].forEach(s=>ink(q(s)));
 addEventListener('resize',()=>requestAnimationFrame(inks),{passive:true});
 /* Pattern: number reel. The true value stays in the page as text; the wheels only follow it. */
@@ -262,12 +266,27 @@ function panelIn(p,tab,sheet){
   tl.fromTo(parts(p),{opacity:0,y:14},{opacity:1,y:0,duration:.42,stagger:.035,ease:OUT},.1);
  });
 }
-function panelOut(p,tab,sheet,done){
- if(!allowed()){done();return}
- stop('panel');
- const end=()=>{gs.killTweensOf(p);done()};
- if(sheet)gs.to(p,{y:p.offsetHeight+20,duration:T.panelOut,ease:'power3.out',onComplete:end});
- else{const a=p.animate([{clipPath:'inset(0px 0px 0px 0px round 16px)',opacity:1},{clipPath:hole(p,tab),opacity:.35}],{duration:T.panelOut*1000,easing:'cubic-bezier(.3,.6,.2,1)',fill:'forwards'});a.onfinish=end;a.oncancel=end}
+/* Pattern: leaving. A dialog closes and hands the focus back at once; a still of it goes on without it: back into its tab, down past the edge it stands on, or a small step away.
+   Every dialog does this by itself when it closes. A panel that is no dialog calls TraceChoreo.part(panel) just before it goes. */
+const parted=new WeakSet();
+function part(d,{tab}={}){
+ if(!allowed()||!shown(d)||parted.has(d))return;parted.add(d);requestAnimationFrame(()=>parted.delete(d));
+ const b=d.getBoundingClientRect(),c=getComputedStyle(d),box=document.createElement('div'),veil=document.createElement('i'),g=document.createElement('div'),put=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],'important')};
+ box.className='tc-part';box.inert=true;box.setAttribute('aria-hidden','true');
+ g.className=d.className;g.style.cssText=d.style.cssText;g.append(...[...d.childNodes].map(n=>n.cloneNode(true)));
+ put(g,{position:'absolute',inset:'auto',left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px','min-width':0,'max-width':'none','max-height':'none',margin:0,'box-sizing':'border-box',overflow:'hidden',translate:'none',animation:'none',transition:'none',display:c.display,color:c.color,background:c.backgroundColor,border:c.border,'border-radius':c.borderRadius,padding:c.padding,'box-shadow':c.boxShadow});Object.assign(g.style,{transform:'none',clipPath:'none',opacity:1});
+ if(d.localName==='dialog')veil.style.background=getComputedStyle(d,'::backdrop').backgroundColor;
+ const from=all('*',d),to=all('*',g),moved=[];
+ from.forEach((e,i)=>{const t=to[i];t.removeAttribute('id');t.removeAttribute('name');t.removeAttribute('for');if(e.scrollTop||e.scrollLeft)moved.push([t,e]);if('value' in e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&e.type!=='file')t.value=e.value;
+  if(e.tagName==='CANVAS'&&e.width&&e.height){t.width=e.width;t.height=e.height;t.getContext('2d').drawImage(e,0,0)}});
+ box.append(veil,g);document.body.append(box);g.scrollTop=d.scrollTop;for(const [t,e] of moved){t.scrollTop=e.scrollTop;t.scrollLeft=e.scrollLeft}
+ const low=b.bottom>innerHeight-24&&b.width>innerWidth-40,ms=low||tab?T.panelOut*1000:180,o={duration:ms,easing:'cubic-bezier(.3,.6,.2,1)',fill:'forwards'};
+ const a=g.animate(low?[{transform:'none'},{transform:'translateY('+(innerHeight-b.top+20)+'px)'}]:tab?[{clipPath:'inset(0px 0px 0px 0px round 16px)',opacity:1},{clipPath:hole(d,tab),opacity:.35}]:[{transform:'none',opacity:1},{transform:'translateY(8px) scale(.985)',opacity:0}],o);
+ veil.animate([{opacity:1},{opacity:0}],o);a.onfinish=a.oncancel=()=>box.remove();setTimeout(()=>box.remove(),ms+400);
+}
+{const P=HTMLDialogElement.prototype,shut=P.close,show=P.showModal,heard=new WeakSet();
+ P.close=function(...v){if(this.open)try{part(this)}catch(e){console.warn(e)}return shut.apply(this,v)};
+ P.showModal=function(){if(!heard.has(this)){heard.add(this);this.addEventListener('cancel',e=>{if(e.target===this&&!e.defaultPrevented){e.preventDefault();this.close()}})}return show.call(this)};
 }
 function panelSwap(body,dir){run('panel',tl=>tl.fromTo([...body.children],{opacity:0,x:34*dir},{opacity:1,x:0,duration:T.swap,stagger:.03,ease:OUT},0))}
 function settle(p){if(!allowed()){p.style.transform='';return true}gs.to(p,{y:0,duration:.5,ease:'back.out(1.3)',clearProps:'transform'});return true}
@@ -311,5 +330,5 @@ function lab(host,dir,first){
   const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:flew==='turns'?.26:.32,ease:flew==='turns'?'power2.out':'power1.out'},flew==='turns'?.49:.47);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
   rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
 }
-window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,panelOut,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
+window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,arrive,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,part,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
 })();
