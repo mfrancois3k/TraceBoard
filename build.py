@@ -404,6 +404,9 @@ sub('title="Expand figure">⛶</button>','title="Expand figure"></button>');sub(
 # --- the older equations are set in the built-in maths font too; their letters have its italic
 sub("url(TRACEBOARD-ITALIC)","url(data:font/woff2;base64,"+base64.b64encode((R/'src/fonts/traceboard-math-italic.woff2').read_bytes()).decode()+")")
 sub('--math: Cambria, "STIX Two Text"','--math: "Traceboard Math", Cambria, "STIX Two Text"');sub('math, .f { font-family: "Cambria Math"','math, .f { font-family: "Traceboard Math", "Cambria Math"')
+# --- and typed formulas and data in a built-in mono
+sub("url(TRACEBOARD-MONO)","url(data:font/woff2;base64,"+base64.b64encode((R/'src/fonts/mono.woff2').read_bytes()).decode()+")")
+assert s.count("ui-monospace")==4;s=s.replace("ui-monospace",'"Traceboard Mono",ui-monospace')
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
