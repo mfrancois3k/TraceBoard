@@ -436,6 +436,7 @@ ${/here undefined/.test(s.answer()[2]) ? 'print("area from 0 to here undefined: 
 print("area from 0 to here", ${digits('area', s.d.area(x, s), 3)})`}
 `; },
   model(s, p) {
+    if (s.d.waits(s)) throw new Error('Still being worked out');
     const q = s.d.verdict(s), slow = s.stiff, T = s.why === 'stiff' && !s.stiff ? +s.end.toPrecision(3) : q.far || 40, all = Math.max(...q.top || [1], 1e-12), at = (k, e) => !q.places[k] ? `show(${e}, 2)` : digits(e, q.at[k], q.places[k]);
     return `import warnings
 
@@ -762,7 +763,8 @@ function fitted(s) {
 }
 
 /* The same script for the kept setting: a stand-in with the same data, seed and answer. */
-function keptSim(sim) { const k = new window.TraceSims.Sim(sim.d, {}); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
+const HELD = new WeakMap(); /* a model's path is worked out once */
+function keptSim(sim) { if (HELD.has(sim.kept)) return HELD.get(sim.kept); const k = new window.TraceSims.Sim(sim.d, {}); if (sim.d.pump) HELD.set(sim.kept, k); k.load(sim.kept.state); if (sim.kept.c != null) k.c = sim.kept.c; k.answer = () => sim.kept.ans; return k; }
 const isImport = l => /^(import|from) /.test(l);
 function python(sim) {
   const { d } = sim, flat = t => String(t).replace(/[^\x20-\x7e°π²×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−·∞]/g, ' '); let body;
