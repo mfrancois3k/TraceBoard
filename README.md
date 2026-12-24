@@ -15,6 +15,9 @@ A workbench for planning studies, checking data and running simulations. Everyth
 - `qa/` holds the browser tests (Playwright): `bash qa/all.sh results` runs every group. `qa/truth.py` works out the reference answers with SciPy.
 - `audit/` is the design audit, with before and after pictures.
 
-## Font for formulas
+## Fonts
 
-`src/fonts/traceboard-math.woff2` is a cut-down, changed copy of STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL.txt`). `src/fonts/make.sh` makes it from the original. It is part of the page, so nothing is loaded from elsewhere.
+`src/fonts/inter.woff2` is a cut-down, changed copy of Inter Variable 4.0, Copyright 2016-2018 The Inter Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL-inter.txt`): weights 400 to 800, Latin with accents, Greek, Cyrillic, signs and arrows. `src/fonts/make-inter.sh` makes it from the original. Names in other scripts use the reader's own font.
+
+
+`src/fonts/traceboard-math.woff2` is a cut-down, changed copy of STIX Two Math 2.12, Copyright 2001-2021 The STIX Fonts Project Authors, under the SIL Open Font License 1.1 (`src/fonts/OFL-math.txt`). `src/fonts/make.sh` makes it from the original. Both are part of the page, so nothing is loaded from elsewhere.

@@ -384,6 +384,17 @@ const traceRoom = at =>""")
 sub("url(TRACEBOARD-MATH)","url(data:font/woff2;base64,"+base64.b64encode((R/'src/fonts/traceboard-math.woff2').read_bytes()).decode()+")")
 sub("img-src 'self' data:;","img-src 'self' data:; font-src data:;")
 sub("()=>{if(screen!==k)route(k)}","()=>{if(k==='charts'&&screen==='sim'&&simId==='formula')backToFormulas();else if(screen!==k)route(k)}")
+# --- Inter is part of the page. Text waits for it, on the page (font-display) and in the charts, which are laid out again once it is there
+sub("url(INTER)","url(data:font/woff2;base64,"+base64.b64encode((R/'src/fonts/inter.woff2').read_bytes()).decode()+")")
+sub("</head>","""<script>
+window.TraceFont={done:!document.fonts,plots:[]};if(!TraceFont.done)TraceFont.ready=Promise.race([document.fonts.load('400 16px Inter'),new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{TraceFont.done=true;const p=TraceFont.plots;TraceFont.plots=[];p.forEach(e=>{e.w=0;e.fit()});document.dispatchEvent(new Event('tb-font'))});
+</script>
+</head>""")
+sub("this.height = height; this.points = [];","this.height = height; if (!TraceFont.done) TraceFont.plots.push(this); this.points = [];")
+sub("document.addEventListener('tb-theme', () => { readTheme(); redraw++; });","document.addEventListener('tb-theme', () => { readTheme(); redraw++; }); document.addEventListener('tb-font', () => { redraw++; });")
+sub('g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;','g.font = `${weight} ${size}px Inter, system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base; if (!TraceFont.done) return;')
+sub('--ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif','--ui: Inter, system-ui, -apple-system, sans-serif')
+sub("'650 13px system-ui'","'650 13px Inter, system-ui'");sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
 # hosted challenge script is injected by the old host, not part of the app
 s=re.sub(r"<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument.*?</script>","",s,flags=re.S)
 # --- recompute the script hashes for the security policy
