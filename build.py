@@ -258,13 +258,14 @@ sub("screen==='charts'?'#charts':screen==='lab'?'#lab'","screen==='charts'?'#cha
 sub("charts:library,lab:labHost}[screen]","charts:library,lab:labHost,sim:simHost}[screen]")
 sub("labHost.hidden=s!=='lab';","labHost.hidden=s!=='lab';simHost.hidden=s!=='sim';")
 sub("if(s==='lab')lab2.enter();else lab2?.leave();","if(s==='lab')lab2.enter();else lab2?.leave();if(s==='sim')sims.enter(simId);else sims?.leave();")
+sub("choreo?.stop();screen=s;land.hidden","if(screen!==s)window.TraceAsk?.close();choreo?.stop();screen=s;land.hidden")
 sub("else if(k==='lab')route('lab');\n","else if(k==='lab')route('lab');else if(isSim(k)){simId=k.slice(4);route('sim')}else if(k.startsWith('formula-')&&!window.TraceFormula.open(k.slice(8)))route('charts');\n")
 sub("'charts','lab'].includes(saved.screen)","'charts','lab','sim'].includes(saved.screen)")
 sub("  current=saved.current;\n","  current=saved.current;if(isSim((saved.hash||'').slice(1)))simId=saved.hash.slice(5);\n")
 sub("screen==='lab'?q('h1',labHost):","screen==='lab'?q('h1',labHost):screen==='sim'?q('h1',simHost):")
 sub("precision=null, lab2=null,","precision=null, lab2=null, sims=null, simId='averages',")
 sub("lab2=window.TraceLab.mount(labHost,{choreo,open:k=>open(k)});","""lab2=window.TraceLab.mount(labHost,{choreo,open:(k,state)=>{if(k.startsWith('lab-')){lab2.load(k.slice(4),state);return}if(!isSim(k))return open(k);openSim(k.slice(4));if(state)sims.restore(simId,state)}});
-sims=window.TraceSims.mount(simHost,{choreo,back:k=>k==='formula'?backToFormulas():route('charts'),onOpen:k=>{simId=k;storeRoute()}});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}window.TraceFormula.host(state=>{formulaAt=state.p.id;if(screen==='charts')leaveFormulas();else if(screen!=='sim'||simId!=='formula')formulaPlace=null;openSim('formula');sims.restore('formula',state)});{const f=anchor.startsWith('#formula-')&&window.TraceFormula.state(anchor.slice(9));if(f){simId='formula';screen='sim';sims.restore('formula',f)}}""")
+sims=window.TraceSims.mount(simHost,{choreo,back:k=>k==='formula'?backToFormulas():route('charts'),onOpen:k=>{simId=k;storeRoute()}});window.TraceAsk?.host({dock:nav,sim:()=>screen==='sim'?sims.ask():null,grid:()=>[...document.querySelectorAll('.workgrid')].find(e=>e.offsetWidth)||null,formula:()=>openSim('formula')});if(isSim(anchor.slice(1))){simId=anchor.slice(5);screen='sim'}window.TraceFormula.host(state=>{formulaAt=state.p.id;if(screen==='charts')leaveFormulas();else if(screen!=='sim'||simId!=='formula')formulaPlace=null;openSim('formula');sims.restore('formula',state)});{const f=anchor.startsWith('#formula-')&&window.TraceFormula.state(anchor.slice(9));if(f){simId='formula';screen='sim';sims.restore('formula',f)}}""")
 sub("function routeFromHash(){","""const SIMS=window.TraceSims.LIB,isSim=k=>k.startsWith('sim-')&&SIMS.some(d=>d.id===k.slice(4));
 function openSim(k){simId=k;route('sim');q('h1',simHost).focus({preventScroll:true})}
 function routeFromHash(){""")
