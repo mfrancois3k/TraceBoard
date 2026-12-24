@@ -80,7 +80,7 @@ function workspace({kind='route',order=[],view,key,kindOf,figureEl,desk,nodes=fa
   type(tl,q('#tb-title',desk),route?.16:.04,{dir});
   if(route){rise(tl,all('.figActions > *',desk),.3,{y:12,d:.65,s:.06});const rail=q('.tc-rail',desk);if(shown(rail))tl.fromTo(rail,{opacity:0},{opacity:1,duration:.5,ease:'power1.out'},.28);rise(tl,all('.tc-tab,.tc-act',desk),.34,{y:0,x:36,d:.85,s:.075})}
   if(step)rise(tl,all('.tc-tab,.tc-act',desk),0,{y:0,x:18*dir,d:.5,s:.03});
-  if(!nodes){if(flown)tl.fromTo(figureEl,{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},.4);else figure(tl,figureEl,kindOf,route?.42:.05,!route)}
+  if(!nodes){if(flown)tl.fromTo(figureEl,{opacity:0},{opacity:1,duration:.12,ease:'power1.out'},.33);else figure(tl,figureEl,kindOf,route?.42:.05,!route)}
   if(route){rise(tl,[...all('#tb-shortcuts > button',desk),...all('#tb-group-tabs > button',desk),...near(all('.stepper > button',desk))],.3,{y:14*way,d:.6,s:.045})}
   if(nodes){rise(tl,near(all('#tb-lab .nodeOrigin, #tb-lab .mapBottom',desk)),.2)}
  })&&reveal(all('.stepper > button,#tb-inspector .figurehead > *,#tb-inspector .strip > *,#tb-lab .mapBottom',desk));
@@ -175,14 +175,14 @@ function ink(host){
 }
 /* Pattern: shared element. The thumbnail that was pressed becomes the chart. */
 let flight=null;
-function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.toDataURL?img.toDataURL():img.currentSrc||img.src,b,at:performance.now(),/* its page starts a new sample, whose curve is not the one on the card: the two take turns instead of crossing */turns:img.closest('[data-sim]')?.dataset.sim==='averages'}}
+function carry(img){flight=null;if(!allowed()||!shown(img))return;const b=img.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;flight={src:img.toDataURL?img.toDataURL():img.currentSrc||img.src,b,at:performance.now()}}
 function land(target){
  const f=flight;flight=null;if(!f||performance.now()-f.at>400||!allowed()||!shown(target))return false;
- /* It keeps its own proportions and hands over to the chart while it is still moving, so the picture never squashes or flashes. */
+ /* It keeps its own proportions and covers the chart until that is all there, then goes: one of the two can always be seen. */
  const drawn=all('canvas',target).filter(e=>shown(e)&&e.offsetWidth>60).sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0]||target,o=drawn.getBoundingClientRect(),k=Math.min(o.width/f.b.width,o.height/f.b.height),b={left:o.left+(o.width-k*f.b.width)/2,top:o.top+(o.height-k*f.b.height)/2,width:k*f.b.width},h=k*f.b.height,g=document.createElement('img');g.src=f.src;g.alt='';g.className='tc-flight';g.setAttribute('aria-hidden','true');
  Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:h+'px'});document.body.append(g);
- const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.57,ease:MOVE},0).to(g,{opacity:0,duration:f.turns?.09:.16,ease:f.turns?'power2.in':'power1.out'},.4).call(()=>g.remove(),[],.58)});
- if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c&&(f.turns?'turns':c);
+ const s=f.b.width/b.width,c=run('flight',tl=>{tl.fromTo(g,{x:f.b.left-b.left,y:f.b.top-b.top,scale:s},{x:0,y:0,scale:1,duration:.57,ease:MOVE},0).to(g,{opacity:0,duration:.14,ease:'power1.inOut'},.45).call(()=>g.remove(),[],.6)});
+ if(!c)g.remove();else setTimeout(()=>g.remove(),1500);return c;
 }
 /* Pattern: exit before entrance. A still of the old screen lifts away while the new one arrives. */
 function leave(el,here,next){
@@ -327,7 +327,7 @@ function hold(host,panel){
 function lab(host,dir,first){
  const p=all('.labPanel:not(.tc-hold)',host).find(shown);if(!p)return;const chart=q('.labPlot',p)||p,flew=first&&land(chart);
  run('lab',tl=>{const w=first?way:dir;type(tl,q('h1',host),0,{dir:w});if(first){rise(tl,all('.figActions>*',host),.24,{y:12,d:.65});rise(tl,all('.labTabs>button',host),.16,{y:14,d:.6,s:.06})}
-  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:flew==='turns'?.26:.32,ease:flew==='turns'?'power2.out':'power1.out'},flew==='turns'?.49:.47);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
+  const at=first?.08:0;if(flew)tl.fromTo(chart,{opacity:0},{opacity:1,duration:.12,ease:'power1.out'},.33);tl.fromTo(p,{clipPath:w>0?'inset(0% 0% 0% 100% round 14px)':'inset(0% 100% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:first?.95:.72,ease:first?OUT:MOVE},at);
   rise(tl,[...p.children].slice(0,8).filter(e=>!e.matches('canvas,.labPlot,.labThree')&&!q('canvas,.cells',e)),at+.12,{y:0,x:26*w,d:.7,s:.06});rise(tl,all('.tc-tab,.tc-act',host),at+.18,{y:0,x:30,d:.7,s:.06})});
 }
 window.TraceChoreo=Object.freeze({T,lab,hold,grow,stop,workspace,home,gallery,arrive,list,preview,slide,leave,resize,dismissCard,swipe,links,bars,deck,scrollDeck,ink,inks,reel,panelIn,part,panelSwap,settle,theme,carry,active:()=>[...live.keys()]});
