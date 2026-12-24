@@ -11,6 +11,12 @@ const withUnit = (t, u) => !u ? t : u === '$' ? (t[0] === '−' ? '−$' + t.sli
 const nameOf = (f, k) => f.item?.inputs?.[k]?.label || k, title = f => f.item && f.item.answer === f.out ? f.item.name : f.out.replace(/_/g, ' ');
 const chanceBad = S => chance({ p: S.bad, n: S.n, se: Math.sqrt(S.bad * (1 - S.bad) / S.n) });
 /* f: what TraceFormula.seen gives. The same roundings as the page. */
+/* How the range of a result can be narrowed. Fresh draws inside a sum or a mean stand for real variation, which no better measurement takes away; a mean narrows with more draws. */
+function lever(P, keys) {
+  const calls = [], uses = new Map(), walk = t => { if (t[0] === 'v') uses.set(t[1], (uses.get(t[1]) || 0) + 1); else if (t[0] === 'agg') { calls.push(t); walk(t[3].t); } else t.slice(1).forEach(q => q?.t && walk(q.t)); }, holds = (p, k) => p.loose.some(r => r.name === k) || [...p.parts.values()].some(q => holds(q, k)), all = p => [p, ...[...p.parts.values()].flatMap(all)]; for (const r of new Set(all(P).flatMap(p => p.rows))) if (r.tree) walk(r.tree.tree.t);
+  const mine = calls.filter(t => all(P).some(p => p.parts.has(t[2]) && keys.some(k => holds(p.parts.get(t[2]), k)))), means = mine.filter(({ 1: kind, 3: { t: n } }) => kind === 'mean' && (n[0] === 'n' || n[0] === 'v' && uses.get(n[1]) === 1));
+  return { fresh: mine.length > 0, draws: many([...new Set(means.map(t => `mean(${t[2]}, ${t[3].t[1]})`))]) };
+}
 function summary(f) {
   if (f.why) return [`${f.why}.`.replace(/\.\.$/, '.')];
   const u = f.unit, say = (x, se) => withUnit(show(x, se), u), out = [], top = title(f), S = f.w?.stats;
@@ -20,11 +26,12 @@ function summary(f) {
   else {
     const a = show(S.lo, S.se.lo), b = show(S.hi, S.se.hi); out.push(`${top}: the middle answer (median) is ${say(S.median, S.se.median)}, and 95% of the results lie between ${u === '$' || u === '%' ? say(S.lo, S.se.lo) : a} and ${withUnit(b, u)}.`);
     out.push(`The chance of a result above ${withUnit((+f.limit.toPrecision(6)).toLocaleString('en-US', { maximumSignificantDigits: 6 }).replace('-', '−'), u)} is ${chance(f.w.above(f.limit))}.`);
-    const L = (f.rank || []).map(([k, v]) => [nameOf(f, k), v, Math.round(100 * v)]);
-    if (L.length === 1) out.push(`All of the spread comes from ${L[0][0]}, so measuring it better is the only way to a narrower range.`);
+    const how = (keys, it) => { const g = lever(f.P, keys); return g.draws ? `: a smaller ± narrows the range, and so do more draws in ${g.draws}.` : g.fresh ? ': a smaller ± narrows the range.' : `, so measuring ${it} better narrows the range, unless ${keys.length > 1 ? 'their' : 'its'} ± is real variation.`; };
+    const L = (f.rank || []).map(([k, v]) => [nameOf(f, k), v, Math.round(100 * v), k]);
+    if (L.length === 1) out.push(`All of the spread comes from ${L[0][0]}${how([L[0][3]], 'it')}`);
     else if (L.length) {
       const near = L.filter(q => L[0][1] - q[1] < .06 && q[1] > .1), small = L.filter(q => q[1] < .02), rest = !small.length ? '' : ` ${small.length > 3 ? `The other ${small.length}` : many(small.map(q => q[0]))} hardly ${small.length > 1 ? 'matter' : 'matters'}.`;
-      out.push((near.length > 1 ? `${many(near.map(q => q[0]))} drive the spread about equally (${near.every(q => q[2] === near[0][2]) ? near[0][2] + '% each' : many(near.map(q => q[2] + '%'))}), so measure ${near.length > 2 ? 'all of them' : 'both'} better for a narrower range.` : `${L[0][1] > .95 ? 'Nearly all' : L[0][1] > .5 ? 'Most' : 'The largest part'} of the spread comes from ${L[0][0]}${L[0][2] < 100 ? ` (${L[0][2]}%)` : ''}, so measure that better first.`) + rest);
+      out.push((near.length > 1 ? `${many(near.map(q => q[0]))} drive the spread about equally (${near.every(q => q[2] === near[0][2]) ? near[0][2] + '% each' : many(near.map(q => q[2] + '%'))})${how(near.map(q => q[3]), near.length > 2 ? 'all of them' : 'both')}` : `${L[0][1] > .95 ? 'Nearly all' : L[0][1] > .5 ? 'Most' : 'The largest part'} of the spread comes from ${L[0][0]}${L[0][2] < 100 ? ` (${L[0][2]}%)` : ''}${how([L[0][3]], 'that')}`) + rest);
     }
     if (S.bad) out.push(`${chanceBad(S).replace(/^under/, 'Under').replace(/^over/, 'Over')} of the runs were impossible, for example a division by zero, or the root or logarithm of a negative number. They are left out, so the numbers above describe only the others.`);
     if (S.unstable) out.push('The mean is not stable: a few extreme runs decide it. Quote the middle answer and the range instead.');
