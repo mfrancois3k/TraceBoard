@@ -285,6 +285,7 @@ const ROUNDED = new Set();
 function precise(t, v) {
   /* one that was solved for shows as many digits as its control does, or three when that would say too little; the exact field has them all */
   if (ROUNDED.has(v)) { const s = +(/\d[\d,]*(?:\.\d+)?/.exec(t)?.[0].replace(/,/g, '') ?? NaN), x = Math.abs(v); if (/×/.test(t) || [1, 100, 60].some(k => Math.abs(s - k * x) <= 5e-3 * k * x)) return t; v = +v.toPrecision(3); }
+  if (/×\s?10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(t)) return t; /* a power of ten has all its digits already */
   const f = [Math.abs(v)]; if (/%/.test(t)) f.unshift(100 * f[0]); if (/ a second$/.test(t)) f.push(60 * f[0]); if (/×/.test(t)) f.push(Math.exp(f[0]));
   for (const m of [...t.matchAll(/(?<![\d.,])\d[\d,]*(?:\.\d+)?/g)].reverse()) { const shown = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, x = f.find(q => Math.abs(q - shown) <= .5000001 * 10 ** -d); if (x == null) continue; const y = +x.toPrecision(12); if (Math.abs(y - shown) < 1e-11 * (1 + y) || !clean(x)) return t; const before = t.slice(0, m.index), sign = v < 0 && !shown && !/[−±]/.test(before) ? '−' : ''; return before.replace(/\$?$/, c => sign + c) + y.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 12 }) + t.slice(m.index + m[0].length); }
   return t;
@@ -395,7 +396,7 @@ sub("this.height = height; this.points = [];","this.height = height; if (!TraceF
 sub("document.addEventListener('tb-theme', () => { readTheme(); redraw++; });","document.addEventListener('tb-theme', () => { readTheme(); redraw++; }); document.addEventListener('tb-font', () => { redraw++; });")
 sub('g.font = `${weight} ${size}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base;','g.font = `${weight} ${size}px Inter, system-ui, sans-serif`; g.textAlign = at; g.textBaseline = base; if (!TraceFont.done) return;')
 sub('--ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif','--ui: Inter, system-ui, -apple-system, sans-serif')
-sub("'650 13px system-ui'","'650 13px Inter, system-ui'");sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
+sub("""'"Segoe UI", Inter, system-ui, sans-serif'""","'Inter, system-ui, sans-serif'",2)
 # --- the signs of the chart types and of Expand are drawn like the dock's icons, so they look the same for everyone
 sub("const icons={Matrix:'▦',Curve:'⌁',Scatter:'⠿',Intervals:'≡',Bars:'▥',Arrows:'↗'};","const icons={Matrix:'<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 9.4h16M4 14.6h16M9.4 4v16M14.6 4v16\"/>',Curve:'<path d=\"M3 18c5 0 5-12 9-12s4 12 9 12\"/>',Scatter:'<path stroke-width=\"3.6\" d=\"M7 6h.01M16 5h.01M11.500 11h.01M19 12h.01M5 15h.01M14 19h.01\"/>',Intervals:'<path d=\"M4 6h11M8 12h12M5 18h9\"/>',Bars:'<path stroke-width=\"3\" d=\"M5 19v-6M12 19V5M19 19v-9\"/>',Arrows:'<path d=\"M6 18 18 6M9 6h9v9\"/>'},signOf=d=>{const n=document.createElement('span');n.className='tb-sign';n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox=\"0 0 24 24\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">'+d+'</svg>';return n};")
 sub("const b=button((icons[g.type]||'')+' '+g.title,e=>","const b=button(g.title,e=>")
