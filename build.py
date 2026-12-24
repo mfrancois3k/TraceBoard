@@ -290,11 +290,11 @@ function precise(t, v) {
   return t;
 }
 /* Put a value on a slider, off its steps if need be. The next drag or arrow key goes back to them. */
-function setExact(r, v) { const st = r.dataset.step ||= r.step || '1', k = (v - r.min) / st; r.step = st === 'any' || Math.abs(k - Math.round(k)) > 1e-9 ? 'any' : st; r.value = String(v); }
+function setExact(r, v) { const st = r.dataset.step ||= r.step || '1', k = (v - r.min) / st; r.step = st === 'any' || Math.abs(k - Math.round(k)) > 1e-9 ? 'any' : st; r.value = String(v); /* a browser rounds very small steps loosely */ if (+r.value !== v && r.step !== 'any') { r.step = 'any'; r.value = String(v); } }
 const onSteps = r => { if (r.dataset.step) r.step = r.dataset.step; };""")
 sub("function arrowKeys(range) {","function arrowKeys(range) { for (const e of ['pointerdown', 'keydown']) range.addEventListener(e, () => onSteps(range));")
 sub("const t = show(v); say(out, t); range.setAttribute('aria-valuetext', t); };","const t = precise(show(v), v); say(out, t); range.setAttribute('aria-valuetext', t); }; range.show = show;")
-sub("paint(); return { box, set(v) { range.value = v; paint(); }","paint(); return { box, count(on) { if (on) range.dataset.count = 1; return this; }, set(v) { setExact(range, v); paint(); }")
+sub("paint(); return { box, set(v) { range.value = v; paint(); }","if (+range.value !== value && value >= min && value <= max) setExact(range, value); paint(); return { box, count(on) { if (on) range.dataset.count = 1; return this; }, set(v) { setExact(range, v); paint(); }")
 sub("areas = x => { const k = Math.exp(x); return","areas = x => { const k = Math.exp(x); if (clean(k)) return Math.round(k); return")
 sub("x => x < .005 ? 'none' : `area shock","x => x < .005 && !(x && clean(x)) ? 'none' : `area shock")
 sub("W[KEY[j]] = j > 1 ? x : Math.abs(x) < .045","W[KEY[j]] = j > 1 || r.exact ? x : Math.abs(x) < .045")
