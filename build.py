@@ -233,7 +233,7 @@ sub("from + wide > this.w - 2 ? this.w - 2 - from - wide : 0;","from + wide > th
 sub("clear() { this.fresh = false;","clear() { this.fresh = false; this.bold = (this.tags || []).filter(q => q[4]); this.tags = [];")
 # --- an address typed or followed lands at the top, and Back where you were: never at the browser's own anchor
 sub("if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();return}","if(!saved?.tbNav||saved.hash!==location.hash){routeFromHash();landAt=0;return}landAt=saved.journey?.scrollY>160?saved.journey.scrollY:0;")
-sub("window.addEventListener('hashchange',()=>{if(history.state?.tbNav","let landAt=null;\nwindow.addEventListener('hashchange',()=>{if(landAt!=null){const y=landAt,go=()=>window.scrollTo({top:y,behavior:'instant'});landAt=null;go();requestAnimationFrame(go)}if(history.state?.tbNav")
+sub("window.addEventListener('hashchange',()=>{if(history.state?.tbNav","let landAt=null;\nwindow.addEventListener('hashchange',()=>{if(landAt!=null){const y=landAt,go=()=>{window.scrollTo({top:y,behavior:'instant'});choreo?.arrive()};landAt=null;go();requestAnimationFrame(go)}if(history.state?.tbNav")
 # --- files are saved the same way everywhere
 sub(" const url=URL.createObjectURL(new Blob([text],{type})), a=node('a');a.href=url;a.download=label;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);"," window.TraceLab.saveFile(label,new Blob([text],{type})).catch(()=>{});")
 # --- a chart that changes size keeps its last drawing, scaled, until it is drawn again

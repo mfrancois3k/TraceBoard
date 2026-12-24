@@ -139,12 +139,11 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   if(id==='eight'){const b=all('.eightPreset button',controls).find(x=>x.getAttribute('aria-pressed')==='true');return b&&{name:'gain CV',value:q('b',b)?.textContent}}
   return null;
  };
- function close(refocus=true,animate=true){
-  const d=panel;if(!d||d.leaving)return;
+ function close(refocus=true){
+  const d=panel;if(!d)return;
   if(document.body.style.paddingBottom){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight-innerHeight*.62),smooth=scrollY>max&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(smooth)window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>{if(!panel)document.body.style.paddingBottom=''},smooth?650:0)}
   const done=()=>{if(cell){cell.done();cell=null;TOUCH.open=null}if(panel===d){panel=null;openKey=null}all('.tc-tab.tc-open',rail).forEach(t=>{t.classList.remove('tc-open')});const t=tabOf(d.key);if(d.open)d.close();d.remove();if(refocus)t?.focus({preventScroll:true})};
-  if(!animate||!refocus||!choreo){choreo?.stop('panel');done();return}
-  d.leaving=true;choreo.panelOut(d,tabOf(d.key),compact(),done);
+  choreo?.part(d,{tab:tabOf(d.key)});choreo?.stop('panel');done();
  }
  function place(d,keep=false){
   if(compact()){d.style.removeProperty('top');d.style.removeProperty('right');return}
@@ -161,7 +160,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
  }
  function open(d){
   if(d.range?.disabled||d.sw?.disabled)return;
-  if(panel&&!panel.leaving&&panel.open){swap(d);return}
+  if(panel&&panel.open){swap(d);return}
   if(panel){choreo?.stop('panel');panel.remove();panel=null}
   if(cell&&cell!==d)cell.done();cell=d.cell?d:null;
   const p=make('dialog','tc-panel');panel=p;
@@ -178,7 +177,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   p.sync=()=>{p.live();p.paintControl?.()};
   /* A running simulation moves the answer by itself; only a change made here leaves the old number behind. */
   p.live=()=>{const r=readout();live.hidden=!r;if(r&&!mine)start=r.value;if(r){say(q('.tc-live-name',p),r.name);say(q('.tc-now',p),r.value);say(q('.tc-was',p),r.value!==start?start:'')}};
-  p.addEventListener('cancel',e=>{e.preventDefault();close(true,false)});               // Escape is instant
+  p.addEventListener('cancel',e=>{e.preventDefault();close()});
   p.addEventListener('click',e=>{if(e.target===p){const r=p.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const t=typeof TOUCH!=='undefined'&&TOUCH.list.some(t=>t.hit(e.clientX,e.clientY));if(!t)close()}}});
   drag(p,[grab,head]);
   fill(p,d);p.showModal();place(p);revealChart();
@@ -254,7 +253,7 @@ function mount({desk,figure,controls,getSource,isActive,native:nativeHost,readou
   p.paintControl=()=>jobs.forEach(f=>f());p.sync();
  }
  /* A number in a chart opens in the same panel. Tapping another number while it is open moves the panel to it. */
- document.addEventListener('tb-cell',e=>{if(isActive&&!isActive())return;const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&!panel.leaving&&panel.key===d.key)return;open(d)});
+ document.addEventListener('tb-cell',e=>{if(isActive&&!isActive())return;const d=e.detail;d.cell=true;d.kind='range';d.radios=[];d.presets=[];if(panel?.open&&panel.key===d.key)return;open(d)});
  addEventListener('resize',()=>{soon();if(panel?.open)place(panel)},{passive:true});
  refresh();
  return {refresh,close:()=>{close(false);hush()},openControl(target){refresh();const d=list.find(d=>d.n===target||d.n.contains(target));if(!d)return false;d.action?tabOf(d.key)?.focus():open(d);return true}};
