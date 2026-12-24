@@ -308,10 +308,14 @@ function read(text) {
   const all = sum(); if (i < tok.length) throw new Error('Unexpected ' + tok[i][1]); return all;
 }
 const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eps: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', omega: 'ω' }, NS = 'http://www.w3.org/1998/Math/MathML';
-const el = (tag, ...kids) => { const n = document.createElementNS(NS, tag); n.append(...kids); return n; }, op = t => el('mo', t), tall = t => t.op === '/' || (t.op !== '^' && t.a.some(tall));
+const el = (tag, ...kids) => { const n = document.createElementNS(NS, tag); n.append(...kids); return n; }, op = t => el('mo', t), tall = t => t.op === '/' || t.d || (t.op !== '^' && t.a.some(tall));
 /* Brackets grow around a fraction and keep their size around a line of text. The page brings its own font for this, src/fonts. */
 const held = (...kids) => { const big = kids.pop(), n = el('mrow', op('('), ...kids, op(')')); if (!big) for (const b of [n.firstChild, n.lastChild]) b.setAttribute('stretchy', 'false'); return n; };
-const word = t => { const n = el('mi', t); if (t.length > 1) n.setAttribute('mathvariant', 'normal'); return n; };
+/* dy_dx, d2y_dx2, dC_dt, dEV_dhit: a derivative, drawn as the fraction it is. The name below the line is a letter, a Greek letter or a short name with a capital, or one of the names given, so that dose_day stays two words. */
+const SHORT = /^(?:\p{L}|\p{Lu}\p{L}{0,3}|alpha|beta|gamma|delta|eps|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega)\d*(?:_[\p{L}\p{N}]+)*$/u;
+function slope(t, names) { const m = /^d([2-9]?)(\p{L}[\p{L}\p{N}_]*?)?_d(\p{L}[\p{L}\p{N}_]*)$/u.exec(t); if (!m) return null; const [, n, y = ''] = m; let x = m[3]; if (n) { if (!x.endsWith(n)) return null; x = x.slice(0, -1); } const own = q => !!names?.has(q); if (!own(x) && !SHORT.test(x) || /^(?:ose|ays?|ata|epth|elay|eath|eaths|istance|uration|rug|iff|ensity)$/.test(y) && !own(y)) return null; return { n, y, x }; }
+const over = ({ n, y, x }) => { const d = () => word('d', true), up = k => n ? el('msup', k, el('mn', n)) : k; return el('mfrac', el('mrow', up(d()), ...(y ? [letters(y)] : [])), el('mrow', d(), up(letters(x)))); };
+const word = (t, up) => { const n = el('mi', t); if (up || t.length > 1) n.setAttribute('mathvariant', 'normal'); return n; };
 /* rho_s is ρ with a small s; EC50 and C0 carry their digits below the line; dH is ΔH; half_life is two words. */
 function parts(name) {
   let [base, ...low] = name.split('_'); const m = /^(\p{L}+?)(\d+)$/u.exec(base); if (m && !low.length) { base = m[1]; low = [m[2]]; }
@@ -321,7 +325,7 @@ function parts(name) {
 }
 function letters(name) { const [base, low] = parts(name); return low ? el('msub', word(base), /^\d+$/.test(low) ? el('mn', low) : word(low)) : word(base); }
 /* A name of several letters next to another factor needs a visible times sign, or the two read as words. */
-const wordy = t => t.op === 'name' && !/^(d+\p{Lu}\p{L}?|\p{L}|[a-z]+(?<=^(?:alpha|beta|gamma|delta|eps|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega)))\d*(_.*)?$/u.test(t.v);
+const wordy = t => t.op === 'name' && !t.d && !/^(d+\p{Lu}\p{L}?|\p{L}|[a-z]+(?<=^(?:alpha|beta|gamma|delta|eps|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega)))\d*(_.*)?$/u.test(t.v);
 const TIGHT = { '+': 1, '-': 1, neg: 1, '*': 2, '/': 5, '^': 3, num: 5, name: 5, call: 4 };
 /* A minus in front of a product or a quotient belongs to all of it. */
 const pull = t => { if (t.op !== '*' && t.op !== '/') return t; const a = pull(t.a[0]); return a.op === 'neg' ? { op: 'neg', a: [{ op: t.op, a: [a.a[0], t.a[1]] }] } : t; };
@@ -329,24 +333,27 @@ function draw(t) {
   t = pull(t);
   const [a, b] = t.a, wrap = (n, p) => TIGHT[n.op] < p ? held(draw(n), tall(n)) : draw(n);
   if (t.op === 'num') { const m = /^(.*?)e([-+]?\d+)$/.exec(t.v); if (!m) return el('mn', t.v); const ten = el('msup', el('mn', '10'), el('mn', m[2].replace('+', '').replace('-', '−'))); return +m[1] === 1 ? ten : el('mrow', el('mn', m[1]), op('×'), ten); }
-  if (t.op === 'name') return letters(t.v);
+  if (t.op === 'name') return t.d ? over(t.d) : letters(t.v);
   if (t.op === 'neg') return el('mrow', op('−'), wrap(a, 2));
   if (t.op === '+') return el('mrow', draw(a), op('+'), draw(b));
   if (t.op === '-') return el('mrow', draw(a), op('−'), wrap(b, 2));
-  if (t.op === '*') { const end = n => n.op === '*' ? end(n.a[1]) : n, start = n => n.op === '*' || n.op === '^' ? start(n.a[0]) : n, gap = el('mspace'); gap.setAttribute('width', '.18em'); const tie = start(b).op === 'num' || wordy(end(a)) || wordy(start(b)) || (end(a).op === '/' && b.op === '/') ? op('·') : gap; return el('mrow', wrap(a, 2), tie, wrap(b, 2)); }
+  if (t.op === '*') { const end = n => n.op === '*' ? end(n.a[1]) : n, start = n => n.op === '*' || n.op === '^' ? start(n.a[0]) : n, gap = el('mspace'); gap.setAttribute('width', '.18em'); const tie = start(b).op === 'num' || wordy(end(a)) || wordy(start(b)) || ((end(a).op === '/' || end(a).d) && (start(b).op === '/' || start(b).d)) ? op('·') : gap; return el('mrow', wrap(a, 2), tie, wrap(b, 2)); }
   if (t.op === '/') return el('mfrac', draw(a), draw(b));
   /* the power of a name with small letters stands above them */
+  if (t.op === '^' && a.d) return el('msup', held(draw(a), true), draw(b));
   if (t.op === '^' && a.op === 'name') { const n = letters(a.v); if (n.localName === 'msub') return el('msubsup', ...n.childNodes, draw(b)); }
   if (t.op === '^') return el('msup', a.op === '/' || a.op === '^' ? held(draw(a), tall(a)) : wrap(a, 5), draw(b));
   if (t.v === 'sqrt') return el('msqrt', draw(a)); if (t.v === 'exp') return el('msup', el('mi', 'e'), draw(a));
-  const m = /^(log)(\d+)$/.exec(t.v), f = m ? el('msub', word(m[1]), el('mn', m[2])) : word(t.v);
+  const m = /^(log)(\d+)$/.exec(t.v), f = t.d ? over(t.d) : m ? el('msub', word(m[1]), el('mn', m[2])) : word(t.v);
   return el('mrow', f, held(...t.a.flatMap((x, i) => i ? [op(','), draw(x)] : [draw(x)]), t.a.some(tall)));
 }
 /* An expression, or a whole "name = expression" line. Broken, it takes less width: at 1 the name has its own line, at 2 a long sum has one line for each part. */
 const space = w => { const n = el('mspace'); n.setAttribute('width', w); return n; }, lines = (...rows) => el('mtable', ...rows.map(r => el('mtr', el('mtd', ...r)))), size = t => 1 + t.a.reduce((n, q) => n + size(q), 0);
 const stack = t => { t = pull(t); if ((t.op === '+' || t.op === '-') && size(t) > 8) return lines([stack(t.a[0])], [op(t.op === '-' ? '−' : '+'), space('.25em'), t.op === '-' && TIGHT[t.a[1].op] < 2 ? held(draw(t.a[1]), tall(t.a[1])) : draw(t.a[1])]); if (t.op === '/') return el('mfrac', stack(t.a[0]), stack(t.a[1])); return t.op === 'call' && t.v === 'sqrt' ? el('msqrt', stack(t.a[0])) : draw(t); };
-function math(text, broken = 0) {
-  const at = text.indexOf('='), n = el('math'), tree = read(text.slice(at + 1)), body = broken > 1 ? stack(tree) : draw(tree), name = at > 0 ? [letters(text.slice(0, at).trim()), op('=')] : [];
+/* dy/dx typed as a quotient of two names is the same thing. */
+const mark = (t, names) => { t.a.forEach(q => mark(q, names)); if (t.op === 'name' || t.op === 'call') t.d = slope(t.v, names); else if (t.op === '/' && t.a.every(q => q.op === 'name') && /^d\p{L}/u.test(t.a[0].v) && /^d(?:\p{Ll}|theta|tau|phi|rho)$/u.test(t.a[1].v)) { const d = slope(`${t.a[0].v}_${t.a[1].v}`, names); if (d) Object.assign(t, { op: 'name', v: `${t.a[0].v}_${t.a[1].v}`, a: [], d }); } return t; };
+function math(text, broken = 0, names = null) {
+  const at = text.indexOf('='), n = el('math'), tree = mark(read(text.slice(at + 1)), names), body = broken > 1 ? stack(tree) : draw(tree), left = text.slice(0, at).trim(), rate = at > 0 && slope(left, names), name = at > 0 ? [rate ? over(rate) : letters(left), op('=')] : [];
   n.setAttribute('displaystyle', 'true'); n.setAttribute('class', 'formula'); if (broken && at > 0) n.append(lines(name, [body])); else n.append(...name, body); return n;
 }
 const ready = window.document?.fonts?.load('16px "Traceboard Math"').catch(() => {}) || Promise.resolve();
@@ -381,5 +388,5 @@ function noteLine(host) {
     const b = tag('button', 'formulaMore', e.approx ? 'Approximate' : 'Limits'); b.type = 'button'; b.setAttribute('aria-label', e.approx ? 'Approximate: limits and source' : 'Limits and source'); b.setAttribute('aria-haspopup', 'dialog'); b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>'); b.addEventListener('click', () => tell(e, b)); line.replaceChildren(b);
   };
 }
-return { CHAPTERS, LIST, math, parts, fit, ready, face, read, note, noteLine };
+return { CHAPTERS, LIST, slope, math, parts, fit, ready, face, read, note, noteLine };
 })();
